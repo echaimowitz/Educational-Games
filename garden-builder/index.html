@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Garden Builder</title>
+<meta name="claude:search" content="Garden Builder is a multiplication game for grades 4 to 5. The player drags lines to split a garden plot into hundreds, tens and ones, fills in the area of each part, and adds the parts to make the garden bloom. Finished gardens add plants to a village. Also known as an area model or partial products game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Garden Builder">
+<meta name="theme-color" content="#a9dcee">
+<style>
+:root{
+  color-scheme:light;
+  --sky:#a9dcee; --meadow:#7fb84a; --leaf:#2f6b2c; --ink:#22311c; --soil:#6b4429; --soil2:#5d3a22;
+  --berry:#a82763; --sun:#ffd34d; --paper:#fffef8;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+  --sl:env(safe-area-inset-left,0px); --sr:env(safe-area-inset-right,0px);
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--meadow);color:var(--ink);
+  font:18px/1.35 ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;overflow-x:hidden}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;min-width:64px;min-height:64px;border-radius:18px;cursor:pointer;touch-action:manipulation}
+button:active:not(:disabled){transform:translateY(2px)}
+:focus-visible{outline:4px solid #1b4fa8;outline-offset:2px}
+.go{background:var(--berry);color:#fff;font-weight:700;font-size:21px;padding:0 26px;box-shadow:0 4px 0 #741641}
+.soft{background:var(--paper);font-weight:700;padding:0 22px;box-shadow:0 4px 0 #0003}
+svg{display:block}
+
+/* Home */
+#scene{position:relative;background:var(--sky);padding-top:var(--st)}
+#title{margin:0;padding:18px 16px 0;min-height:76px;text-align:center;font-size:clamp(36px,8vw,56px);line-height:1.05;font-weight:800;color:var(--leaf)}
+#goRow{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;padding:18px 16px 6px}
+#levels{max-width:1100px;margin:auto;display:grid;gap:16px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));
+  padding:14px calc(16px + var(--sr)) calc(28px + var(--sb)) calc(16px + var(--sl))}
+.level{background:var(--paper);border-radius:24px;padding:16px}
+.level h2{margin:0;font-size:22px;line-height:1.2}
+.level p{margin:4px 0 12px;font-size:16px}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px}
+@media(max-width:480px){.slots{grid-template-columns:repeat(3,1fr)}}
+.slots button{background:var(--soil);color:#fff;font-weight:700;font-size:20px;height:68px;padding:0;display:grid;place-items:center}
+.slots .won{background:#d3ecb4}
+.slots .now{box-shadow:0 0 0 4px var(--sun)}
+.locked{background:#e6efd6}
+.locked .slots button{background:#b9a694;cursor:default}
+
+/* Garden */
+#play{min-height:100vh;min-height:100dvh;display:grid;gap:8px;background:#cfe8a6;
+  grid-template:"top" auto "msg" auto "plot" minmax(206px,1fr) "pad" auto / minmax(0,1fr);
+  padding:calc(8px + var(--st)) calc(8px + var(--sr)) calc(8px + var(--sb)) calc(8px + var(--sl))}
+#top{grid-area:top;display:flex;align-items:center;gap:8px}
+#top b{flex:1;text-align:center;font-size:30px;white-space:nowrap}
+#top button{background:var(--paper);font-weight:700;padding:0 8px;font-size:17px}
+#top button:disabled{opacity:.45}
+#msg{grid-area:msg;min-height:56px;text-align:center;align-self:center;max-width:720px;justify-self:center}
+#eq{font-size:22px;font-weight:700}
+#eq .end{white-space:nowrap}
+#eq i{font-style:normal;display:inline-block;min-width:64px;padding:0 8px;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 2px var(--berry)}
+#say{font-size:17px}
+#plot{grid-area:plot;position:relative}
+#pad,#after{grid-area:pad;width:100%;max-width:620px;justify-self:center}
+#pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#pad button{background:var(--paper);font-size:27px;font-weight:700;padding:0;box-shadow:0 2px 0 #0003}
+#pad .go{background:var(--berry);font-size:20px}
+#after{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;padding-bottom:6px}
+@media (min-aspect-ratio:11/10){
+  #play{grid-template:"plot top" auto "plot msg" 1fr "plot pad" auto / minmax(0,1fr) clamp(272px,42vw,420px)}
+}
+@media (min-width:700px) and (min-height:700px){
+  #pad button{min-height:76px;font-size:32px}
+  #eq{font-size:28px}#say{font-size:21px}#top b{font-size:40px}
+}
+/* Small phones: while answering, the message moves up beside Home so everything fits */
+#eq .short{display:none}
+@media (max-height:620px){
+  #play.answer #prob,#play.answer #hintBtn{display:none}
+  #play.answer{grid-template:"top msg" auto "plot plot" minmax(206px,1fr) "pad pad" auto / 64px minmax(0,1fr)}
+  #say{font-size:15px;line-height:1.25}#eq{font-size:20px}
+}
+@media (max-height:620px) and (min-aspect-ratio:11/10){
+  #play.answer{grid-template:"plot top msg" 1fr "plot pad pad" auto / minmax(0,1fr) 64px clamp(236px,38vw,350px)}
+  #play.answer #top{align-items:start}
+  #eq .long{display:none}#eq .short{display:inline}
+}
+.bed{position:absolute;background:repeating-linear-gradient(0deg,var(--soil) 0 11px,var(--soil2) 11px 14px);border-radius:6px;box-shadow:0 0 0 5px #a87a4d;touch-action:none}
+.lab{position:absolute;display:grid;place-items:center;font-weight:800;font-size:22px;line-height:1}
+.tot{font-size:18px;font-weight:700}
+.brk{position:absolute;border:2px solid var(--leaf)}
+.fence{position:absolute;background:#f3dfb6;border-radius:3px}
+.line{position:absolute;touch-action:none;cursor:grab;z-index:2;background:none;min-width:0;min-height:0;padding:0;border-radius:32px}
+.line:active:not(:disabled){transform:none}
+.line::before{content:"";position:absolute;background:repeating-linear-gradient(var(--dir),#fff 0 12px,transparent 12px 20px)}
+.line.v{width:64px;margin-left:-32px;--dir:180deg}.line.v::before{left:29px;width:6px;top:0;bottom:0}
+.line.h{height:64px;margin-top:-32px;--dir:90deg}.line.h::before{top:29px;height:6px;left:0;right:0}
+.knob{position:absolute;width:64px;height:64px;border-radius:50%;background:var(--sun);display:grid;place-items:center;box-shadow:0 3px 8px #0006}
+.line.v .knob{left:0;top:72%;margin-top:-32px}.line.h .knob{top:0;left:24%;margin-left:-32px}
+.line.h .knob svg{transform:rotate(90deg)}
+.cell{position:absolute;padding:2px;border-radius:0;background:none;color:#fff;overflow:hidden;display:grid;place-content:center;justify-items:center;gap:2px;font-weight:700;font-size:17px;line-height:1.15;min-width:0;min-height:0}
+.cell:active:not(:disabled){transform:none}
+.cell:disabled{color:var(--ink);cursor:default}
+.cell>svg{position:absolute;inset:0}
+.cell span{position:relative}
+.cell .box{min-width:46px;padding:2px 6px;border-radius:8px;background:#fff;color:var(--ink);font-size:20px;min-height:27px}
+.cell.sel{box-shadow:inset 0 0 0 5px var(--sun)}
+.cell .tag{background:#fffffff0;border-radius:10px;padding:3px 7px;font-size:14px}
+.cell .tag b{display:block;font-size:20px}
+.note{position:absolute;font-size:14px;text-align:center;line-height:16px}
+.back{position:absolute;left:0;top:0;width:66px;height:64px;padding:0;background:var(--paper);font-size:15px;font-weight:700;line-height:1.1}
+@media (min-width:700px) and (min-height:700px){.cell{font-size:24px}.cell .box{font-size:28px;min-width:64px;min-height:38px}.cell .tag{font-size:18px}.cell .tag b{font-size:26px}.lab{font-size:26px}.tot{font-size:21px}}
+.fresh use{animation:pop .5s backwards}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}}
+.bloom .cell use{animation:sway .7s 3 alternate ease-in-out}
+@keyframes sway{to{transform:scale(1.35) rotate(18deg)}}
+use{transform-origin:0 0}
+.pulse .knob{animation:pulse 1.2s infinite alternate ease-in-out}
+@keyframes pulse{to{box-shadow:0 0 0 12px #ffd34d66}}
+
+/* Village */
+#village{min-height:100vh;min-height:100dvh;background:var(--meadow)}
+#vbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;background:var(--sky);padding:calc(8px + var(--st)) calc(12px + var(--sr)) 8px calc(12px + var(--sl))}
+#vbar button{flex:none}
+#vbar h2{margin:0;font-size:26px;line-height:1.1}
+#vcap{margin:0;font-size:16px}
+#vart{padding-bottom:var(--sb)}
+#vart [data-i]{cursor:pointer}
+
+/* Pop-up cards */
+#veil{position:fixed;inset:0;background:#22311cb0;z-index:9;display:grid;place-items:center;padding:calc(12px + var(--st)) 12px calc(12px + var(--sb))}
+#card{background:var(--paper);border-radius:26px;padding:22px;width:100%;max-width:560px;max-height:100%;overflow:auto}
+#card h2{margin:0 0 8px;font-size:26px;line-height:1.15}
+#card h3{margin:18px 0 6px;font-size:19px}
+#card p{margin:0 0 12px}
+#card ul{margin:0;padding:0;list-style:none}
+#card li{padding:8px 0;border-top:1px solid #22311c30;font-size:17px}
+#card small{display:block;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+
+<main id="home">
+  <div id="scene"><h1 id="title">Garden Builder</h1><div id="sceneArt"></div></div>
+  <div id="goRow"><button class="go" id="goBtn"></button><button class="soft" id="villageBtn">See my village</button></div>
+  <div id="levels"></div>
+</main>
+
+<main id="play" hidden>
+  <div id="top"><button id="homeBtn">Home</button><b id="prob"></b><button id="hintBtn">Hint</button></div>
+  <div id="msg" aria-live="polite"><div id="eq"></div><div id="say"></div></div>
+  <div id="plot"></div>
+  <div id="pad"></div>
+  <div id="after" hidden><button class="go" id="nextBtn">Next garden</button><button class="soft" id="seeBtn">See my village</button></div>
+</main>
+
+<main id="village" hidden>
+  <div id="vbar"><button class="soft" id="vBack">Home</button><div><h2>My village</h2><p id="vcap"></p></div></div>
+  <div id="vart"></div>
+</main>
+
+<div id="veil" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
+
+<script>
+'use strict';
+/* MATH-START  Everything between these marks is pure arithmetic and rules.
+   tests/check.js runs this part on its own. */
+const LEVELS = [
+  {name:'Two digits by one digit', a:2, b:1},
+  {name:'Two digits by two digits', a:2, b:2},
+  {name:'Three digits by one digit', a:3, b:1},
+  {name:'Three digits by two digits', a:3, b:2, extra:'Grade 5 stretch'}
+];
+const PER_LEVEL = 6, NEED = 5;
+const KINDS = {
+  '0x0':'Ones × ones (like 3 × 4)',
+  '1x0':'Tens × ones (like 20 × 4)',
+  '1x1':'Tens × tens (like 20 × 10)',
+  '2x0':'Hundreds × ones (like 300 × 4)',
+  '2x1':'Hundreds × tens (like 300 × 10)',
+  'add':'Adding the parts for the total'
+};
+const fmt = n => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
+const place = n => String(n).length - 1;
+// 347 -> [300, 40, 7]
+const split = n => String(n).split('').map((d, i, all) => d * 10 ** (all.length - 1 - i)).filter(Boolean);
+// 347 -> [300, 340], the places where a dividing line belongs
+const cutsOf = n => { let t = 0; return split(n).slice(0, -1).map(p => t += p); };
+const partsOf = (a, b) => split(b).flatMap(r => split(a).map(c => ({a:c, b:r, p:c * r})));
+const kindOf = (a, b) => Math.max(place(a), place(b)) + 'x' + Math.min(place(a), place(b));
+// The grid shown after a wrong part: at most 9 by 9 tiles, each worth 1, 10, 100 or 1,000
+const tileOf = (a, b) => { const w = 10 ** place(a), h = 10 ** place(b); return {w, h, across:a / w, down:b / h, v:w * h}; };
+// Right digits but the wrong number of zeros, such as 28 for 40 × 7
+const zeroSlip = (x, p) => { const s = n => String(n).replace(/0+$/, ''); return x > 0 && x !== p && s(x) === s(p); };
+const isOpen = (slots, l) => l === 0 || slots[l - 1].filter(s => s === 2).length >= NEED;
+function makeNumbers(l, slot, rnd) {
+  const top = slot < 2 ? 5 : 9;                       // the first two gardens use smaller digits
+  const d = lo => lo + Math.floor(rnd() * (top - lo + 1));
+  const num = len => { let n = 0; for (let i = 0; i < len; i++) n = n * 10 + d(i === len - 1 ? 2 : 1); return n; };
+  return [num(LEVELS[l].a), num(LEVELS[l].b)];
+}
+// Turn a finger position into a whole number, with a gentle pull toward tens (or hundreds)
+function snap(raw, lo, hi, pxPerUnit) {
+  const big = hi - lo > 100, step = big ? 10 : 1, base = big ? 100 : 10;
+  const m = Math.round(raw / base) * base;
+  let v = Math.round(raw / step) * step;
+  if (m > lo && m < hi && Math.abs(raw - m) * pxPerUnit < Math.min(12, base * pxPerUnit * .35)) v = m;
+  return Math.max(lo + step, Math.min(Math.ceil(hi / step) * step - step, v));
+}
+// Where a new line first appears: never on or right beside the answer
+function startPos(lo, hi, targets) {
+  const at = f => snap(lo + (hi - lo) * f, lo, hi, 0);
+  return [.5, .3, .7, .2].map(at).find(v => targets.every(t => Math.abs(v - t) >= (hi - lo) * .12)) ?? at(.5);
+}
+function splitAdvice(v, lo, hi) {
+  const l = v - lo, r = hi - v, start = `${l} and ${r} do make ${hi - lo}! `;
+  if (hi - lo > 100) return start + (l % 100
+    ? 'Now slide the line so the first part is all hundreds.'
+    : `There are more hundreds hiding in ${r}. Slide the line to catch them.`);
+  if (l % 10) return start + 'Now slide the line so the first part is all tens.';
+  return start + `There ${r < 20 ? 'is another ten' : 'are more tens'} hiding in ${r}. Slide the line until the second part is just ones.`;
+}
+/* MATH-END */
+
+const $ = id => document.getElementById(id);
+const FLOWERS = [['#ef6a4c','#7d1f12',6],['#ffc02e','#8a4b08',10],['#9a6ae0','#ffe27a',5],['#ffffff','#f3b61f',9],['#f28bb8','#b3205f',5],['#4f9be8','#fff3b0',7]];
+$('defs').innerHTML = FLOWERS.map(([c, m, n], i) => `<symbol id="f${i}" viewBox="-12 -12 24 24">` +
+  Array.from({length:n}, (_, k) => `<ellipse cx="0" cy="-6.6" rx="${(17 / n + 1).toFixed(1)}" ry="5" fill="${c}" stroke="#0002" stroke-width=".6" transform="rotate(${360 / n * k})"/>`).join('') +
+  `<circle r="3.6" fill="${m}"/></symbol>`).join('');
+const flower = (i, x, y, s, extra = '') => `<g transform="translate(${x} ${y})"><use href="#f${i % 6}" x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" ${extra}/></g>`;
+const wob = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5; return x - Math.floor(x); };
+
+/* ---------- Saved progress ---------- */
+const KEY = 'gardenbuilder.v1';
+let S = load();
+function load() {
+  const s = {v:1, slots:LEVELS.map(() => Array(PER_LEVEL).fill(0)), village:[], stats:{}, log:[], cur:null};
+  let text = null;
+  try { text = localStorage.getItem(KEY); } catch (e) {}
+  if (!text) return s;
+  try {
+    const o = JSON.parse(text), int = n => Number.isInteger(n) && n >= 0;
+    s.slots = s.slots.map((r, l) => r.map((_, i) => [1, 2].includes(o.slots?.[l]?.[i]) ? o.slots[l][i] : 0));
+    s.village = (o.village || []).filter(x => x && LEVELS[x.l] && int(x.a) && int(x.b));
+    for (const k in KINDS) { const t = o.stats?.[k]; if (t) s.stats[k] = {tried:+t.tried || 0, missed:+t.missed || 0, zeros:+t.zeros || 0}; }
+    s.log = (o.log || []).filter(x => x && int(x.a) && int(x.b) && int(x.x));
+    const c = o.cur;
+    if (c && LEVELS[c.l] && c.s >= 0 && c.s < PER_LEVEL && String(c.a).length === LEVELS[c.l].a && String(c.b).length === LEVELS[c.l].b && int(c.a) && int(c.b)) s.cur = c;
+  } catch (e) {
+    try { localStorage.setItem(KEY + '.unreadable', text); } catch (e2) {}   // keep a copy, never throw progress away
+  }
+  return s;
+}
+function save() {
+  S.cur = G && G.phase !== 'done' ? {l:G.l, s:G.s, a:G.a, b:G.b, hint:G.hint, cuts:G.sides.map(d => d.cuts), ok:G.parts.map(p => !!p.ok), tried:G.parts.map(p => !!p.tried), missed:G.parts.map(p => !!p.missed), sum:G.sum} : G ? null : S.cur;
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+}
+function record(holder, kind, wrong, slip) {
+  const t = S.stats[kind] ||= {tried:0, missed:0, zeros:0};
+  if (!holder.tried) { holder.tried = true; t.tried++; }
+  if (wrong && !holder.missed) { holder.missed = true; t.missed++; }
+  if (slip) t.zeros++;
+}
+
+/* ---------- Drawing the village ---------- */
+const stem = (x, h, i, s) => `<path d="M${x} 100Q${x + 3} ${100 - h / 2} ${x} ${100 - h}" stroke="#2f7a2c" stroke-width="3" fill="none"/><ellipse cx="${x + 5}" cy="${100 - h * .4}" rx="6" ry="2.6" fill="#3f9238" transform="rotate(-30 ${x + 5} ${100 - h * .4})"/>` + flower(i, x, 100 - h, s);
+function plant(l, i) {
+  const f = Math.floor(wob(i, 1) * 6);
+  if (l === 0) return [22, 38, 52, 66, 80].map((x, k) => stem(x, 22 + wob(i, k + 2) * 22, f + (k % 2) * 2, 21)).join('');
+  if (l === 1) return i % 2
+    ? [28, 52, 76].map((x, k) => stem(x, 48 + wob(i, k) * 24, 1, 33)).join('')
+    : `<path d="M14 100Q8 62 34 58Q50 40 68 58Q94 62 86 100Z" fill="#3b8736"/>` + [[28,76],[48,62],[70,74],[40,90],[60,88],[78,92]].map(([x, y], k) => flower(f, x, y, 17 + k % 2 * 3)).join('');
+  const leaf = l === 2 ? ['#f6a9c8','#4c9a3f','#efb13d','#69ad4b'][i % 4] : ['#2f7d3a','#4a9440'][i % 2];
+  let t = `<path d="M44 100Q48 72 45 50L56 50Q53 72 58 100Z" fill="#7b5233"/><g fill="${leaf}"><circle cx="32" cy="42" r="20"/><circle cx="68" cy="42" r="20"/><circle cx="50" cy="24" r="23"/><circle cx="50" cy="48" r="20"/></g>`;
+  const spots = [[30,40],[46,20],[66,30],[72,48],[50,48],[34,56],[56,8]];
+  t += l === 2 ? spots.map(([x, y]) => flower(f, x, y, 11)).join('')
+    : spots.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="${['#e2452f','#f79a1e','#8b3fa0'][i % 3]}"/>`).join('') + stem(14, 16, f, 17) + stem(86, 20, f + 1, 17);
+  return t;
+}
+function house(i) {
+  const roof = ['#c4513a','#3f6ea8','#8a4c93','#c98a1b'][i % 4], wall = ['#fff4d6','#fbe3dc','#e9f1fb'][i % 3];
+  return `<rect x="66" y="8" width="10" height="24" fill="#8d6a55"/><rect x="16" y="46" width="68" height="54" fill="${wall}"/><path d="M6 50L50 10L94 50Z" fill="${roof}"/><path d="M42 100V76a8 8 0 0 1 16 0V100Z" fill="#7b5233"/><circle cx="55" cy="84" r="1.6" fill="#ffd34d"/><g fill="#9fd4ea" stroke="#fff" stroke-width="2"><rect x="22" y="62" width="14" height="14"/><rect x="64" y="62" width="14" height="14"/></g><rect x="20" y="77" width="18" height="5" fill="#a87a4d"/><rect x="62" y="77" width="18" height="5" fill="#a87a4d"/>` + flower(i, 25, 76, 8) + flower(i + 2, 33, 76, 8) + flower(i + 2, 67, 76, 8) + flower(i, 75, 76, 8);
+}
+// One cottage to begin with, and a new neighbor after every four gardens
+function lots() {
+  const out = [{h:0}];
+  S.village.forEach((g, i) => { out.push({g, i}); if (i % 4 === 3) out.push({h:(i + 1) / 4}); });
+  return out;
+}
+const lotArt = (o, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s / 100})" ${o.g ? `data-i="${o.i}"` : ''}><rect width="100" height="100" fill="transparent"/><ellipse cx="50" cy="100" rx="46" ry="7" fill="#0002"/>${o.g ? plant(o.g.l, o.i) : house(o.h)}</g>`;
+const hills = (w, y) => `<circle cx="${w * .86}" cy="${y * .42}" r="26" fill="#ffd34d"/><g fill="#fff" opacity=".85"><ellipse cx="${w * .16}" cy="${y * .4}" rx="36" ry="11"/><ellipse cx="${w * .2}" cy="${y * .3}" rx="22" ry="12"/></g><path d="M0 ${y + 20}V${y * .85}Q${w * .2} ${y * .35} ${w * .45} ${y * .9}T${w} ${y * .7}V${y + 20}Z" fill="#a8d08d"/><path d="M0 ${y + 40}V${y}Q${w * .3} ${y * .75} ${w * .6} ${y}T${w} ${y * .95}V${y + 40}Z" fill="#7fb84a"/>`;
+
+/* ---------- Moving between screens ---------- */
+let G = null;
+function show(id) {
+  for (const s of ['home', 'play', 'village']) $(s).hidden = s !== id;
+  scrollTo(0, 0);
+  if (id === 'home') drawHome();
+  if (id === 'village') drawVillage();
+}
+const cur = () => G && G.phase !== 'done' ? G : S.cur;
+function nextUp() {
+  const c = cur(); if (c) return [c.l, c.s];
+  const open = LEVELS.map((_, l) => l).filter(l => isOpen(S.slots, l));
+  for (const want of [0, 1]) for (const l of want ? open.slice().reverse() : open) {
+    const s = S.slots[l].indexOf(want); if (s >= 0) return [l, s];
+  }
+  return [LEVELS.length - 1, 2 + Math.floor(Math.random() * 4)];
+}
+function drawHome() {
+  const w = Math.max(320, innerWidth), n = Math.max(3, Math.min(9, Math.floor(w / 112))), s = Math.min(112, w / n);
+  const all = lots(), pick = all.slice(-n), x0 = (w - pick.length * s) / 2;
+  $('sceneArt').innerHTML = `<svg width="100%" height="176" viewBox="0 0 ${w} 176" aria-hidden="true">${hills(w, 110)}<rect y="140" width="${w}" height="36" fill="#7fb84a"/>${pick.map((o, i) => lotArt(o, x0 + i * s + s * .06, 162 - s * .88, s * .88)).join('')}</svg>`;
+  $('goBtn').textContent = cur() ? 'Keep going' : S.village.length ? 'Plant the next garden' : 'Plant my first garden';
+  const [nl, ns] = nextUp();
+  $('levels').innerHTML = LEVELS.map((L, l) => {
+    const open = isOpen(S.slots, l), r = S.slots[l], clean = r.filter(x => x === 2).length, buds = r.includes(1);
+    let note;
+    if (!open) note = `Opens when ${NEED} gardens in Level ${l} are grown without a hint.`;
+    else if (l === LEVELS.length - 1) note = `${clean} of ${PER_LEVEL} grown without a hint.`;
+    else if (clean >= NEED) note = `Level ${l + 2} is open!`;
+    else note = `${clean} of ${NEED} grown without a hint.` + (buds ? ' Tap a sprout to grow it again without one.' : '');
+    return `<section class="level ${open ? '' : 'locked'}"><h2>Level ${l + 1}: ${L.name}</h2><p>${L.extra ? L.extra + '. ' : ''}${note}</p><div class="slots">` +
+      r.map((st, s) => `<button data-l="${l}" data-s="${s}" ${open ? '' : 'disabled'} class="${st ? 'won' : ''} ${open && l === nl && s === ns ? 'now' : ''}" aria-label="Level ${l + 1}, garden ${s + 1}, ${['not grown yet', 'grown with a hint', 'grown without a hint'][st]}">${st === 2 ? `<svg width="48" height="48" viewBox="0 0 48 48">${flower(s, 24, 24, 46)}</svg>` : st ? '<svg width="48" height="48" viewBox="0 0 48 48"><path d="M24 44V22M24 28Q10 28 9 14Q23 14 24 28Q26 12 40 12Q39 26 24 28" stroke="#2f7a2c" stroke-width="3" fill="#6db052"/></svg>' : s + 1}</button>`).join('') + '</div></section>';
+  }).join('');
+}
+function drawVillage(picked) {
+  const all = lots(), w = document.documentElement.clientWidth, n = Math.max(4, Math.min(9, Math.floor(w / 105))), s = w / n;
+  const rows = Math.ceil(all.length / n), h = Math.max(130 + rows * s * 1.1 + 40, innerHeight - 82);
+  let art = `<rect width="${w}" height="130" fill="#a9dcee"/>` + hills(w, 90) + `<rect y="125" width="${w}" height="${h}" fill="#7fb84a"/>`;
+  for (let r = 0; r < rows; r++) {
+    const y = 110 + (r + 1) * s * 1.1;
+    art += `<path d="M0 ${y + 4}Q${w / 4} ${y - 5} ${w / 2} ${y + 4}T${w} ${y + 4}" stroke="#ead7a4" stroke-width="13" fill="none"/>`;
+    all.slice(r * n, r * n + n).forEach((o, i) => { art += lotArt(o, i * s + s * .04, y - s * .96, s * .92); });
+  }
+  $('vart').innerHTML = `<svg width="${w}" height="${h}" role="img" aria-label="A village with ${S.village.length} gardens">${art}</svg>`;
+  const c = S.village.length, g = S.village[picked];
+  $('vcap').textContent = g ? `This one grew from ${g.a} × ${g.b} = ${fmt(g.a * g.b)}.` : c ? `${c} garden${c > 1 ? 's' : ''} grown. Tap a plant to see where it came from.` : 'Grow a garden and its plants will appear here.';
+}
+
+/* ---------- Playing one garden ---------- */
+function open(l, s) {
+  const c = cur();
+  if (c && c.l === l && c.s === s) { if (c !== G) G = build(l, s, c.a, c.b, c); }
+  else {
+    let a, b, n = 0;
+    do [a, b] = makeNumbers(l, s, Math.random); while (n++ < 40 && S.village.slice(-12).some(g => g.a === a && g.b === b));
+    G = build(l, s, a, b);
+  }
+  save(); show('play'); draw();
+}
+function build(l, s, a, b, old) {
+  const g = {l, s, a, b, hint:!!old?.hint, sum:{...old?.sum}, sel:0, typed:'', zoom:false, say:'', tries:0,
+    sides:[a, b].map((n, i) => { const t = cutsOf(n); return {n, targets:t, cuts:(old?.cuts?.[i] || []).filter(x => t.includes(x)), pos:0}; }),
+    parts:partsOf(a, b).map((p, i) => ({...p, ok:!!old?.ok?.[i], tried:!!old?.tried?.[i], missed:!!old?.missed?.[i]}))};
+  g.sides.forEach(park);
+  setPhase(g);
+  if (g.phase === 'split') g.parts.forEach(p => p.ok = false);
+  return g;
+}
+const finished = d => d.cuts.length === d.targets.length;
+const edges = d => [0, ...d.cuts.slice().sort((x, y) => x - y), d.n];
+// The stretch of a side that still needs a line
+function active(d) {
+  const e = edges(d), left = d.targets.filter(t => !d.cuts.includes(t));
+  for (let i = 0; i < e.length - 1; i++) { const t = left.filter(x => x > e[i] && x < e[i + 1]); if (t.length) return {i, lo:e[i], hi:e[i + 1], t}; }
+  return null;
+}
+function park(d) { const s = active(d); if (s) d.pos = startPos(s.lo, s.hi, s.t); }
+function setPhase(g) {
+  g.phase = !g.sides.every(finished) ? 'split' : g.parts.some(p => !p.ok) ? 'fill' : 'sum';
+  if (g.phase === 'fill') g.sel = g.parts.findIndex(p => !p.ok);
+}
+// How much room each stretch gets. Small ones are widened so they can be read and tapped.
+function shares(d, size) {
+  const e = edges(d), v = e.slice(1).map((x, i) => x - e[i]);
+  if (v.length === 1) return [1];
+  if (v.length === 3) return [.38, .34, .28];
+  if (!finished(d)) return active(d).i ? [.36, .64] : [.7, .3];
+  const o = Math.min(.5, Math.max(.34, 66 / size, v[1] / d.n)); return [1 - o, o];
+}
+function layout() {
+  const W = $('plot').clientWidth, H = $('plot').clientHeight, gl = 74, gt = 54, aw = W - gl - 10, ah = H - gt - 24;
+  const nr = LEVELS[G.l].b, want = G.a / G.b, ratio = Math.max(1, Math.min(1.7, want));
+  let w = Math.min(aw, ah * ratio), h = Math.min(ah, Math.max(w / ratio, nr * 68));
+  w = Math.max(w, Math.min(aw, 250));
+  return {W, H, w, h, x:gl + (aw - w) / 2, y:gt + (ah - h) / 2, toScale:want === ratio && G.sides.every(d => !d.cuts.length)};
+}
+const box = (x, y, w, h) => `style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"`;
+const GRIP = '<svg width="38" height="24" viewBox="0 0 38 24"><path d="M12 3L3 12L12 21M26 3L35 12L26 21" fill="none" stroke="#22311c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function draw(fresh = -1) {
+  if (!G || $('play').hidden) return;
+  $('prob').textContent = `${G.a} × ${G.b}`;
+  $('pad').hidden = G.phase === 'split' || G.phase === 'done';
+  $('after').hidden = G.phase !== 'done';
+  $('play').className = G.phase === 'split' ? '' : 'answer';
+  $('hintBtn').disabled = G.phase !== 'split' || G.sides.some(d => d.cuts.length);
+  words();
+  G.zoom && G.phase === 'fill' ? drawGrid() : drawPlot(fresh);
+}
+function words() {
+  const typed = `<i>${G.typed ? fmt(+G.typed) : '&nbsp;'}</i>`, p = G.parts[G.sel];
+  let eq = '', say = G.say;
+  if (G.phase === 'split') say ||= intro();
+  if (G.phase === 'fill') { eq = `${p.a} × ${p.b} = ${typed}`; say ||= 'How many squares are in this part? Type the area.'; }
+  if (G.phase === 'sum') { const v = G.parts.map(q => fmt(q.p)), z = v.pop(); eq = `<span class="long">${v.join(' + ')} + <span class="end">${z} = ${typed}</span></span><span class="short">Total = ${typed}</span>`; say ||= 'Every part is planted! Add them to find the whole garden.'; }
+  if (G.phase === 'done') eq = `${G.a} × ${G.b} = ${fmt(G.a * G.b)}`;
+  $('eq').innerHTML = eq; $('say').textContent = say;
+}
+function intro() {
+  const [t, u] = G.sides;
+  if (t.cuts.length && !finished(t)) return 'Good line! We zoomed in. Now split the rest the same way.';
+  if (t.cuts.length || (u.cuts.length && u.targets.length)) return `Good line! Now split the ${finished(t) ? u.n : t.n} side into tens and ones.`;
+  if (G.l === 0) return `Drag the line to split ${G.a} into tens and ones. ${G.b} is already just ones.`;
+  if (G.l === 1) return 'Drag each line to split both sides into tens and ones.';
+  if (G.l === 2) return `Drag the line to split ${G.a}. Start with the hundreds. ${G.b} is already just ones.`;
+  return `Drag the lines to split both sides. Split ${G.a} into hundreds, tens and ones, and ${G.b} into tens and ones.`;
+}
+function drawPlot(fresh) {
+  const L = layout(), P = $('plot');
+  const sx = shares(G.sides[0], L.w), sy = shares(G.sides[1], L.h);
+  const run = (sh, size) => { let t = 0; return sh.map(f => { const o = [t * size, f * size]; t += f; return o; }); };
+  const X = run(sx, L.w), Y = run(sy, L.h);
+  G.map = {L, X, Y};
+  let h = `<div class="bed" ${box(L.x, L.y, L.w, L.h)}></div>`;
+  // whole-side labels with brackets
+  h += `<div class="brk" style="left:${L.x}px;width:${L.w}px;top:${L.y - 40}px;height:8px;border-bottom:0"></div><div class="lab tot" ${box(L.x + L.w / 2 - 26, L.y - 52, 52, 22)}><span style="background:#cfe8a6;padding:0 6px">${G.a}</span></div>`;
+  h += `<div class="brk" style="top:${L.y}px;height:${L.h}px;left:${L.x - 52}px;width:8px;border-right:0"></div><div class="lab tot" ${box(L.x - 74, L.y + L.h / 2 - 15, 40, 30)}><span style="background:#cfe8a6;padding:5px 2px">${G.b}</span></div>`;
+  h += '<div id="labs"></div>';
+  if (G.phase === 'split') {
+    X.slice(1).forEach(([x]) => h += `<div class="fence" ${box(L.x + x - 3, L.y, 6, L.h)}></div>`);
+    Y.slice(1).forEach(([y]) => h += `<div class="fence" ${box(L.x, L.y + y - 3, L.w, 6)}></div>`);
+    G.sides.forEach((d, i) => { const s = active(d); if (s) h += `<button class="line ${i ? 'h' : 'v'}" id="line${i}" data-side="${i}" role="slider" aria-label="Dividing line for ${d.n}" aria-valuemin="${s.lo}" aria-valuemax="${s.hi}" style="${i ? `left:${L.x}px;width:${L.w}px` : `top:${L.y}px;height:${L.h}px`}"><span class="knob">${GRIP}</span></button>`; });
+  } else {
+    const nc = X.length;
+    G.parts.forEach((p, i) => {
+      const [x, w] = X[i % nc], [y, ht] = Y[Math.floor(i / nc)];
+      const at = box(L.x + x, L.y + y, w, ht);
+      if (p.ok) h += `<button class="cell ${i === fresh ? 'fresh' : ''}" disabled ${at}>${blooms(i, w, ht)}<span class="tag">${p.a} × ${p.b}<b>${fmt(p.p)}</b></span></button>`;
+      else h += `<button class="cell ${i === G.sel ? 'sel' : ''}" data-cell="${i}" aria-label="${p.a} times ${p.b}" ${at}><span>${p.a} × ${p.b}</span><span class="box">${i === G.sel && G.typed ? fmt(+G.typed) : '?'}</span></button>`;
+    });
+    X.slice(1).forEach(([x]) => h += `<div class="fence" ${box(L.x + x - 3, L.y, 6, L.h)}></div>`);
+    Y.slice(1).forEach(([y]) => h += `<div class="fence" ${box(L.x, L.y + y - 3, L.w, 6)}></div>`);
+  }
+  if (!L.toScale) h += `<div class="note" style="left:${L.x}px;width:${L.w}px;top:${L.y + L.h + 7}px">Picture not drawn to scale</div>`;
+  P.className = (G.phase === 'done' ? 'bloom ' : '') + (G.phase === 'split' && !S.village.length ? 'pulse' : '');
+  P.innerHTML = h;
+  placeLines();
+}
+// Move the lines and their number labels without rebuilding the picture (used while dragging)
+function placeLines() {
+  const {L, X, Y} = G.map; let h = '';
+  G.sides.forEach((d, i) => {
+    const R = i ? Y : X, e = edges(d), s = G.phase === 'split' && active(d);
+    const lab = (from, size, v) => h += i ? `<div class="lab" ${box(L.x - 42, L.y + from + size / 2 - 15, 34, 30)}>${v}</div>` : `<div class="lab" ${box(L.x + from + size / 2 - 30, L.y - 30, 60, 24)}>${v}</div>`;
+    R.forEach(([from, size], k) => {
+      if (!s || s.i !== k) return lab(from, size, e[k + 1] - e[k]);
+      const q = (d.pos - s.lo) / (s.hi - s.lo) * size, el = $('line' + i);
+      lab(from, q, d.pos - s.lo); lab(from + q, size - q, s.hi - d.pos);
+      el.style[i ? 'top' : 'left'] = (i ? L.y : L.x) + from + q + 'px';
+      el.setAttribute('aria-valuenow', d.pos); el.setAttribute('aria-valuetext', `${d.pos - s.lo} and ${s.hi - d.pos}`);
+    });
+  });
+  $('labs').innerHTML = h;
+}
+function blooms(i, w, h) {
+  const gap = Math.max(25, Math.sqrt(w * h / 60)), nx = Math.max(2, Math.round(w / gap)), ny = Math.max(2, Math.round(h / gap));
+  let s = `<svg width="${w}" height="${h}" aria-hidden="true"><rect width="${w}" height="${h}" fill="#5fa03f"/>`;
+  for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
+    const k = y * nx + x;
+    s += flower(i, (x + .5 + (wob(k, i) - .5) * .3) * w / nx, (y + .5 + (wob(k, i + 9) - .5) * .3) * h / ny, gap * (.8 + wob(k, 3) * .3), `style="animation-delay:${(wob(k, 5) * .5).toFixed(2)}s"`);
+  }
+  return s + '</svg>';
+}
+// After a wrong part: that same rectangle, enlarged, with a grid she can count
+function drawGrid() {
+  const p = G.parts[G.sel], t = tileOf(p.a, p.b), W = $('plot').clientWidth, H = $('plot').clientHeight, x0 = 74, y0 = 66;
+  const w = Math.min(W - x0 - 6, 640), h = Math.min(H - y0 - 6, Math.max(w * .7, 140)), cw = w / t.across, ch = h / t.down;
+  const fine = (n, size) => n > 1 && size / 10 >= 4;     // faint lines for the 10 rows or columns inside a tile
+  let s = `<svg width="${w}" height="${h}" aria-hidden="true"><rect width="${w}" height="${h}" fill="#e9c9a0"/>`, thin = '', bold = '';
+  if (fine(t.w, cw)) for (let i = 1; i < t.across * 10; i++) thin += `M${i * cw / 10} 0V${h}`;
+  if (fine(t.h, ch)) for (let i = 1; i < t.down * 10; i++) thin += `M0 ${i * ch / 10}H${w}`;
+  for (let i = 0; i <= t.across; i++) bold += `M${i * cw} 0V${h}`;
+  for (let i = 0; i <= t.down; i++) bold += `M0 ${i * ch}H${w}`;
+  s += `<path d="${thin}" stroke="#a87a4d" stroke-opacity=".5"/><path d="${bold}" stroke="#5d3a22" stroke-width="3"/>`;
+  const fs = Math.min(24, ch * .6, cw / (fmt(t.v).length * .66));
+  if (fs >= 9) for (let r = 0; r < t.down; r++) for (let c = 0; c < t.across; c++) s += `<text x="${(c + .5) * cw}" y="${(r + .5) * ch}" font-size="${fs}" font-weight="700" fill="#3d2514" text-anchor="middle" dominant-baseline="central">${fmt(t.v)}</text>`;
+  s += '</svg>';
+  let o = `<button class="back" id="unzoom">Whole plot</button><div style="position:absolute;left:${x0}px;top:${y0}px">${s}</div><div class="lab" ${box(x0, 4, w, 30)}>${p.a} wide</div>`;
+  for (let c = 0; c < t.across; c++) o += `<div class="lab" ${box(x0 + c * cw, 38, cw, 24)}><span style="font-size:${Math.min(18, cw / 2)}px">${t.w}</span></div>`;
+  for (let r = 0; r < t.down; r++) o += `<div class="lab" ${box(42, y0 + r * ch, 30, ch)}><span style="font-size:${Math.min(18, ch * .9)}px">${t.h}</span></div>`;
+  o += `<div class="lab" style="left:0;top:${y0}px;width:40px;height:${h}px;font-size:17px"><span style="text-align:center">${p.b}<br><small>tall</small></span></div>`;
+  $('plot').className = ''; $('plot').innerHTML = o;
+}
+
+/* Splitting */
+function settle(i) {
+  const d = G.sides[i], s = active(d);
+  if (s.t.includes(d.pos)) lock(d, d.pos);
+  else { G.say = splitAdvice(d.pos, s.lo, s.hi); words(); }
+}
+function lock(d, v) {
+  d.cuts.push(v); park(d); G.say = ''; setPhase(G); save(); draw();
+}
+let drag = null;
+$('plot').addEventListener('pointerdown', e => {
+  const el = e.target.closest('.line'); if (!el || drag || !G) return;
+  const i = +el.dataset.side, d = G.sides[i], s = active(d), [from, size] = (i ? G.map.Y : G.map.X)[s.i];
+  const p = i ? e.clientY : e.clientX;
+  drag = {id:e.pointerId, i, d, s, per:size / (s.hi - s.lo), p, v:d.pos, moved:false};
+  try { el.setPointerCapture(e.pointerId); } catch (x) {}
+});
+addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const p = drag.i ? e.clientY : e.clientX;
+  if (!drag.moved && Math.abs(p - drag.p) < 5) return;
+  drag.moved = true;
+  drag.d.pos = snap(drag.v + (p - drag.p) / drag.per, drag.s.lo, drag.s.hi, drag.per);
+  placeLines();
+});
+const drop = e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const {i, moved} = drag; drag = null;
+  if (moved && e.type === 'pointerup') settle(i); else draw();
+};
+addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+
+/* Answers */
+function press(k) {
+  if (!G || (G.phase !== 'fill' && G.phase !== 'sum')) return;
+  if (k === 'ok') return check();
+  if (k === 'del') G.typed = G.typed.slice(0, -1);
+  else if (G.typed.length < 6) G.typed = String(+(G.typed + k));
+  if (G.phase === 'fill' && !G.zoom) { const b = $('plot').querySelector('.sel .box'); if (b) b.textContent = G.typed ? fmt(+G.typed) : '?'; }
+  words();
+}
+function check() {
+  if (!G.typed) { G.say = 'Type a number first, then tap Check.'; return words(); }
+  const x = +G.typed; G.typed = '';
+  if (G.phase === 'fill') {
+    const p = G.parts[G.sel], right = x === p.p, slip = zeroSlip(x, p.p);
+    record(p, kindOf(p.a, p.b), !right, slip);
+    if (right) {
+      const i = G.sel; p.ok = true; G.zoom = false; G.say = ''; setPhase(G);
+      if (G.phase === 'fill') G.say = `Yes, ${p.a} × ${p.b} = ${fmt(p.p)}! What about this part?`;
+      save(); return draw(i);
+    }
+    log({a:p.a, b:p.b, x});
+    const t = tileOf(p.a, p.b);
+    G.zoom = true;
+    G.say = `Not ${fmt(x)} yet. Each tile is ${t.v === 1 ? '1 square' : `${t.w} × ${t.h} = ${fmt(t.v)}`}. Count the tiles: ${t.across} across, ${t.down} down.`;
+    save(); return draw();
+  }
+  const total = G.a * G.b;
+  record(G.sum, 'add', x !== total, false);
+  if (x === total) return finish();
+  log({a:G.a, b:G.b, x, add:1});
+  G.tries++;
+  const nc = split(G.a).length, rows = split(G.b).map((_, r) => G.parts.slice(r * nc, r * nc + nc).map(p => p.p));
+  const add = r => r.map(fmt).join(' + ');
+  G.say = `Not ${fmt(x)} yet. ` + (rows.length === 1 ? (rows[0].length > 2 ? `Try ${add(rows[0].slice(0, 2))} first, then add ${rows[0][2]}.` : 'Line up the ones, tens and hundreds, and add again.')
+    : G.tries < 3 ? `Try one row at a time: ${add(rows[0])}, then ${add(rows[1])}.`
+    : `The rows make ${rows.map(r => fmt(r.reduce((s, n) => s + n))).join(' and ')}. Add those two.`);
+  save(); draw();
+}
+function log(m) { S.log.push(m); S.log = S.log.slice(-40); }
+function finish() {
+  const before = LEVELS.map((_, l) => isOpen(S.slots, l));
+  S.slots[G.l][G.s] = Math.max(S.slots[G.l][G.s], G.hint ? 1 : 2);
+  S.village.push({l:G.l, a:G.a, b:G.b});
+  const opened = LEVELS.findIndex((_, l) => !before[l] && isOpen(S.slots, l));
+  G.phase = 'done';
+  G.say = opened > 0 ? `Your garden is in bloom, and Level ${opened + 1} is open!` : 'Your garden is in bloom! New plants are growing in your village.';
+  save(); draw();
+}
+
+/* ---------- Hint and pop-up cards ---------- */
+let backTo = null;
+function card(html) { backTo = document.activeElement; $('card').innerHTML = html; $('veil').hidden = false; $('card').scrollTop = 0; $('card').querySelector('button').focus({preventScroll:true}); }
+function closeCard() { $('veil').hidden = true; backTo?.focus?.({preventScroll:true}); }
+$('hintBtn').onclick = () => card(`<h2>Show the first split?</h2><p>This garden will still bloom and add plants to your village. It just won’t count as one of the ${NEED} no-hint gardens.</p><div class="row"><button class="soft" data-do="close" style="background:#d3ecb4">I’ll try it myself</button><button class="go" data-do="hint">Show me</button></div>`);
+function giveHint() {
+  closeCard();
+  const d = G.sides[0], v = d.targets[0];
+  if (d.cuts.length) return;
+  G.hint = true; lock(d, v);
+  G.say = `The first line goes at ${v}, because ${d.n} is ${v} and ${d.n - v}.` + (G.phase === 'split' ? ' Now split the rest.' : ' Now find the area of each part.');
+  words();
+}
+function parentView() {
+  const rows = Object.keys(KINDS).map(k => ({k, ...S.stats[k]})).filter(r => r.missed).sort((a, b) => b.missed - a.missed);
+  const fine = Object.keys(KINDS).filter(k => S.stats[k]?.tried && !S.stats[k].missed);
+  card(`<h2>For parents</h2><p>${LEVELS.map((_, l) => `Level ${l + 1}: ${S.slots[l].filter(x => x === 2).length} without a hint, ${S.slots[l].filter(x => x === 1).length} with one`).filter((_, l) => isOpen(S.slots, l)).join('<br>')}</p>
+  <h3>Kinds of products missed</h3>${rows.length ? '<ul>' + rows.map(r => `<li><b>${KINDS[r.k]}</b><small>Missed at least once on ${r.missed} of ${r.tried} tried.${r.zeros ? ` ${r.zeros} wrong answer${r.zeros > 1 ? 's' : ''} had the right digits but the wrong number of zeros.` : ''}</small></li>`).join('') + '</ul>' : '<p>None so far.</p>'}
+  ${fine.length ? `<h3>No misses yet</h3><p>${fine.map(k => KINDS[k]).join('<br>')}</p>` : ''}
+  ${S.log.length ? '<h3>Latest wrong answers</h3><ul>' + S.log.slice(-10).reverse().map(m => `<li>${m.add ? 'Total for ' : ''}${m.a} × ${m.b}: typed ${fmt(m.x)}, answer is ${fmt(m.a * m.b)}</li>`).join('') + '</ul>' : ''}
+  <div class="row"><button class="go" data-do="close">Close</button></div>`);
+  $('card').scrollTop = 0;
+}
+$('veil').onclick = e => {
+  const d = e.target.closest('[data-do]')?.dataset.do;
+  if (d === 'hint') giveHint(); else if (d === 'close' || e.target === $('veil') && !hold.just) closeCard();
+};
+const hold = {t:0, just:false, x:0, y:0};
+$('title').addEventListener('pointerdown', e => { hold.x = e.clientX; hold.y = e.clientY; clearTimeout(hold.t); hold.t = setTimeout(() => { hold.just = true; parentView(); }, 900); });
+$('title').addEventListener('pointermove', e => { if (Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 14) clearTimeout(hold.t); });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { clearTimeout(hold.t); setTimeout(() => hold.just = false, 80); });
+addEventListener('contextmenu', e => e.preventDefault());
+
+/* ---------- Buttons and keys ---------- */
+$('pad').innerHTML = ['1','2','3','del','4','5','6','0','7','8','9','ok'].map(k => `<button data-k="${k}" ${k === 'ok' ? 'class="go"' : ''} ${k === 'del' ? 'aria-label="Erase"' : ''}>${k === 'del' ? '⌫' : k === 'ok' ? 'Check' : k}</button>`).join('');
+$('pad').onclick = e => { const b = e.target.closest('button'); if (b) press(b.dataset.k); };
+$('plot').addEventListener('click', e => {
+  const c = e.target.closest('[data-cell]');
+  if (c) { if (G.sel !== +c.dataset.cell) { G.sel = +c.dataset.cell; G.typed = ''; } G.say = ''; draw(); }
+  else if (e.target.closest('#unzoom')) { G.zoom = false; draw(); }
+});
+$('levels').onclick = e => { const b = e.target.closest('[data-l]'); if (b) open(+b.dataset.l, +b.dataset.s); };
+$('goBtn').onclick = $('nextBtn').onclick = () => open(...nextUp());
+$('villageBtn').onclick = $('seeBtn').onclick = () => show('village');
+$('homeBtn').onclick = $('vBack').onclick = () => show('home');
+$('vart').onclick = e => { const g = e.target.closest('[data-i]'); if (g) drawVillage(+g.dataset.i); };
+addEventListener('keydown', e => {
+  if (!$('veil').hidden) { if (e.key === 'Escape') closeCard(); return; }
+  if ($('play').hidden || !G || e.metaKey || e.ctrlKey || e.altKey) return;
+  const el = document.activeElement?.closest?.('.line');
+  if (el) {
+    const i = +el.dataset.side, d = G.sides[i], s = active(d), step = s.hi - s.lo > 100 ? 10 : 1;
+    const m = {ArrowLeft:-1, ArrowUp:-1, ArrowRight:1, ArrowDown:1}[e.key];
+    if (m) { d.pos = snap(d.pos + m * step, s.lo, s.hi, 1e9); placeLines(); e.preventDefault(); }
+    else if (e.key === 'Enter') { settle(i); e.preventDefault(); }
+    return;
+  }
+  if (/^\d$/.test(e.key)) press(e.key);
+  else if (e.key === 'Backspace') press('del');
+  else if (e.key === 'Enter' && !document.activeElement?.matches?.('button:focus-visible')) { e.preventDefault(); press('ok'); }
+});
+let seenW = innerWidth;
+new ResizeObserver(() => { if (!drag) draw(); }).observe($('plot'));
+addEventListener('resize', () => { if (innerWidth === seenW) return; seenW = innerWidth; if (!$('home').hidden) drawHome(); if (!$('village').hidden) drawVillage(); });
+show('home');
+
+// When served from a website, keep a copy on the device so the game also opens with no internet
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
+</script>
+</body>
+</html>

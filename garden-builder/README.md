@@ -1,0 +1,48 @@
+# Garden Builder
+
+Multi-digit multiplication with the area model (partial products), for grades 4 to 5.
+
+## How a garden works
+
+1. A plot has two labeled sides, such as 23 by 14.
+2. The player drags the dashed lines to split each side into tens and ones (20 + 3 and 10 + 4). Three-digit sides split into hundreds, tens and ones. A split such as 17 + 6 gets a friendly explanation, and the line stays put to be moved again.
+3. The player types the area of each part. A correct part fills with flowers. A wrong part enlarges and shows a grid of tiles to count, then the player tries again.
+4. The player adds the parts. The garden blooms when the total is right.
+
+There is no timer and no speed score. The plot is widened where needed so small parts can be read and tapped, and it says "Picture not drawn to scale" when that happens.
+
+## Levels
+
+| Level | Numbers |
+| --- | --- |
+| 1 | Two digits by one digit |
+| 2 | Two digits by two digits |
+| 3 | Three digits by one digit |
+| 4 | Three digits by two digits (grade 5 stretch) |
+
+- Each level has six gardens. The next level opens after five are grown without a hint. Wrong answers do not count against this.
+- The first two gardens in a level use digits up to 5; the rest use digits up to 9. No number contains a zero.
+- Any garden can be grown again with new numbers. Growing a sprout (a garden that used a hint) again without the hint turns it into a flower.
+- **Hint** shows where the first line goes. It asks first, because that garden will not count toward the five.
+
+## Village
+
+Every finished garden adds plants, and every fourth one adds a cottage. Harder levels grow bigger plants. Tapping a plant shows the multiplication it came from.
+
+## Parent view
+
+Press and hold the title on the home screen for about one second. It lists the kinds of products missed (such as tens × tens), how often the digits were right but the number of zeros was wrong, and the latest wrong answers.
+
+## Files and saving
+
+- `index.html` is the whole game. It uses nothing from the internet.
+- `sw.js` is optional. When the game is on a website, it keeps a copy on the device so the game opens offline.
+- Progress is saved in the browser under `gardenbuilder.v1`, including a half-finished garden. It is separate from the other games' saves. If a save cannot be read, a copy is kept under `gardenbuilder.v1.unreadable`.
+
+## Checking a change
+
+```bash
+node garden-builder/tests/check.js
+```
+
+This checks every garden the game can make, the grid tiles, the dividing lines and the level rule.
