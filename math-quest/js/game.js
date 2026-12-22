@@ -40,6 +40,8 @@
     { id: 'race10', e: '🏎️', name: 'Race Champion', desc: 'Win 10 races' },
     { id: 'lesson1', e: '📖', name: 'Curious Mind', desc: 'Finish your first lesson' },
     { id: 'lesson10', e: '🎓', name: 'Super Scholar', desc: 'Finish 10 lessons' },
+    { id: 'runner', e: '🏃', name: 'Adventure Runner', desc: 'Finish an Adventure Run' },
+    { id: 'coins60', e: '🪙', name: 'Coin Collector', desc: 'Grab 60 coins in one Adventure Run' },
   ];
   const LESSON_PRACTICE = 3, LESSON_GEMS = 3;
 
@@ -56,6 +58,8 @@
     p.daily = p.daily || { streak: 0, last: null, log: {} };
     p.races = p.races || { played: 0, wins: 0 };
     p.lessons = p.lessons || {};
+    p.runs = p.runs || {};
+    p.mapPos = p.mapPos || {};
     p.owned = p.owned || [];
     AVATARS.filter((a) => a.cost === 0).forEach((a) => { if (!p.owned.includes(a.e)) p.owned.push(a.e); });
     return p;
@@ -179,6 +183,7 @@
     good: () => tone([660, 880, 1175]), bad: () => tone([300, 220], 0.16, 'triangle'), click: () => tone([520], 0.05),
     win: () => tone([523, 659, 784, 1047, 1319], 0.13), hit: () => tone([200, 400, 800], 0.07, 'square'), level: () => tone([784, 988, 1319, 1568], 0.08),
     freeze: () => tone([900, 700, 500], 0.08, 'triangle'),
+    jump: () => tone([420, 640], 0.05, 'square'), coin: () => tone([988, 1319], 0.05),
   };
   function confetti(emojis, count = 36) {
     const layer = document.createElement('div');
@@ -216,7 +221,8 @@
   // ---------------- screen state ----------------
   let screen = 'profiles', S = null, timerId = null, swId = null, raceId = null, RC = null;
   function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
-  function stopAll() { stopTimer(); if (swId) { clearInterval(swId); swId = null; } if (raceId) { clearInterval(raceId); raceId = null; } }
+  let runCtl = null;
+  function stopAll() { stopTimer(); if (swId) { clearInterval(swId); swId = null; } if (raceId) { clearInterval(raceId); raceId = null; } if (runCtl) { runCtl.stop(); runCtl = null; } }
   function show(html, theme, extraClass) {
     stopAll();
     app.innerHTML = `<div class="screen ${theme || 'theme-home'} ${extraClass || ''}">${deco(theme || 'theme-home')}<div class="wrap">${html}</div></div>`;
@@ -280,7 +286,9 @@
     const sub = w.bonus ? `${w.guide.emoji} ${w.guide.name}` : `Grade ${w.grade} · ${w.guide.emoji} ${w.guide.name}`;
     const prevBoss = !w.bonus && wi > 0 ? WORLDS[MAIN_IDX[MAIN_IDX.indexOf(wi) - 1]].boss.name : '';
     const status = locked ? `Defeat ${prevBoss} to unlock` : `★ ${worldStars(p, wi)}/${w.missions.length * 3} &nbsp; ${p.bosses[wi] ? `✅ ${w.boss.emoji}` : `${w.boss.emoji} boss waiting`}`;
+    const here = !locked && wi === (p.lastWorld != null && !(locked) ? p.lastWorld : p.worldUnlocked);
     return `<button class="world card ${w.theme} ${locked ? 'locked' : ''}" data-act="${locked ? 'locked-world' : 'world'}" data-arg="${wi}">
+      ${here ? `<span class="here" title="You are here">${p.avatar}</span>` : ''}
       <span class="wemoji">${locked ? '🔒' : w.emoji}</span>
       <span class="winfo"><span class="wname">${w.name}</span><span class="wgrade">${sub}</span><span class="wstars">${status}</span></span>
     </button>`;
@@ -323,16 +331,140 @@
         <span class="mside"><span class="stars">${starStr(st)}</span><span class="lvl-tag">${LEVELS[lvl].icon} ${LEVELS[lvl].name}</span></span>
       </button>`;
     }).join('');
-    const bu = bossUnlocked(p, wi);
+    const bu = bossUnlocked(p, wi), run = (p.runs || {})[wi];
+    p.lastWorld = wi;
     show(`${topbar(p, 'map')}
       <h1 class="title sm">${w.emoji} ${w.name}</h1>
       <div class="guide card"><span class="guide-emoji">${w.guide.emoji}</span><div><b>${w.guide.name}:</b> ${w.intro}${w.bonus ? `<br><small>Bonus world: questions are set for <b>Grade ${p.grade}</b>.</small>` : ''}</div></div>
+      ${pathMapHTML(p, wi)}
       <div class="missions">${missions}
+        <button class="mission card run-card-btn" data-act="run" data-arg="${wi}">
+          <span class="mnum">🏃</span>
+          <span class="minfo"><span class="mname">Adventure Run</span><span class="mskill">Run, jump, grab coins, and jump into the right answers!${run ? ` · Best: 🪙 ${run.best}` : ''}</span></span>
+          <span class="mside">${run && run.wins ? '🏁' : '▶'}</span>
+        </button>
         <button class="mission card boss-card ${bu ? '' : 'locked'}" data-act="${bu ? 'boss' : 'locked-boss'}" data-arg="${wi}">
           <span class="mnum">${bu ? w.boss.emoji : '🔒'}</span>
           <span class="minfo"><span class="mname">BOSS: ${w.boss.name}</span><span class="mskill">${bu ? 'Mixed skills · timed · 3 hearts' : 'Earn at least 1 star on every mission to unlock'}</span></span>
           <span class="mside">${p.bosses[wi] ? '✅' : '⚔️'}</span>
         </button>
+      </div>`, w.theme);
+  }
+
+  // ---------------- ANIMATED PATH MAP ----------------
+  // Missions, the Adventure Run and the boss sit on a winding path. Your avatar stands on the
+  // current spot and walks along the path to whatever you tap.
+  function mapNodes(p, wi) {
+    const w = WORLDS[wi], nodes = w.missions.map((m, mi) => {
+      const un = missionUnlocked(p, wi, mi), st = starsOf(p, wi, mi);
+      return { kind: 'mission', mi, label: st ? m.treasure : un ? String(mi + 1) : '🔒', state: st ? 'done' : un ? 'open' : 'locked', stars: st, name: m.name };
+    });
+    nodes.push({ kind: 'run', label: '🏃', state: (p.runs[wi] || {}).wins ? 'done' : 'open', name: 'Adventure Run' });
+    const bu = bossUnlocked(p, wi);
+    nodes.push({ kind: 'boss', label: bu ? w.boss.emoji : '🔒', state: p.bosses[wi] ? 'done' : bu ? 'open' : 'locked', name: w.boss.name });
+    const cols = 4;
+    nodes.forEach((n, i) => { const row = Math.floor(i / cols), c = row % 2 ? cols - 1 - (i % cols) : i % cols; n.x = 55 + c * 97; n.y = 48 + row * 86; });
+    return nodes;
+  }
+  function frontier(p, wi, nodes) {
+    const i = nodes.findIndex((n) => n.kind === 'mission' && n.state === 'open');
+    if (i >= 0) return i;
+    const boss = nodes.length - 1;
+    return nodes[boss].state === 'open' ? boss : nodes.length - 2;
+  }
+  function pathMapHTML(p, wi) {
+    const nodes = mapNodes(p, wi), H = nodes[nodes.length - 1].y + 52;
+    const at = p.mapPos[wi] != null && p.mapPos[wi] < nodes.length ? p.mapPos[wi] : frontier(p, wi, nodes);
+    const pts = nodes.map((n) => `${n.x},${n.y}`).join(' ');
+    const coins = nodes.slice(0, -1).map((n, i) => (i >= at && nodes[i + 1].state !== 'locked' ? `<span class="map-coin" style="left:${((n.x + nodes[i + 1].x) / 2 / 400) * 100}%;top:${((n.y + nodes[i + 1].y) / 2 / H) * 100}%;animation-delay:${(i % 4) * 0.3}s">🪙</span>` : '')).join('');
+    return `<div class="card path-map"><div class="path-wrap" id="path-wrap" data-wi="${wi}">
+      <svg viewBox="0 0 400 ${H}" width="100%" aria-label="World map">
+        <polyline points="${pts}" fill="none" stroke="rgba(122,75,255,.35)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="${pts}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round" stroke-linejoin="round"/>
+        ${nodes.map((n, i) => `<g class="map-node ${n.state} ${n.kind}" data-act="walk" data-arg="${wi},${i}" role="button" aria-label="${esc(n.name)}">
+          <circle cx="${n.x}" cy="${n.y}" r="${n.kind === 'boss' ? 30 : 25}"/>
+          <text x="${n.x}" y="${n.y + 1}" text-anchor="middle" dominant-baseline="middle" font-size="${n.label.length > 2 ? 22 : 20}">${n.label}</text>
+          ${n.state === 'done' ? `<text x="${n.x + 20}" y="${n.y - 22}" font-size="16">🚩</text>` : ''}
+          ${n.kind === 'mission' ? `<text x="${n.x}" y="${n.y + 38}" text-anchor="middle" font-size="12" fill="#f5b301">${'★'.repeat(n.stars)}${'☆'.repeat(3 - n.stars)}</text>` : ''}
+        </g>`).join('')}
+      </svg>${coins}
+      <div class="map-avatar" id="map-avatar" style="left:${(nodes[at].x / 400) * 100}%;top:${(nodes[at].y / H) * 100}%">${p.avatar}</div>
+    </div><p class="note center">Tap a spot on the path to walk there!</p></div>`;
+  }
+  let walking = false;
+  function walkTo(wi, target) {
+    const p = P(), nodes = mapNodes(p, wi), n = nodes[target];
+    if (!n || walking) return;
+    if (n.state === 'locked') return toast(n.kind === 'boss' ? '🔒 Earn at least 1 star on every mission to face the boss!' : '🔒 Earn a star on the mission before this one first!');
+    const H = nodes[nodes.length - 1].y + 52, av = document.getElementById('map-avatar');
+    const from = p.mapPos[wi] != null && p.mapPos[wi] < nodes.length ? p.mapPos[wi] : frontier(p, wi, nodes);
+    const go = () => {
+      walking = false; p.mapPos[wi] = target; save();
+      if (n.kind === 'mission') renderMissionIntro(wi, n.mi); else if (n.kind === 'run') renderRun(wi); else startBoss(wi);
+    };
+    if (!av || from === target) return go();
+    const path = []; for (let i = from; i !== target; i += target > from ? 1 : -1) path.push(nodes[i]); path.push(nodes[target]);
+    const segs = path.slice(1).map((b, i) => ({ a: path[i], b, d: Math.hypot(b.x - path[i].x, b.y - path[i].y) }));
+    const total = segs.reduce((t, x) => t + x.d, 0), ms = Math.min(1800, Math.max(500, total * 3.2)), t0 = performance.now();
+    walking = true; sfx.click();
+    const step = (now) => {
+      if (!document.body.contains(av)) { walking = false; return; }
+      let dist = Math.min(1, (now - t0) / ms) * total, k = 0;
+      while (k < segs.length - 1 && dist > segs[k].d) { dist -= segs[k].d; k++; }
+      const sg = segs[k], f = sg.d ? Math.min(1, dist / sg.d) : 1, x = sg.a.x + (sg.b.x - sg.a.x) * f, y = sg.a.y + (sg.b.y - sg.a.y) * f;
+      av.style.left = (x / 400) * 100 + '%'; av.style.top = (y / H) * 100 + '%';
+      av.style.transform = `translate(-50%, -50%) translateY(${-Math.abs(Math.sin((now - t0) / 90)) * 10}px) scaleX(${(sg.b.x - sg.a.x) < 0 ? -1 : 1})`;
+      if (now - t0 < ms) requestAnimationFrame(step); else { av.style.transform = ''; tone([660, 990], 0.07); setTimeout(go, 180); }
+    };
+    requestAnimationFrame(step);
+  }
+
+  // ---------------- ADVENTURE RUN ----------------
+  const RUN_ENEMY = { reef: '🦀', meadow: '🐝', castle: '🐸', dojo: '🐒', star: '🛸', lagoon: '🦑', park: '🐿️', space: '☄️', dino: '🦎' };
+  function renderRun(wi) {
+    screen = 'run';
+    const p = P(), w = WORLDS[wi], topics = w.missions.map((m) => m.topic), seen = new Set();
+    let lastTopic = null;
+    show(`${topbar(p, 'world:' + wi)}
+      <h1 class="title sm">🏃 Adventure Run</h1>
+      <div class="card run-card" id="run-root"></div>
+      <p class="note center on-bg">Keyboard: ⬅ ➡ to run, Space or ⬆ to jump. iPad: use the buttons.</p>`, w.theme);
+    runCtl = MQ.Run.start(document.getElementById('run-root'), {
+      theme: w.theme, avatar: p.avatar, enemy: RUN_ENEMY[w.id] || '🐞', deco: w.deco, boss: w.boss, nGates: 6,
+      sfx: { good: sfx.good, bad: sfx.bad, hit: sfx.hit, win: sfx.win, jump: sfx.jump, coin: sfx.coin },
+      nextQuestion(stage) {
+        const lvl = stage === 'boss' ? 3 : stage < 2 ? 1 : stage < 4 ? 2 : 3;
+        for (let t = 0; t < 30; t++) {
+          const opts = topics.filter((x) => x !== lastTopic), topic = pick(opts.length ? opts : topics);
+          const q = Q.generate(topic, lvl, seen, p.grade), c = MQ.Run.makeChoices(q);
+          if (c) { lastTopic = topic; return { q, labels: c.labels, correct: c.correct }; }
+        }
+        const a = 2 + Math.floor(Math.random() * 8), b = 2 + Math.floor(Math.random() * 8);
+        const q = { q: `What is ${a} × ${b}?`, a: { kind: 'num', value: a * b, tol: 1e-6 }, hint: 'Skip-count!', explain: `${a} × ${b} = ${a * b}` }, c = MQ.Run.makeChoices(q);
+        return { q, labels: c.labels, correct: c.correct };
+      },
+      onAnswer(ok) { const pp = P(); if (!pp) return; pp.stats.answered++; if (ok) pp.stats.correct++; save(); },
+      onEnd(res) { runCtl = null; finishRun(wi, res); },
+    });
+  }
+  function finishRun(wi, res) {
+    const p = P(), w = WORLDS[wi], r = (p.runs[wi] = p.runs[wi] || { best: 0, wins: 0, plays: 0 });
+    r.plays++; const newBest = res.coins > r.best; if (newBest) r.best = res.coins;
+    const gems = res.correct * 2 + Math.floor(res.coins / 5) + (res.won ? 10 : 0);
+    addGems(p, gems);
+    if (res.won) { r.wins++; award(p, 'runner'); }
+    if (res.coins >= 60) award(p, 'coins60');
+    save();
+    screen = 'results';
+    if (res.won) confetti(['🪙', '⭐', '🏁', ...w.deco], 60);
+    show(`${topbar(p, 'world:' + wi)}
+      <div class="card results">
+        <div class="intro-emoji">${res.won ? '🏁' : '💔'}</div>
+        <h2>${res.won ? 'Adventure complete!' : 'So close!'}</h2>
+        <p class="score">🪙 ${res.coins} coins${newBest && r.plays > 1 ? ' · 🎉 New best!' : ''} · ✅ ${res.correct} right answers · ⏱ ${mmss(res.ms)}</p>
+        <p class="score">💎 +${gems}</p>
+        <p class="note">${res.won ? 'Every 5 coins = 1 💎, plus 2 💎 per right answer and 10 💎 for finishing.' : 'Wrong answers and falls cost hearts. Practice the missions, then try again!'}</p>
+        <div class="menu-row"><button class="btn primary" data-act="run" data-arg="${wi}">🔁 Run again</button><button class="btn" data-act="world" data-arg="${wi}">🗺️ World</button></div>
       </div>`, w.theme);
   }
 
@@ -1165,6 +1297,8 @@
       }
       case 'map': return p ? renderMap() : renderProfiles();
       case 'world': return renderWorld(+arg);
+      case 'walk': { const [wi, i] = arg.split(',').map(Number); return walkTo(wi, i); }
+      case 'run': return renderRun(+arg);
       case 'locked-world': return toast('🔒 Beat the boss of the world before to unlock this one!');
       case 'locked-mission': return toast('🔒 Earn a star on the mission before this one first!');
       case 'locked-boss': return toast('🔒 Earn at least 1 star on every mission to face the boss!');
@@ -1305,7 +1439,7 @@
   });
 
   // used by automated play-tests to read the current question
-  MQ._debug = { session: () => S, race: () => RC, turns: () => TR, store: () => store, withCommas, exportCode: () => encodeCode(), restoreFrom };
+  MQ._debug = { run: () => runCtl, session: () => S, race: () => RC, turns: () => TR, store: () => store, withCommas, exportCode: () => encodeCode(), restoreFrom };
 
   // start
   requestPersist();

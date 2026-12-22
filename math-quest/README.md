@@ -33,6 +33,17 @@ To play on an iPad or share a link, host it free with **GitHub Pages**: in the r
 - **🏁 Race Mode: 🔁 Take turns** (default): 1–4 players take turns on one device. A "pass the device" screen and a 3-2-1 countdown start each turn. A stopwatch times the player's 5, 10 or 15 questions, and each wrong answer adds **+5 seconds** (the clock pauses while the correct answer is shown). **Fastest total time wins.** Each player gets questions from their own grade at the difficulty chosen for the race. Personal-best times are saved, and one player alone makes a time trial.
 - **🏁 Race Mode: 👯 Side by side:** two players race on one screen at the same time. A wrong answer freezes the player for 3 seconds. The first to 5, 10 or 15 correct wins. Both race styles keep a head-to-head record.
 
+## 🏃 Adventure Run and the world map
+
+- **Animated path map:** each world shows its missions, Adventure Run and boss as stops on a winding path. Your avatar stands on the current stop and walks along the path to whatever you tap. Finished stops get a 🚩 and their stars, and coins bounce along the path ahead. On the main map, your avatar shows which world you're in.
+- **Adventure Run:** a side-scrolling run-and-jump level in every world, with original characters drawn with emoji.
+  - **Run and jump:** cross gaps, stairs, pillars and floating platforms. Collect 🪙 coins, and stomp the world's critters (crabs, bees, frogs…).
+  - **Crystal gates:** each of the 6 gates asks a question from that world's missions, starting at warm-up and ending at expert. **Jump up into the block with the right answer** to open the gate. A first miss costs 3 coins, and a second miss costs a heart and shows the right answer.
+  - **Boss:** at the end, 3 right answers defeat the world's boss. Then run to the 🏁 flag.
+  - **Hearts:** you have 5 ❤️. Falling into a gap sends you back to the last checkpoint. Running out of hearts ends the run.
+  - **Rewards:** 2 💎 per right answer, 1 💎 per 5 coins, and 10 💎 for finishing. Best coin totals are saved, and there are two badges (Adventure Runner, Coin Collector).
+  - **Controls:** ⬅ ➡ and Space/⬆ on a keyboard, or the big on-screen buttons on an iPad (multi-touch, so you can run and jump at the same time).
+
 ## 📖 Lessons for every topic
 
 Every mission (all 69 topics, including the bonus worlds) has a short introductory lesson, in case a topic hasn't been taught at school yet:
@@ -78,6 +89,8 @@ The ⚙️ *For Grown-ups* button on the player screen lets you:
 - `js/questions.js`: question generators for every topic and level, plus answer checking (accepts fractions, mixed numbers, decimals, negatives). Bonus-world generators also take the player's grade.
 - `js/worlds.js`: worlds, missions, story and bosses
 - `js/lessons.js`: the introductory lesson for every topic
-- `js/game.js`: screens, profiles, missions, bosses, daily challenge, race mode, shop and badges
+- `js/game.js`: screens, profiles, missions, bosses, daily challenge, race mode, path map, shop and badges
+- `js/run.js`: the Adventure Run engine (level builder, physics, answer blocks, drawing, touch and keyboard controls)
 - `tests/check-questions.js`: run `node math-quest/tests/check-questions.js` to generate about 140,000 questions and confirm each is well-formed and its answer is accepted
+- `tests/check-run.js`: run `node math-quest/tests/check-run.js`. It checks Adventure Run answer blocks for every topic (exactly one correct block, no duplicates, short enough to fit) and that every generated level is jumpable.
 - `tests/oracle.js`: run `node math-quest/tests/oracle.js` for an **independent math check**. It reads each question as the kid sees it, recomputes the answer from scratch (evaluating expressions, plugging solutions back into equations, rounding by digits, checking factors, inequalities, systems, transformations, angle equations, statistics, functions and more), and compares it with the answer key. Word problems and data questions are checked by hand.
