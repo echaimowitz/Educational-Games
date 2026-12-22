@@ -244,10 +244,10 @@
       cheers: ['Lightning fast!', 'Electric!', 'Bzzzt, correct!', 'Super-charged!', 'Brain at full power!'],
       boss: { name: 'MegaByte the Speed Robot', emoji: '🦾', intro: 'I compute a million answers a second! Can a human beat me?', win: 'MegaByte\'s circuits spark. "Error! Human is too fast!" You win!', lose: 'MegaByte zooms away beeping. Practice your tricks and race again!' },
       missions: [
-        { topic: 'm_double', name: 'Double Trouble', skill: 'Doubling & halving (and ×4, ×5, ×8 tricks)', story: 'Double, then double again! Power up the lab.', treasure: '🔋', treasureName: 'Power Cell', timed: true },
-        { topic: 'm_tricks', name: 'Magic Multipliers', skill: '×11, ×9, ×25, ×99 and ×101 shortcuts', story: 'Learn the secret multiplication tricks!', treasure: '🪄', treasureName: 'Speed Wand', timed: true },
-        { topic: 'm_tens', name: 'Friendly Numbers', skill: 'Near-tens & near-hundreds (like 298 + 457)', story: 'Round to a friendly number, then fix it up!', treasure: '💡', treasureName: 'Bright Idea Bulb', timed: true },
-        { topic: 'm_pct', name: 'Percent Zapper', skill: 'Fractions of numbers (Gr 3–5) · Percent shortcuts & tips (Gr 6–9)', story: 'Zap through percents with 10% tricks!', treasure: '⚡', treasureName: 'Lightning Bolt', timed: true },
+        { topic: 'm_double', name: 'Double Trouble', skill: 'Doubling & halving (and ×4, ×5, ×8 tricks)', story: 'Double, then double again! Power up the lab.', treasure: '🔋', treasureName: 'Power Cell', timed: 20 },
+        { topic: 'm_tricks', name: 'Magic Multipliers', skill: '×11, ×9, ×25, ×99 and ×101 shortcuts', story: 'Learn the secret multiplication tricks!', treasure: '🪄', treasureName: 'Speed Wand', timed: 20 },
+        { topic: 'm_tens', name: 'Friendly Numbers', skill: 'Near-tens & near-hundreds (like 298 + 457)', story: 'Round to a friendly number, then fix it up!', treasure: '💡', treasureName: 'Bright Idea Bulb', timed: 20 },
+        { topic: 'm_pct', name: 'Percent Zapper', skill: 'Fractions of numbers (Gr 3–5) · Percent shortcuts & tips (Gr 6–9)', story: 'Zap through percents with 10% tricks!', treasure: '⚡', treasureName: 'Lightning Bolt', timed: 20 },
       ],
     },
     {
