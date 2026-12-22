@@ -1486,5 +1486,10 @@
     return q;
   }
 
-  MQ.Q = { generate, check, answerHTML, parseAnswer, sampleInput, topics: Object.keys(G) };
+  const topics = Object.keys(G);
+  /** Add a topic generator from another file (questions2.js and later). */
+  function register(name, fn) { G[name] = fn; if (!topics.includes(name)) topics.push(name); }
+  // Shared building blocks, so other files can write generators in the same style.
+  const h = { R, pick, gcd, lcm, shuffle, nz, sign, MINUS, rnd, fmt, sp, fr, mixed, money, pw, lv, big, term, constTerm, simp, fracHTML, num, cash, frac, choice, choiceFixed };
+  MQ.Q = { generate, check, answerHTML, parseAnswer, sampleInput, topics, register, h };
 })();
