@@ -47,6 +47,10 @@ for (const w of WORLDS) for (const m of w.missions) for (const g of (w.bonus ? [
 const extra = Object.keys(window.MQ.LESSONS).filter((t) => !WORLDS.some((w) => w.missions.some((m) => m.topic === t)));
 if (extra.length) fail('lessons with no mission: ' + extra.join(', '));
 
+// timed missions must give a real number of seconds (not true/false)
+for (const w of WORLDS) for (const m of w.missions) if ('timed' in m) { total++; if (typeof m.timed !== 'number' || m.timed < 10) fail(`world ${w.id} mission ${m.topic} has timed: ${m.timed} (needs seconds, at least 10)`); }
+// every world needs the fields the game and the Adventure Run use
+for (const w of WORLDS) { total++; for (const k of ['id', 'name', 'emoji', 'theme', 'deco', 'guide', 'intro', 'colors', 'baseTime', 'cheers', 'boss', 'missions']) if (w[k] == null) fail(`world ${w.id} is missing ${k}`); if (!w.bonus && typeof w.grade !== 'number') fail(`world ${w.id} has no grade`); }
 // every mission topic in the worlds must exist
 for (const w of WORLDS) for (const m of w.missions) if (!Q.topics.includes(m.topic)) fail(`world ${w.id} uses missing topic ${m.topic}`);
 
