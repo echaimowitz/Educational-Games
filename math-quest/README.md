@@ -8,6 +8,8 @@ Open `index.html` in any web browser (double-click it). Nothing needs to be inst
 
 To play on an iPad or share a link, host it free with **GitHub Pages**: in the repo go to *Settings → Pages*, choose the branch and `/ (root)`, and the game will be at `https://<your-username>.github.io/Educational-Games/math-quest/`.
 
+**🎮 All games** on the first screen goes back to the front page with every game.
+
 ## Main worlds (one per grade, 11–12 missions each, plus a boss)
 
 | Grade | World | Missions | Boss |

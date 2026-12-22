@@ -16,6 +16,8 @@ A weekly spelling practice app with the same worlds and themes as [Math Quest](.
 
 Either a grown-up or the child can edit the list. **🗓️ Start a new week** clears the old words and progress.
 
+**🎮 All games** on the first screen goes back to the front page with every game.
+
 ## Hearing words
 
 Every game has 🔊 **Say it** (the real recording, or the device voice), 🐢 **Slowly**, 🗣️ **In a sentence** and 📖 **Meaning**. Typing games use the teacher's test style: word → sentence → word. Speed and voice can be changed in ⚙️ For Grown-ups.

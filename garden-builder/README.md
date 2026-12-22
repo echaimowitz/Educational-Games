@@ -33,6 +33,10 @@ Every finished garden adds plants, and every fourth one adds a cottage. Harder l
 
 Press and hold the title on the home screen for about one second. It lists the kinds of products missed (such as tens × tens), how often the digits were right but the number of zeros was wrong, and the latest wrong answers.
 
+## All games button
+
+On the home screen, it goes back to the front page. It is hidden when there is no internet, because only Garden Builder is kept for offline play.
+
 ## Files and saving
 
 - `index.html` is the whole game. It uses nothing from the internet.

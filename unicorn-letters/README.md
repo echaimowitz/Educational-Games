@@ -16,6 +16,8 @@ Letters come in phonics order (s a t p → i n m d → g o c k → e u r h → b
 
 **Prizes**: only *first-try* right answers add a color to the rainbow (guessing doesn't). A missed letter comes back later in the round. Wrong taps pause the buttons briefly, and tracing must stay on the letter. A full rainbow earns 1–3 stars (3 = perfect); 2+ stars also wins a sticker for her sticker book. Stars unlock outfits for her unicorn (manes, coats, horns, wings, crowns…) and open new lands.
 
+**All games** (🎮): on the first screen (tablets) and the home screen. It goes back to the front page with every game.
+
 **Grown-ups' Corner**: press and hold the ⚙️ on the home screen. It shows letter-by-letter progress and has settings for voice, opening all lands, 4 choices, and resetting progress.
 
 ### Playing on an iPad

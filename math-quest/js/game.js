@@ -250,7 +250,7 @@
         <button class="card feature race" data-act="race-setup"><span class="fe">🏁</span><span><b>Race Mode</b>Take turns against the stopwatch. Fastest wins!</span></button>
         <button class="card feature daily" data-act="daily-board"><span class="fe">📅</span><span><b>Today's Scores</b>See who's winning the Daily Challenge</span></button>
       </div>
-      <div class="center menu-row"><button class="btn ghost" data-act="settings">⚙️ For Grown-ups</button><a class="btn ghost" href="../word-wizards/index.html" style="text-decoration:none">🧙‍♀️ Word Wizards (spelling)</a></div>`);
+      <div class="center menu-row"><a class="btn ghost" href="../index.html" style="text-decoration:none">🎮 All games</a><button class="btn ghost" data-act="settings">⚙️ For Grown-ups</button><a class="btn ghost" href="../word-wizards/index.html" style="text-decoration:none">🧙‍♀️ Word Wizards (spelling)</a></div>`);
   }
 
   let draft = { name: '', avatar: '🦄', grade: 4 };

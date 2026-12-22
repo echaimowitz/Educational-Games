@@ -29,6 +29,7 @@ button:active:not(:disabled){transform:translateY(2px)}
 :focus-visible{outline:4px solid #1b4fa8;outline-offset:2px}
 .go{background:var(--berry);color:#fff;font-weight:700;font-size:21px;padding:0 26px;box-shadow:0 4px 0 #741641}
 .soft{background:var(--paper);font-weight:700;padding:0 22px;box-shadow:0 4px 0 #0003}
+a.soft{display:grid;place-items:center;min-height:64px;border-radius:18px;color:inherit;text-decoration:none}
 svg{display:block}
 
 /* Home */
@@ -147,7 +148,7 @@ use{transform-origin:0 0}
 
 <main id="home">
   <div id="scene"><h1 id="title">Garden Builder</h1><div id="sceneArt"></div></div>
-  <div id="goRow"><button class="go" id="goBtn"></button><button class="soft" id="villageBtn">See my village</button></div>
+  <div id="goRow"><button class="go" id="goBtn"></button><button class="soft" id="villageBtn">See my village</button><a class="soft" id="allGames" href="../index.html">All games</a></div>
   <div id="levels"></div>
 </main>
 
@@ -641,6 +642,9 @@ addEventListener('keydown', e => {
   else if (e.key === 'Backspace') press('del');
   else if (e.key === 'Enter' && !document.activeElement?.matches?.('button:focus-visible')) { e.preventDefault(); press('ok'); }
 });
+// Only this game is saved for offline play, so hide the way out when there is no internet
+const wayOut = () => { $('allGames').hidden = !navigator.onLine; };
+addEventListener('online', wayOut); addEventListener('offline', wayOut); wayOut();
 let seenW = innerWidth;
 new ResizeObserver(() => { if (!drag) draw(); }).observe($('plot'));
 addEventListener('resize', () => { if (innerWidth === seenW) return; seenW = innerWidth; if (!$('home').hidden) drawHome(); if (!$('village').hidden) drawVillage(); });

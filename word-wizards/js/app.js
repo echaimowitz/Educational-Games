@@ -180,7 +180,7 @@
       <h2 class="on-bg">Who's practicing?</h2>
       <div class="grid profiles">${ps.map((p) => { const n = (spellingOf(p).words || []).length; return `<button class="profile card" data-act="choose" data-arg="${p.id}"><span class="avatar">${p.avatar}</span><span class="pname">${esc(p.name)}</span><span class="pmeta">${n ? `📝 ${n} words this week` : 'No words yet'} · 💎 ${p.gems}</span></button>`; }).join('')}
         <button class="profile card new" data-act="new-player"><span class="avatar">➕</span><span class="pname">New Player</span></button></div>
-      <div class="center menu-row"><button class="btn ghost" data-act="settings">⚙️ For Grown-ups</button><a class="btn ghost" href="../math-quest/index.html">🌈 Math Quest</a></div>`, 'theme-home');
+      <div class="center menu-row"><a class="btn ghost" href="../index.html">🎮 All games</a><button class="btn ghost" data-act="settings">⚙️ For Grown-ups</button><a class="btn ghost" href="../math-quest/index.html">🌈 Math Quest</a></div>`, 'theme-home');
   }
   let draft = { name: '', avatar: '🦄', grade: 4 };
   function renderNewPlayer() {

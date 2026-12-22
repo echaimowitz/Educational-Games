@@ -109,6 +109,8 @@ h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spaci
 .candy .ico{font-size:1.25em;line-height:1}
 
 /* ---------- splash ---------- */
+.all-games{position:absolute;top:calc(14px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left));min-height:64px;padding:0 22px;
+  display:flex;align-items:center;gap:8px;border-radius:32px;background:#fff;color:inherit;font-size:20px;font-weight:700;text-decoration:none;z-index:2}
 #splash{align-items:center;justify-content:center;gap:2vmin;text-align:center}
 .logo{font-family:var(--font-display);font-weight:800;line-height:.95;font-size:clamp(44px,10vmin,96px)}
 .logo span{display:inline-block}
@@ -326,6 +328,15 @@ h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spaci
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
 }
+/* small phones: make room for the All games button */
+#home .topbar{position:relative;z-index:2}
+@media (max-width:600px),(max-height:500px){.all-games{display:none}}
+@media (max-width:480px){
+  #home .topbar{gap:8px}
+  #home .save-btn{padding:10px 14px}
+  #home #saveLbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #home .home-main{min-height:auto}
+}
 </style>
 </head>
 <body>
@@ -338,6 +349,7 @@ h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spaci
 
 <!-- SPLASH -->
 <section class="screen" id="splash">
+  <a class="all-games" href="../index.html"><span aria-hidden="true">🎮</span> All games</a>
   <div class="logo"><span class="l1">Unicorn</span><br><span class="rb">Letter</span> <span class="l2">Land</span></div>
   <div class="splash-uni float" id="splashUni"></div>
   <div class="name-box" id="nameBox" hidden>
@@ -351,6 +363,7 @@ h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spaci
 <section class="screen" id="home" hidden>
   <div class="topbar">
     <div class="hold-ring"><button class="round-btn" id="parentBtn" aria-label="Grown-ups (hold)">⚙️</button></div>
+    <a class="round-btn" href="../index.html" aria-label="All games" style="text-decoration:none">🎮</a>
     <div class="spacer"></div>
     <button class="save-btn" id="saveBtn" aria-label="Save progress"><span class="ico">💾</span> <span id="saveLbl">Save</span></button>
     <div class="star-pill"><span class="st">★</span><span class="js-stars">0</span></div>
