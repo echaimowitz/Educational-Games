@@ -5,6 +5,7 @@ global.window = global;
 require('../js/questions.js');
 require('../js/questions2.js');
 require('../js/questions3.js');
+require('../js/tiers.js');
 require('../js/worlds.js');
 const gradeAware = (t) => /^(b|r|p|m|s)_/.test(t);
 const { Q, WORLDS } = window.MQ;
@@ -32,6 +33,27 @@ for (const topic of Q.topics) {
     }
   }
 }
+
+// Master (4) and Legend (5) tiers: well-formed, no hints, and a Legend combo's key is exactly ① + ②
+let combos = 0;
+for (const topic of Q.topics) for (const grade of gradeAware(topic) ? [3, 6, 9] : [6]) for (const level of [4, 5]) for (let i = 0; i < 60; i++) {
+  total++;
+  let q; try { q = Q.generate(topic, level, null, grade); } catch (e) { fail(`${topic} L${level} threw ${e.stack}`); continue; }
+  if (!q.noHint || q.level !== level || q.topic !== topic) fail(`${topic} L${level} missing tier fields`, q);
+  if (/undefined|NaN|Infinity|\[object/.test(q.q + q.hint + q.explain + Q.answerHTML(q.a))) fail(`${topic} L${level} bad text`, q);
+  const res = Q.check(q.a, Q.sampleInput(q.a));
+  if (!res.ok) fail(`${topic} L${level} own answer rejected (${Q.sampleInput(q.a)})`, q);
+  if (q.parts) {
+    combos++;
+    const v = (a) => (a.kind === 'frac' ? a.n / a.d : a.value), want = v(q.parts[0].a) + v(q.parts[1].a);
+    if (Math.abs(v(q.a) - want) > 1e-6 * Math.max(1, Math.abs(want))) fail(`${topic} Legend key ${v(q.a)} is not ① + ② = ${want}`, q);
+    if (q.parts[0].q === q.parts[1].q) fail(`${topic} Legend parts are identical`, q);
+    // typing only one part's answer must not count
+    for (const part of q.parts) if (Math.abs(v(part.a) - want) > 1e-6 && Q.check(q.a, Q.sampleInput(part.a)).ok) fail(`${topic} Legend accepts just one part's answer`, q);
+  }
+}
+if (combos < 5000) fail(`only ${combos} Legend combos were built`);
+console.log(`${combos} Legend combos checked`);
 
 require('../js/lessons.js');
 require('../js/lessons2.js');

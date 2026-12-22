@@ -12,7 +12,8 @@
   const GRADES = MAIN_IDX.map((i) => WORLDS[i].grade), MIN_GRADE = GRADES[0], MAX_GRADE = GRADES[GRADES.length - 1];
   const RAINBOW_IDX = MAIN_IDX.filter((i) => WORLDS[i].colors.length);
   const BONUS_IDX = WORLDS.map((w, i) => (w.bonus ? i : -1)).filter((i) => i >= 0);
-  const LEVELS = { 1: { name: 'Warm-up', icon: '🌱' }, 2: { name: 'Tricky', icon: '🔥' }, 3: { name: 'Expert', icon: '⚡' } };
+  const LEVELS = { 1: { name: 'Warm-up', icon: '🌱' }, 2: { name: 'Tricky', icon: '🔥' }, 3: { name: 'Expert', icon: '⚡' }, 4: { name: 'Master', icon: '🏆' }, 5: { name: 'Legend', icon: '👑' } };
+  const ENDLESS_HEARTS = 3;
   const RAINBOW = ['#ff3b3b', '#ff8c1a', '#ffd400', '#2ecc40', '#1e90ff', '#4b3bff', '#a64dff'];
   const AVATARS = [
     { e: '🦄', cost: 0 }, { e: '👸', cost: 0 }, { e: '🐠', cost: 0 }, { e: '🥋', cost: 0 }, { e: '🧜‍♀️', cost: 0 }, { e: '🐱', cost: 0 },
@@ -43,6 +44,10 @@
     { id: 'lesson1', e: '📖', name: 'Curious Mind', desc: 'Finish your first lesson' },
     { id: 'lesson10', e: '🎓', name: 'Super Scholar', desc: 'Finish 10 lessons' },
     { id: 'runner', e: '🏃', name: 'Adventure Runner', desc: 'Finish an Adventure Run' },
+    { id: 'master', e: '🏆', name: 'Master', desc: 'Climb past Expert to Master level' },
+    { id: 'legend', e: '👑', name: 'Legend', desc: 'Reach Legend level in a mission' },
+    { id: 'starmode', e: '🌟', name: 'Star Mode Star', desc: 'Win a Star Mode mission (8+ correct)' },
+    { id: 'endless25', e: '♾️', name: 'Survivor', desc: 'Score 25 in Endless Survival' },
     { id: 'coins60', e: '🪙', name: 'Coin Collector', desc: 'Grab 60 coins in one Adventure Run' },
   ];
   const LESSON_PRACTICE = 3, LESSON_GEMS = 3;
@@ -64,6 +69,7 @@
     // older saves stored the highest open main world's index (0–4 = grades 4–8)
     if (p.unlockedGrade == null) p.unlockedGrade = 4 + Math.max(0, Math.min(4, p.worldUnlocked || 0));
     p.mapPos = p.mapPos || {};
+    p.endless = p.endless || {};
     p.owned = p.owned || [];
     AVATARS.filter((a) => a.cost === 0).forEach((a) => { if (!p.owned.includes(a.e)) p.owned.push(a.e); });
     return p;
@@ -108,7 +114,7 @@
   }
   function resumeLabel(r) {
     const s = r.s, w = WORLDS[s.wi];
-    if (s.mode === 'mission') return `Mission: <b>${w.missions[s.mi].name}</b> (${w.name}) · question ${Math.min(s.idx + 1, Q_PER_MISSION)} of ${Q_PER_MISSION}`;
+    if (s.mode === 'mission') return `${s.star ? '🌟 Star Mode ' : ''}Mission: <b>${w.missions[s.mi].name}</b> (${w.name}) · question ${Math.min(s.idx + 1, Q_PER_MISSION)} of ${Q_PER_MISSION}`;
     if (s.mode === 'boss') return `Boss battle: <b>${w.boss.name}</b> ${w.boss.emoji} · ${s.hp} hits to go, ${'❤️'.repeat(s.hearts)}`;
     return `<b>Daily Challenge</b> · question ${Math.min(s.idx + 1, DAILY_COUNT)} of ${DAILY_COUNT}`;
   }
@@ -332,7 +338,7 @@
       return `<button class="mission card ${un ? '' : 'locked'}" data-act="${un ? 'mission' : 'locked-mission'}" data-arg="${wi},${mi}">
         <span class="mnum">${un ? (st ? m.treasure : mi + 1) : '🔒'}</span>
         <span class="minfo"><span class="mname">${m.name}${m.timed ? ' ⏱️' : ''}</span><span class="mskill">${m.skill}</span></span>
-        <span class="mside"><span class="stars">${starStr(st)}</span><span class="lvl-tag">${LEVELS[lvl].icon} ${LEVELS[lvl].name}</span></span>
+        <span class="mside"><span class="stars">${starStr(st)}${(p.missions[mkey(wi, mi)] || {}).starMode ? ' 🌟' : ''}${(p.missions[mkey(wi, mi)] || {}).tier ? ' ' + LEVELS[p.missions[mkey(wi, mi)].tier].icon : ''}</span><span class="lvl-tag l${lvl}">${LEVELS[lvl].icon} ${LEVELS[lvl].name}</span></span>
       </button>`;
     }).join('');
     const bu = bossUnlocked(p, wi), run = (p.runs || {})[wi];
@@ -340,12 +346,18 @@
     show(`${topbar(p, 'map')}
       <h1 class="title sm">${w.emoji} ${w.name}</h1>
       <div class="guide card"><span class="guide-emoji">${w.guide.emoji}</span><div><b>${w.guide.name}:</b> ${w.intro}${w.bonus ? `<br><small>Bonus world: questions are set for <b>Grade ${p.grade}</b>.</small>` : ''}</div></div>
+      ${p.bosses[wi] ? `<div class="card star-banner">🌟 <b>Star Mode is open!</b> You beat ${w.boss.name}. Open any mission and tap <b>🌟 Star Mode</b> to replay it at 🏆 Master and 👑 Legend level. Win 8 to earn its 🌟.</div>` : ''}
       ${pathMapHTML(p, wi)}
       <div class="missions">${missions}
         <button class="mission card run-card-btn" data-act="run" data-arg="${wi}">
           <span class="mnum">🏃</span>
           <span class="minfo"><span class="mname">Adventure Run</span><span class="mskill">Run, jump, grab coins, and jump into the right answers!${run ? ` · Best: 🪙 ${run.best}` : ''}</span></span>
           <span class="mside">${run && run.wins ? '🏁' : '▶'}</span>
+        </button>
+        <button class="mission card endless-card" data-act="endless" data-arg="${wi}">
+          <span class="mnum">♾️</span>
+          <span class="minfo"><span class="mname">Endless Survival</span><span class="mskill">Every skill mixed, harder and harder up to 👑 Legend. 3 hearts.${(p.endless[wi] || {}).best ? ` · Best: ${p.endless[wi].best}` : ''}</span></span>
+          <span class="mside">▶</span>
         </button>
         <button class="mission card boss-card ${bu ? '' : 'locked'}" data-act="${bu ? 'boss' : 'locked-boss'}" data-arg="${wi}">
           <span class="mnum">${bu ? w.boss.emoji : '🔒'}</span>
@@ -496,7 +508,8 @@
   function lessonButtons(p, wi, mi) {
     const m = WORLDS[wi].missions[mi], has = !!MQ.getLesson(m.topic, p.grade), done = !!p.lessons[m.topic];
     const played = (p.missions[mkey(wi, mi)] || {}).plays;
-    const go = `<button class="btn big ${has && !done && !played ? '' : 'primary'}" data-act="start-mission" data-arg="${wi},${mi}">${has && !done && !played ? 'Skip to the mission ▶' : 'Let\'s go! 🚀'}</button>`;
+    const go = `<button class="btn big ${has && !done && !played ? '' : 'primary'}" data-act="start-mission" data-arg="${wi},${mi}">${has && !done && !played ? 'Skip to the mission ▶' : 'Let\'s go! 🚀'}</button>`
+      + (p.bosses[wi] ? ` <button class="btn big star-btn" data-act="star-mission" data-arg="${wi},${mi}">🌟 Star Mode${(p.missions[mkey(wi, mi)] || {}).starMode ? ' ✅' : ''}</button>` : '');
     if (!has) return go;
     if (!done && !played) return `<div class="lesson-suggest">📖 <b>New topic!</b> Start with a quick lesson: learn it, watch an example, then try 3 practice questions (free hints, +${LESSON_GEMS} 💎).</div>
       <div class="menu-row"><button class="btn big primary" data-act="lesson" data-arg="${wi},${mi},0">📖 Start the lesson</button>${go}</div>`;
@@ -561,10 +574,36 @@
   }
 
   // ---------------- PLAY (mission / boss / daily) ----------------
-  function startMission(wi, mi) {
-    const p = P(), m = WORLDS[wi].missions[mi];
-    S = { mode: 'mission', wi, mi, topic: m.topic, timed: m.timed || 0, grade: p.grade, lvl: p.levels[m.topic] || 1, idx: 0, correct: 0, results: [], run: 0, miss: 0, reachedHard: false, hints: 0, gemsEarned: 0, seen: new Set() };
+  function startMission(wi, mi, star) {
+    const p = P(), m = WORLDS[wi].missions[mi], lvl = star ? Math.max(4, p.levels[m.topic] || 4) : p.levels[m.topic] || 1;
+    S = { mode: 'mission', wi, mi, topic: m.topic, timed: m.timed || 0, grade: p.grade, lvl, maxLvl: 5, minLvl: star ? 4 : 1, star: !!star, topLvl: lvl, idx: 0, correct: 0, results: [], run: 0, miss: 0, reachedHard: lvl >= 3, hints: 0, gemsEarned: 0, seen: new Set() };
     nextQuestion();
+  }
+  // Endless Survival: every skill in the world, getting harder all the way to Legend. 3 hearts. How far can you go?
+  function startEndless(wi) {
+    const p = P(), w = WORLDS[wi];
+    S = { mode: 'endless', wi, topics: w.missions.map((m) => m.topic), grade: p.grade, lvl: 1, maxLvl: 5, minLvl: 1, topLvl: 1, hearts: ENDLESS_HEARTS, run: 0, miss: 0, hints: 0, gemsEarned: 0, seen: new Set(), lastTopic: null, count: 0, correct: 0, idx: 0, results: [] };
+    nextQuestion();
+  }
+  function finishEndless() {
+    const p = P(), w = WORLDS[S.wi], prev = p.endless[S.wi] || { best: 0, plays: 0, top: 1 }, score = S.correct, best = score > prev.best;
+    p.endless[S.wi] = { best: Math.max(prev.best, score), plays: prev.plays + 1, top: Math.max(prev.top || 1, S.topLvl) };
+    const bonus = Math.floor(score / 5) * 5;
+    if (bonus) addGems(p, bonus);
+    if (score >= 25) award(p, 'endless25');
+    save();
+    screen = 'results';
+    if (best && score) { sfx.win(); confetti(['♾️', '⭐', ...w.deco], 50); }
+    const wi = S.wi, top = LEVELS[S.topLvl];
+    show(`${topbar(p, 'world:' + wi)}
+      <div class="card results">
+        <div class="intro-emoji">♾️</div>
+        <h2>${best && prev.plays ? 'New high score!' : 'Endless Survival over'}</h2>
+        <p class="score">Score: <b>${score}</b> · Best: ${p.endless[wi].best} · Highest level: ${top.icon} ${top.name}</p>
+        <p class="score">💎 +${S.gemsEarned + bonus}</p>
+        <p class="note">Every 5 right answers earns 5 bonus 💎. The questions get harder every 3 in a row, all the way to 👑 Legend.</p>
+        <div class="menu-row"><button class="btn primary" data-act="endless" data-arg="${wi}">🔁 Try again</button><button class="btn" data-act="world" data-arg="${wi}">🗺️ World</button></div>
+      </div>`, w.theme);
   }
   function startBoss(wi) {
     const w = WORLDS[wi];
@@ -606,11 +645,12 @@
     if (S.mode === 'boss' && (S.hp <= 0 || S.hearts <= 0)) return finishBoss();
     if (S.mode === 'turn' && S.idx >= S.total) return finishTurn();
     if (S.mode === 'practice' && S.idx >= S.total) return finishPractice();
+    if (S.mode === 'endless' && S.hearts <= 0) return finishEndless();
     if (S.mode === 'daily') { S.q = S.list[S.idx]; S.lvl = S.q.level; }
     else if (S.mode === 'turn') { const t = pick(S.topics.filter((x) => x !== S.lastTopic)); S.lastTopic = t; S.q = Q.generate(t, S.lvl, S.seen, S.grade); }
     else {
       let topic = S.topic;
-      if (S.mode === 'boss') { const opts = S.topics.filter((t) => t !== S.lastTopic); topic = pick(opts); S.lastTopic = topic; S.count++; }
+      if (S.mode === 'boss' || S.mode === 'endless') { const opts = S.topics.filter((t) => t !== S.lastTopic); topic = pick(opts.length ? opts : S.topics); S.lastTopic = topic; S.count++; }
       S.q = Q.generate(topic, S.lvl, S.seen, S.grade);
     }
     S.input = ''; S.answered = false; S.hintShown = false; S.msg = ''; S.levelMsg = ''; S.qStart = Date.now();
@@ -618,7 +658,9 @@
     S.timeSecs = 0;
     if (store.settings.timer !== 'off') {
       if (S.mode === 'boss') S.timeSecs = WORLDS[S.wi].baseTime + (S.q.topic.endsWith('_word') ? 20 : 0);
+      else if (S.mode === 'endless') S.timeSecs = WORLDS[S.wi].baseTime + (S.q.topic.endsWith('_word') ? 20 : 0);
       else if (S.mode === 'mission' && S.timed) S.timeSecs = S.timed;
+      if (S.q.tier === 5 && S.q.parts) S.timeSecs *= 2; // a Legend combo is two questions
       if (store.settings.timer === 'relaxed') S.timeSecs *= 2;
     }
     saveSession(); save();
@@ -654,7 +696,9 @@
     const p = P(), w = WORLDS[S.wi], q = S.q, a = q.a;
     const total = S.mode === 'daily' ? DAILY_COUNT : S.mode === 'turn' || S.mode === 'practice' ? S.total : Q_PER_MISSION;
     let progress = '', bossHead = '';
-    if (S.mode !== 'boss') {
+    if (S.mode === 'endless') {
+      progress = `<div class="endless-head">♾️ Score <b>${S.correct}</b> <span class="hearts">${'❤️'.repeat(Math.max(0, S.hearts))}${'🤍'.repeat(ENDLESS_HEARTS - Math.max(0, S.hearts))}</span></div>`;
+    } else if (S.mode !== 'boss') {
       progress = `<div class="progress">${Array.from({ length: total }, (_, i) => `<span class="dot ${S.results[i] === true ? 'ok' : S.results[i] === false ? 'bad' : i === S.idx ? 'now' : ''}"></span>`).join('')}</div>`;
     } else {
       bossHead = `<div class="boss-area">
@@ -683,9 +727,9 @@
       controls = `<div class="answer-box"><span id="answer-display">${showInput(S.input) || '<span class="ph">type your answer</span>'}</span></div>
         <div class="keypad">${keys.map((k) => `<button class="key-btn ${k === '✓' ? 'go' : ''} ${k === 'space' ? 'small' : ''}" data-act="key" data-arg="${k}">${k === 'space' ? 'space<small>2 1/3</small>' : k}</button>`).join('')}</div>`;
     }
-    const canHint = S.mode !== 'daily' && S.mode !== 'turn' && !S.hintShown && !S.answered;
+    const canHint = S.mode !== 'daily' && S.mode !== 'turn' && !S.hintShown && !S.answered && !q.noHint;
     const right = S.mode === 'daily' || S.mode === 'turn' ? `<div class="stopwatch" id="stopwatch">${stopwatchText()}</div>` : `<div class="gems">💎 ${p.gems}</div>`;
-    const meta = S.mode === 'boss' ? `Round ${S.count}` : S.mode === 'turn' ? `🏁 ${S.who.avatar} ${esc(S.who.name)}'s turn · Question ${Math.min(S.idx + 1, total)} of ${total}` : S.mode === 'practice' ? `📖 Practice · Question ${Math.min(S.idx + 1, total)} of ${total}` : `${S.mode === 'daily' ? '📅 Daily · ' : ''}Question ${Math.min(S.idx + 1, total)} of ${total}`;
+    const meta = S.mode === 'endless' ? `Question ${S.count}${q.noHint ? ' · no hints at this level' : ''}` : S.mode === 'boss' ? `Round ${S.count}` : S.mode === 'turn' ? `🏁 ${S.who.avatar} ${esc(S.who.name)}'s turn · Question ${Math.min(S.idx + 1, total)} of ${total}` : S.mode === 'practice' ? `📖 Practice · Question ${Math.min(S.idx + 1, total)} of ${total}` : `${S.mode === 'daily' ? '📅 Daily · ' : ''}Question ${Math.min(S.idx + 1, total)} of ${total}`;
     app.innerHTML = `<div class="screen ${w.theme} play">${deco(w.theme)}<div class="wrap">
       <div class="topbar"><button class="btn ghost" data-act="quit">✖ Quit</button>${progress || '<span></span>'}<div class="topbar-right"><button class="btn ghost save-btn icon" data-act="save" title="Save my progress">💾</button>${right}</div></div>
       ${bossHead}${timerBar}
@@ -753,16 +797,23 @@
     } else { if (p) p.stats.streak = 0; sfx.bad(); if (S.mode === 'turn') S.misses++; }
     if (!noGems) {
       if (ok) {
-        if (S.lvl === 3) S.reachedHard = true;
+        if (S.lvl >= 3) S.reachedHard = true;
         S.run++; S.miss = 0;
-        if (S.run >= 3 && S.lvl < 3) { S.lvl++; S.run = 0; S.levelMsg = `Level up! Now: ${LEVELS[S.lvl].icon} ${LEVELS[S.lvl].name}`; setTimeout(sfx.level, 350); }
+        if (S.run >= 3 && S.lvl < (S.maxLvl || 3)) {
+          S.lvl++; S.run = 0; S.topLvl = Math.max(S.topLvl || 1, S.lvl);
+          S.levelMsg = `Level up! Now: ${LEVELS[S.lvl].icon} ${LEVELS[S.lvl].name}${S.lvl === 4 ? ' (no hints from here!)' : S.lvl === 5 ? ' (two-part combos!)' : ''}`; setTimeout(sfx.level, 350);
+          if (S.lvl === 4) award(p, 'master');
+          if (S.lvl === 5) award(p, 'legend');
+        }
       } else {
         S.run = 0; S.miss++;
-        if (S.miss >= 2 && S.lvl > 1) { S.lvl--; S.miss = 0; S.levelMsg = `Let's practice at ${LEVELS[S.lvl].icon} ${LEVELS[S.lvl].name} for a bit.`; }
+        if (S.miss >= 2 && S.lvl > (S.minLvl || 1)) { S.lvl--; S.miss = 0; S.levelMsg = `Let's practice at ${LEVELS[S.lvl].icon} ${LEVELS[S.lvl].name} for a bit.`; }
       }
     }
     if (S.mode === 'boss') {
       if (ok) { S.hp--; S.anim = 'hit'; setTimeout(sfx.hit, 120); } else { S.hearts--; S.lostHeart = true; S.anim = 'attack'; }
+    } else if (S.mode === 'endless') {
+      if (ok) { S.correct++; confetti(WORLDS[S.wi].deco, 10); } else S.hearts--;
     } else {
       S.results[S.idx] = ok; if (ok) S.correct++; S.idx++;
       if (ok) confetti(WORLDS[S.wi].deco, 14);
@@ -795,12 +846,14 @@
     const firstTreasure = stars > 0 && !prev.stars;
     const bonus = stars * 5 + (stars > prev.stars ? 5 : 0);
     if (bonus) addGems(p, bonus);
-    p.missions[key] = { stars: Math.max(prev.stars, stars), best: Math.max(prev.best, S.correct), plays: (prev.plays || 0) + 1 };
+    const tier = Math.max(prev.tier || 0, S.topLvl >= 4 ? S.topLvl : 0), starWin = S.star && S.correct >= 8;
+    p.missions[key] = Object.assign({}, prev, { stars: Math.max(prev.stars, stars), best: Math.max(prev.best, S.correct), plays: (prev.plays || 0) + 1, tier, starMode: prev.starMode || starWin });
+    if (starWin) { award(p, 'starmode'); if (!prev.starMode) addGems(p, 20); }
     p.levels[m.topic] = S.lvl;
     if (stars > 0) award(p, 'first');
     if (S.correct === Q_PER_MISSION) award(p, 'perfect');
     if (stars === 3 && S.hints === 0) award(p, 'nohint3');
-    if (Object.values(p.levels).filter((x) => x === 3).length >= 5) award(p, 'expert5');
+    if (Object.values(p.levels).filter((x) => x >= 3).length >= 5) award(p, 'expert5');
     if (w.missions.every((_, mi) => starsOf(p, S.wi, mi) === 3)) award(p, 'world3');
     clearSession(); save();
     screen = 'results';
@@ -809,14 +862,15 @@
     const tip = stars === 0 ? 'You need 6 correct to earn a star. Use hints if you get stuck. You can do it!' : stars < 3 ? (S.reachedHard ? 'Get 8 correct to earn the third star!' : 'For ★★★, get 3 in a row right to climb to ⚡ Expert, and get 8 correct.') : 'Perfect mission! You are a math legend.';
     show(`${topbar(p, 'world:' + S.wi)}
       <div class="card results">
-        <h2>${stars ? 'Mission complete!' : 'So close!'}</h2>
-        <div class="big-stars">${starStr(stars)}</div>
+        <h2>${S.star ? (starWin ? '🌟 Star Mode won!' : '🌟 Star Mode: so close!') : stars ? 'Mission complete!' : 'So close!'}</h2>
+        <div class="big-stars">${starStr(stars)}${S.topLvl >= 4 ? ` <span class="tier-won">${LEVELS[S.topLvl].icon}</span>` : ''}</div>
+        ${S.topLvl >= 4 ? `<p class="note">You reached <b>${LEVELS[S.topLvl].icon} ${LEVELS[S.topLvl].name}</b> level!${S.star ? (starWin ? ' You won a 🌟 for this mission (+20 💎 the first time).' : ' Get 8 right in Star Mode to win its 🌟.') : ''}</p>` : S.star ? '<p class="note">Get 8 right in Star Mode to win its 🌟.</p>' : ''}
         <p class="score">${S.correct} / ${Q_PER_MISSION} correct · 💎 +${S.gemsEarned + bonus}</p>
         ${firstTreasure ? `<div class="treasure-won"><span>${m.treasure}</span>You found the <b>${m.treasureName}</b>!</div>` : ''}
         <p class="note">${tip}</p>
         <div class="menu-row">
           ${stars === 0 && MQ.getLesson(m.topic, p.grade) ? `<button class="btn primary" data-act="lesson" data-arg="${S.wi},${S.mi},0">📖 Review the lesson</button>` : ''}
-          <button class="btn" data-act="mission" data-arg="${S.wi},${S.mi}">🔁 Play again</button>
+          <button class="btn" data-act="${S.star ? 'star-mission' : 'mission'}" data-arg="${S.wi},${S.mi}">🔁 Play again</button>
           ${nextUn ? `<button class="btn primary" data-act="mission" data-arg="${S.wi},${S.mi + 1}">Next mission ➜</button>` : ''}
           ${S.mi === last && bossUnlocked(p, S.wi) && !p.bosses[S.wi] ? `<button class="btn danger" data-act="boss" data-arg="${S.wi}">⚔️ Fight the boss!</button>` : ''}
           <button class="btn ghost" data-act="world" data-arg="${S.wi}">🗺️ World</button>
@@ -1303,6 +1357,8 @@
       case 'world': return renderWorld(+arg);
       case 'walk': { const [wi, i] = arg.split(',').map(Number); return walkTo(wi, i); }
       case 'run': return renderRun(+arg);
+      case 'endless': return startEndless(+arg);
+      case 'star-mission': { const [wi, mi] = arg.split(',').map(Number); return startMission(wi, mi, true); }
       case 'locked-world': return toast('🔒 Beat the boss of the world before to unlock this one!');
       case 'locked-mission': return toast('🔒 Earn a star on the mission before this one first!');
       case 'locked-boss': return toast('🔒 Earn at least 1 star on every mission to face the boss!');
@@ -1320,6 +1376,7 @@
       case 'quit': {
         if (S && S.mode === 'turn') return route('turn-quit');
         if (S && S.mode === 'practice') { const wi = S.wi, mi = S.mi; S = null; stopAll(); return renderLesson(wi, mi, 2); }
+        if (S && S.mode === 'endless') { if (confirm('End this Endless run? Your score so far will count.')) { S.hearts = 0; stopAll(); return finishEndless(); } return; }
         const what = S.mode === 'boss' ? 'battle' : S.mode === 'daily' ? 'daily challenge (you can start it again from the beginning)' : 'mission';
         if (confirm(`Leave now? Progress in this ${what} will be lost (gems you earned are kept).`)) { const wi = S.wi, mode = S.mode; S = null; stopAll(); clearSession(); save(); if (mode === 'daily') renderDailyIntro(); else renderWorld(wi); }
         return;

@@ -383,3 +383,17 @@ table.magic { margin: 10px auto; border-collapse: collapse; }
 table.magic td { width: 54px; height: 54px; border: 3px solid #a66cff; text-align: center; font-size: 22px; font-weight: 700; background: #fff; color: #3a1f5c; }
 table.magic .ask { color: #ff4d6d; font-size: 26px; }
 ul.clues { text-align: left; display: inline-block; margin: 6px auto; }
+
+/* ---------- stage 3: Master / Legend tiers, Star Mode, Endless ---------- */
+.lvl-tag.l4 { background: #ffd9f0; color: #a01870; }
+.lvl-tag.l5 { background: linear-gradient(90deg, #ffe066, #ffb3e6); color: #5a2d00; }
+.combo-head { font-size: 17px; margin-bottom: 8px; color: #7a3a00; }
+.combo-part { position: relative; background: #fff8e6; border: 2px dashed #f5b301; border-radius: 14px; padding: 8px 12px 8px 48px; margin: 8px 0; text-align: left; }
+.combo-part .big { font-size: 26px; }
+.combo-n { position: absolute; left: 10px; top: 8px; font-size: 22px; font-weight: 700; color: #f08c00; }
+.endless-head { font-weight: 700; font-size: 18px; display: flex; gap: 12px; align-items: center; justify-content: center; }
+.endless-card { border: 3px solid #a66cff; }
+.endless-card .mnum { background: linear-gradient(135deg, #a66cff, #ff6fae); }
+.star-banner { background: linear-gradient(90deg, #fff6c9, #ffe3f3); margin-bottom: 14px; }
+.star-btn { background: linear-gradient(135deg, #ffd84a, #ff9a1a); color: #4a2800; }
+.tier-won { font-size: 40px; vertical-align: middle; }

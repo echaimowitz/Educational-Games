@@ -52,6 +52,16 @@ Worlds unlock in grade order: beating a world's boss opens the next grade. A new
   - **Rewards:** 2 💎 per right answer, 1 💎 per 5 coins, and 10 💎 for finishing. Best coin totals are saved, and there are two badges (Adventure Runner, Coin Collector).
   - **Controls:** ⬅ ➡ and Space/⬆ on a keyboard, or the big on-screen buttons on an iPad (multi-touch, so you can run and jump at the same time).
 
+## 🏆 Master and 👑 Legend levels, 🌟 Star Mode and ♾️ Endless
+
+- **Five levels per skill:** 🌱 Warm-up → 🔥 Tricky → ⚡ Expert → 🏆 **Master** → 👑 **Legend**. Missions climb a level after 3 right in a row and drop one after 2 misses, as before, but now keep going past Expert.
+  - 🏆 **Master:** Expert questions with **no hints**, worth 4 💎 each.
+  - 👑 **Legend:** a two-part **combo**. Solve two Expert questions and type ① + ②. There are no hints, and each one is worth 5 💎. Timed missions give double time for a combo. Skills whose answers are multiple-choice use Master-style questions at Legend.
+  - The world screen shows 🏆 or 👑 on each mission you've reached that level in, and the game remembers your level for next time.
+- **🌟 Star Mode:** after you beat a world's boss, every mission in that world gets a 🌟 Star Mode button. It replays the mission starting at Master and never drops below it. Get 8 right to win that mission's 🌟 (+20 💎 the first time).
+- **♾️ Endless Survival** (in every world): questions from every skill in the world, timed, getting harder every 3 in a row all the way to Legend. You have 3 hearts. Your high score is saved, and every 5 right answers earns 5 bonus 💎.
+- New badges: Master, Legend, Star Mode Star, Survivor (25 in Endless).
+
 ## 📖 Lessons for every topic
 
 Every mission (all 69 topics, including the bonus worlds) has a short introductory lesson, in case a topic hasn't been taught at school yet:
@@ -97,11 +107,12 @@ The ⚙️ *For Grown-ups* button on the player screen lets you:
 - `js/questions.js`: question generators for every topic and level, plus answer checking (accepts fractions, mixed numbers, decimals, negatives). Bonus-world generators also take the player's grade.
 - `js/questions2.js`: real-world, puzzle, mental-math and stretch topics (grade-aware)
 - `js/questions3.js`: Grade 3 and Grade 9 (Algebra 1) topics
+- `js/tiers.js`: Master and Legend levels (levels 4–5) for every topic
 - `js/worlds.js`: worlds, missions, story and bosses
 - `js/lessons.js`, `js/lessons2.js`: the introductory lesson for every topic
 - `js/game.js`: screens, profiles, missions, bosses, daily challenge, race mode, path map, shop and badges
 - `js/run.js`: the Adventure Run engine (level builder, physics, answer blocks, drawing, touch and keyboard controls)
-- `tests/check-questions.js`: run `node math-quest/tests/check-questions.js` to generate about 336,000 questions and confirm each is well-formed and its answer is accepted
+- `tests/check-questions.js`: run `node math-quest/tests/check-questions.js` to generate about 356,000 questions (every level, including Master and Legend) and confirm each is well-formed and its answer is accepted. Every Legend combo's answer must equal ① + ②, and typing just one part's answer must not count.
 - `tests/check-run.js`: run `node math-quest/tests/check-run.js`. It checks Adventure Run answer blocks for every topic (exactly one correct block, no duplicates, short enough to fit) and that every generated level is jumpable.
 - `tests/oracle.js`: run `node math-quest/tests/oracle.js` for an **independent math check**. It reads each question as the kid sees it, recomputes the answer from scratch (evaluating expressions, plugging solutions back into equations, rounding by digits, checking factors, inequalities, systems, transformations, angle equations, statistics, functions and more), and compares it with the answer key. Word problems and data questions are checked by hand.
 - `tests/oracle2.js`: the same kind of independent check for every new topic (Grade 3, Grade 9 and the four new bonus worlds), including word problems, graphs, magic squares, riddles (it finds every number that fits the clues) and balance puzzles (it tries every value).
