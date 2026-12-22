@@ -30,6 +30,10 @@
     let labels, correct;
     if (a.kind === 'choice') {
       labels = a.choices.map(plainText); correct = a.correct;
+      if (labels.length > 4) { // only 4 blocks fit: keep the right answer plus 3 others, in their original order
+        const keep = new Set([correct, ...shuffle(labels.map((_, i) => i).filter((i) => i !== correct)).slice(0, 3)]);
+        const right = labels[correct]; labels = labels.filter((_, i) => keep.has(i)); correct = labels.indexOf(right);
+      }
     } else if (a.kind === 'num') {
       const v = a.value, dec = (String(v).split('.')[1] || '').length, step = dec ? Math.pow(10, -dec) : 1;
       const cands = [v + step, v - step, v + 10 * step, v - 10 * step, v * 10, v / 10, v + 2 * step, -v, Math.round(v * 1.5), v + 100 * step]
@@ -99,6 +103,9 @@
     'theme-star': ['#4b37b0', '#120a35', '#4b3bff', '#ffd75e'], 'theme-mermaid': ['#3fd5c8', '#3a8fd6', '#f2d38a', '#8ae0ff'],
     'theme-puppy': ['#fff6c9', '#9ee493', '#a0703c', '#5fcf5f'], 'theme-space': ['#0f2027', '#2c5364', '#556b7d', '#9ad0ff'],
     'theme-dino': ['#e3fc9d', '#5fae5f', '#7a5230', '#5fcf5f'],
+    'theme-fairy': ['#fff0fb', '#c8f7c5', '#8fd17a', '#ff9ed8'], 'theme-ice': ['#e8f7ff', '#8ccfff', '#5f9fd6', '#ffffff'],
+    'theme-market': ['#fff4d6', '#ffc6a8', '#c98b5a', '#ff6f91'], 'theme-puzzle': ['#e6dcff', '#7c5cff', '#5b3fb8', '#ffd84a'],
+    'theme-lab': ['#1b1b3a', '#3a2c7a', '#4b5f7a', '#4dfff3'], 'theme-summit': ['#cfefff', '#7fb8e6', '#7d8a99', '#ffffff'],
   };
 
   /** Start a run inside `root`. opts: theme, avatar, enemy, deco[], boss{emoji,name}, nGates, nextQuestion(stage) -> {q, labels, correct},

@@ -22,7 +22,7 @@
   function createPlayer(name, avatar, grade) {
     const s = mathStore();
     const p = {
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, avatar, grade, worldUnlocked: Math.max(0, Math.min(4, grade - 4)),
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, avatar, grade, unlockedGrade: Math.max(3, Math.min(9, grade)),
       gems: 10, lifetimeGems: 0, missions: {}, bosses: {}, levels: {}, owned: FREE_AVATARS.slice(), badges: [],
       stats: { answered: 0, correct: 0, streak: 0, bestStreak: 0 }, daily: { streak: 0, last: null, log: {} }, races: { played: 0, wins: 0 }, lessons: {},
     };
@@ -191,7 +191,7 @@
         <div class="label">Pick an avatar</div>
         <div class="avatar-pick">${FREE_AVATARS.map((a) => `<button class="avatar-btn ${draft.avatar === a ? 'sel' : ''}" data-act="draft-avatar" data-arg="${a}">${a}</button>`).join('')}</div>
         <div class="label">Grade</div>
-        <div class="grade-pick">${[2, 3, 4, 5, 6, 7, 8].map((g) => `<button class="chip ${draft.grade === g ? 'sel' : ''}" data-act="draft-grade" data-arg="${g}">Grade ${g}</button>`).join('')}</div>
+        <div class="grade-pick">${[2, 3, 4, 5, 6, 7, 8, 9].map((g) => `<button class="chip ${draft.grade === g ? 'sel' : ''}" data-act="draft-grade" data-arg="${g}">Grade ${g}</button>`).join('')}</div>
         <p class="note">This player will also appear in Math Quest.</p>
         <button class="btn big primary" data-act="create-player">Create ✨</button></div>`, 'theme-home');
     const i = document.getElementById('pname'); i.addEventListener('input', () => { draft.name = i.value; }); if (!draft.name) i.focus();

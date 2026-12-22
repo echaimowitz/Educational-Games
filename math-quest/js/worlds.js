@@ -3,7 +3,7 @@
   'use strict';
   const MQ = (window.MQ = window.MQ || {});
 
-  MQ.STORY = 'The Rainbow Crown has shattered! Its seven colors are scattered across five magical realms, each guarded by a boss. Solve math missions to win back every color and restore the rainbow.';
+  MQ.STORY = 'The Rainbow Crown has shattered! Its seven colors are scattered across five magical realms, each guarded by a boss. The rainbow begins in the Fairy Garden and reaches all the way to the Ice Palace. Solve math missions to win back every color and restore the rainbow.';
 
   MQ.WORLDS = [
     {
@@ -165,6 +165,104 @@
         { topic: 'b_facts', name: 'Dino Dash', skill: 'Speed facts (timed!)', story: 'Race the raptors! Answer each fact before they catch you.', treasure: '🥚', treasureName: 'Dino Egg', timed: 15 },
         { topic: 'b_equiv', name: 'Fossil Match', skill: 'Fractions, decimals & percents', story: 'Each fossil has a matching partner. Match fractions, decimals and percents!', treasure: '🦴', treasureName: 'T-Rex Fossil' },
         { topic: 'b_estimate', name: 'T-Rex Estimates', skill: 'Estimation (timed!)', story: 'T-Rex can\'t wait! Pick the best estimate. No time for exact answers!', treasure: '🌋', treasureName: 'Mini Volcano', timed: 20 },
+      ],
+    },
+    // ---------- added worlds (appended so saved progress keeps its world numbers) ----------
+    {
+      id: 'fairy', grade: 3, name: 'Fairy Garden', emoji: '🧚', theme: 'theme-fairy', deco: ['🌷', '🧚', '🍄', '🌼', '🐞', '✨'],
+      guide: { name: 'Twinkle the Fairy', emoji: '🧚' },
+      intro: 'Hello, little sprout! Every rainbow starts in the Fairy Garden. The flowers need a math helper so they can bloom and send the colors up into the sky!',
+      colors: [], baseTime: 60,
+      cheers: ['Fairy-tastic!', 'You bloomed!', 'Sprinkle of genius!', 'Petal-perfect!', 'Wing-credible!'],
+      boss: { name: 'Prickles the Thorn Goblin', emoji: '🌵', intro: 'Hee hee! I grew thorns all over the garden! Answer my questions to make them disappear!', win: 'Prickles sneezes, and all the thorns turn into flowers. "Okay, the garden is yours again!"', lose: 'Prickles rolls away giggling. Practice in the garden and come back!' },
+      missions: [
+        { topic: 'g3_place', name: 'Petal Place Value', skill: 'Place value to 1,000 & rounding to 10 or 100', story: 'Each flower has hundreds, tens and ones of petals. Count and round them!', treasure: '🌷', treasureName: 'Tulip Crown' },
+        { topic: 'g3_addsub', name: 'Berry Basket Math', skill: 'Adding & subtracting within 1,000', story: 'The fairies are counting berries for the big feast. Add and subtract them!', treasure: '🫐', treasureName: 'Magic Blueberry' },
+        { topic: 'g3_mult', name: 'Mushroom Rows', skill: 'Multiplication facts & arrays', story: 'Mushrooms grow in neat rows. Multiply to count them fast!', treasure: '🍄', treasureName: 'Toadstool House' },
+        { topic: 'g3_div', name: 'Fairy Cake Sharing', skill: 'Division facts & equal groups', story: 'Share the fairy cakes so everyone gets the same!', treasure: '🧁', treasureName: 'Sparkle Cupcake' },
+        { topic: 'g3_frac', name: 'Pizza Picnic Fractions', skill: 'Fractions of shapes & sets, comparing fractions', story: 'Picnic time! Cut the pizzas into equal slices and compare.', treasure: '🍕', treasureName: 'Pixie Pizza' },
+        { topic: 'g3_time', name: 'Dandelion Clocks', skill: 'Telling time & elapsed time', story: 'Blow on a dandelion to see the time! Keep the fairies on schedule.', treasure: '⏰', treasureName: 'Flower Clock' },
+        { topic: 'g3_area', name: 'Garden Bed Builders', skill: 'Area & perimeter of rectangles', story: 'Build garden beds and fences for the flowers.', treasure: '🌻', treasureName: 'Sunflower Seed' },
+        { topic: 'g3_word', name: 'Pixie Puzzles', skill: 'Two-step word problems', story: 'The pixies have tricky stories. Solve them in two steps!', treasure: '🪄', treasureName: 'Pixie Wand' },
+        { topic: 'g3_pattern', name: 'Ladybug Patterns', skill: 'Odd & even numbers, number patterns', story: 'Ladybugs line up in patterns. What comes next?', treasure: '🐞', treasureName: 'Lucky Ladybug' },
+        { topic: 'g3_measure', name: 'Potion Measuring', skill: 'Mass (grams) & liquid volume (liters)', story: 'Measure the ingredients for a flower potion!', treasure: '🧪', treasureName: 'Rainbow Potion' },
+      ],
+    },
+    {
+      id: 'ice', grade: 9, name: 'Ice Palace', emoji: '❄️', theme: 'theme-ice', deco: ['❄️', '⛄', '🏔️', '💎', '🧊', '✨'],
+      guide: { name: 'Aurora the Ice Princess', emoji: '👸' },
+      intro: 'Welcome to the Ice Palace, beyond the rainbow! This is Algebra 1, the hardest realm of all. Melt the frozen puzzles and earn crystal treasures!',
+      colors: [], baseTime: 75,
+      cheers: ['Ice-credible!', 'Snow-tastic!', 'Cool as ice!', 'Crystal clear!', 'Absolutely brrr-illiant!'],
+      boss: { name: 'Blizzara the Frost Witch', emoji: '🌨️', intro: 'I have frozen every equation in the palace! Only a true algebra master can thaw them!', win: 'Blizzara\'s storm melts into sparkling snowflakes. "You have a warm heart and a sharp mind!"', lose: 'A blizzard swirls and Blizzara vanishes. Warm up with the missions and try again!' },
+      missions: [
+        { topic: 'g9_lin', name: 'Frozen Equations', skill: 'Multi-step equations, variables on both sides', story: 'The equations are frozen solid. Solve them to thaw the palace doors!', treasure: '🗝️', treasureName: 'Ice Key' },
+        { topic: 'g9_slope', name: 'Ski Slope Steepness', skill: 'Slope from two points or an equation', story: 'How steep is each ski run? Find the slope!', treasure: '⛷️', treasureName: 'Silver Skis' },
+        { topic: 'g9_line', name: 'Icicle Lines', skill: 'Writing equations of lines', story: 'Icicles hang in straight lines. Find the rule for each one!', treasure: '📏', treasureName: 'Crystal Ruler' },
+        { topic: 'g9_sys', name: 'Twin Snowflakes', skill: 'Systems of linear equations', story: 'Two equations, one answer. Find where the snowflakes meet!', treasure: '❄️', treasureName: 'Twin Snowflake' },
+        { topic: 'g9_ineq', name: 'Thin Ice Inequalities', skill: 'Solving inequalities (flip when dividing by a negative!)', story: 'Careful on the thin ice! Solve the inequalities to cross safely.', treasure: '⛸️', treasureName: 'Glass Skates' },
+        { topic: 'g9_expo', name: 'Snowball Exponents', skill: 'Exponent rules, zero & negative exponents', story: 'Snowballs grow FAST. Use exponent rules to keep up!', treasure: '⛄', treasureName: 'Snow Friend' },
+        { topic: 'g9_poly', name: 'Polynomial Palace', skill: 'Adding & multiplying polynomials', story: 'The palace walls are built from polynomials. Combine and multiply them!', treasure: '🏰', treasureName: 'Ice Tower' },
+        { topic: 'g9_factor', name: 'Crystal Factoring', skill: 'Factoring quadratics & solving by factoring', story: 'Split each crystal into its two factors!', treasure: '💎', treasureName: 'Frost Diamond' },
+        { topic: 'g9_quad', name: 'Aurora Parabolas', skill: 'Quadratics: square roots, vertex & discriminant', story: 'The northern lights curve in parabolas. Find their secrets!', treasure: '🌌', treasureName: 'Aurora Gem' },
+        { topic: 'g9_func', name: 'Function Fountain', skill: 'Function notation, sequences & exponential growth', story: 'The frozen fountain turns inputs into outputs. Find what comes out!', treasure: '⛲', treasureName: 'Fountain Crystal' },
+      ],
+    },
+    {
+      id: 'market', bonus: true, name: 'Treasure Market', emoji: '🛒', theme: 'theme-market', deco: ['🛒', '🪙', '🎀', '🧁', '🛍️', '🏷️'],
+      guide: { name: 'Penny the Shopkeeper', emoji: '🐰' },
+      intro: 'Welcome to the Treasure Market! Real-world math lives here: money, calendars, measuring and reading charts. Let\'s go shopping!',
+      colors: [], baseTime: 70,
+      cheers: ['Great deal!', 'Ka-ching!', 'Smart shopper!', 'Money-tastic!', 'You\'re a bargain hunter!'],
+      boss: { name: 'Sir Swindle the Raccoon', emoji: '🦝', intro: 'Heh heh! I\'ve mixed up all the price tags! Can you figure out what everything really costs?', win: 'Sir Swindle puts the price tags back and buys everyone ice cream. "Fair and square!"', lose: 'Sir Swindle scurries off with a bag of coins. Shop around and try again!' },
+      missions: [
+        { topic: 'r_money', name: 'Coins & Change', skill: 'Adding prices & making change (Gr 3–5) · Discounts, coupons & tax (Gr 6–9)', story: 'Help the shoppers pay and count their change!', treasure: '👛', treasureName: 'Coin Purse' },
+        { topic: 'r_calendar', name: 'Market Calendar', skill: 'Days, weeks & dates (Gr 3–5) · 24-hour time & weekdays (Gr 6–9)', story: 'When is the next market day? Read the calendar and the clock!', treasure: '📅', treasureName: 'Golden Calendar' },
+        { topic: 'r_measure', name: 'Baking Measures', skill: 'Cups, quarts, feet & inches (Gr 3–5) · Area & paint (Gr 6–9)', story: 'The bakery needs exact measurements. Measure carefully!', treasure: '🧁', treasureName: 'Rainbow Cupcake' },
+        { topic: 'r_graph', name: 'Fruit Stand Charts', skill: 'Bar & picture graphs (Gr 3–5) · Tables, percents & mean (Gr 6–9)', story: 'Read the fruit charts to see what sold the most!', treasure: '🍓', treasureName: 'Giant Strawberry' },
+      ],
+    },
+    {
+      id: 'puzzle', bonus: true, name: 'Puzzle Palace', emoji: '🧩', theme: 'theme-puzzle', deco: ['🧩', '🔮', '🗝️', '❓', '🎲', '⭐'],
+      guide: { name: 'Riddle the Owl', emoji: '🦉' },
+      intro: 'Hoo-hoo! Welcome to the Puzzle Palace, where every room is a brain-teaser. Magic squares, riddles, balance scales and tricky signs await!',
+      colors: [], baseTime: 90,
+      cheers: ['Puzzle master!', 'Brain power!', 'Hoo-ray!', 'Genius move!', 'Mind-blowing!'],
+      boss: { name: 'The Sphinx of Riddles', emoji: '🐱', intro: 'Answer my riddles three… and then nine more! Only a true puzzle master may pass.', win: 'The Sphinx purrs and bows. "Your mind is as sharp as my claws!"', lose: 'The Sphinx curls up for a nap. Solve more puzzles and come back!' },
+      missions: [
+        { topic: 'p_magic', name: 'Magic Squares', skill: 'Magic squares: find the missing number', story: 'Every row, column and diagonal must match. Fill in the magic!', treasure: '🔮', treasureName: 'Crystal Ball' },
+        { topic: 'p_riddle', name: 'Number Riddles', skill: 'Number clues: odd/even, multiples, digit sums, primes', story: 'Follow the clues to find the secret number!', treasure: '🗝️', treasureName: 'Riddle Key' },
+        { topic: 'p_balance', name: 'Balance Scales', skill: 'Balance puzzles (early algebra)', story: 'Each fruit has a secret value. Balance the scales to find it!', treasure: '⚖️', treasureName: 'Golden Scale' },
+        { topic: 'p_ops', name: 'Missing Signs', skill: 'Order of operations puzzles', story: 'Someone erased the signs! Put the right ones back.', treasure: '🎲', treasureName: 'Lucky Dice' },
+      ],
+    },
+    {
+      id: 'lab', bonus: true, name: 'Lightning Lab', emoji: '⚡', theme: 'theme-lab', deco: ['⚡', '🧪', '🔬', '💡', '🤖', '🧠'],
+      guide: { name: 'Professor Volt', emoji: '🤖' },
+      intro: 'Bzzzt! Welcome to the Lightning Lab! Here you learn mental-math TRICKS to calculate at lightning speed. Every mission is timed!',
+      colors: [], baseTime: 30,
+      cheers: ['Lightning fast!', 'Electric!', 'Bzzzt, correct!', 'Super-charged!', 'Brain at full power!'],
+      boss: { name: 'MegaByte the Speed Robot', emoji: '🦾', intro: 'I compute a million answers a second! Can a human beat me?', win: 'MegaByte\'s circuits spark. "Error! Human is too fast!" You win!', lose: 'MegaByte zooms away beeping. Practice your tricks and race again!' },
+      missions: [
+        { topic: 'm_double', name: 'Double Trouble', skill: 'Doubling & halving (and ×4, ×5, ×8 tricks)', story: 'Double, then double again! Power up the lab.', treasure: '🔋', treasureName: 'Power Cell', timed: true },
+        { topic: 'm_tricks', name: 'Magic Multipliers', skill: '×11, ×9, ×25, ×99 and ×101 shortcuts', story: 'Learn the secret multiplication tricks!', treasure: '🪄', treasureName: 'Speed Wand', timed: true },
+        { topic: 'm_tens', name: 'Friendly Numbers', skill: 'Near-tens & near-hundreds (like 298 + 457)', story: 'Round to a friendly number, then fix it up!', treasure: '💡', treasureName: 'Bright Idea Bulb', timed: true },
+        { topic: 'm_pct', name: 'Percent Zapper', skill: 'Fractions of numbers (Gr 3–5) · Percent shortcuts & tips (Gr 6–9)', story: 'Zap through percents with 10% tricks!', treasure: '⚡', treasureName: 'Lightning Bolt', timed: true },
+      ],
+    },
+    {
+      id: 'summit', bonus: true, name: 'Summit Peak', emoji: '🏔️', theme: 'theme-summit', deco: ['🏔️', '🦅', '🌲', '⛺', '🧗', '☁️'],
+      guide: { name: 'Climber Kai', emoji: '🧗' },
+      intro: 'Ready to climb? Summit Peak is a STRETCH world with harder ideas: powers, negative numbers, tricky shapes and coordinate maps. Reach the top!',
+      colors: [], baseTime: 80,
+      cheers: ['Peak performance!', 'On top of the world!', 'Sky high!', 'Mountain mighty!', 'Summit superstar!'],
+      boss: { name: 'The Abominable Snow-Yak', emoji: '🐃', intro: 'ROAAAR! Nobody reaches the summit without solving my avalanche of problems!', win: 'The Snow-Yak gives you a fuzzy high-five and lets you plant your flag on the summit!', lose: 'An avalanche of snow! Climb back down, practice, and try again!' },
+      missions: [
+        { topic: 's_power', name: 'Power Peaks', skill: 'Squares, cubes & roots (Gr 3–5) · Exponent rules & simplifying roots (Gr 6–9)', story: 'Climb the power peaks: square it, cube it, root it!', treasure: '⛰️', treasureName: 'Mountain Stone' },
+        { topic: 's_integer', name: 'Below Zero', skill: 'Temperatures & number lines (Gr 3–5) · Integer puzzles & absolute value (Gr 6–9)', story: 'It\'s cold up here! Work with numbers below zero.', treasure: '🌡️', treasureName: 'Frost Thermometer' },
+        { topic: 's_area', name: 'Base Camp Builder', skill: 'Composite area & perimeter', story: 'Build base camp from rectangles, triangles and circles!', treasure: '⛺', treasureName: 'Golden Tent' },
+        { topic: 's_anglepz', name: 'Angle Ridge', skill: 'Angle puzzles: around a point, triangles & polygons', story: 'Find the missing angles along the ridge.', treasure: '📐', treasureName: 'Climbing Compass' },
+        { topic: 's_coord', name: 'Trail Map', skill: 'Coordinate distance, midpoints & area', story: 'Read the trail map to find the shortest path!', treasure: '🗺️', treasureName: 'Treasure Map' },
       ],
     },
   ];

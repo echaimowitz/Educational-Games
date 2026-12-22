@@ -7,9 +7,11 @@
   const SAVE_KEY = 'mathquest.v1';
   const Q_PER_MISSION = 10, BOSS_HP = 12, HEARTS = 3, HINT_COST = 2, START_GEMS = 10;
   const DAILY_COUNT = 12, FREEZE_MS = 3000, TURN_PENALTY_MS = 5000, MAX_TURN_PLAYERS = 4;
-  const MAIN_IDX = WORLDS.map((w, i) => (w.bonus ? -1 : i)).filter((i) => i >= 0);
+  // main worlds in grade order (3 → 9); new worlds are appended to WORLDS, so sort by grade here
+  const MAIN_IDX = WORLDS.map((w, i) => (w.bonus ? -1 : i)).filter((i) => i >= 0).sort((a, b) => WORLDS[a].grade - WORLDS[b].grade);
+  const GRADES = MAIN_IDX.map((i) => WORLDS[i].grade), MIN_GRADE = GRADES[0], MAX_GRADE = GRADES[GRADES.length - 1];
+  const RAINBOW_IDX = MAIN_IDX.filter((i) => WORLDS[i].colors.length);
   const BONUS_IDX = WORLDS.map((w, i) => (w.bonus ? i : -1)).filter((i) => i >= 0);
-  const LAST_MAIN = MAIN_IDX[MAIN_IDX.length - 1];
   const LEVELS = { 1: { name: 'Warm-up', icon: '🌱' }, 2: { name: 'Tricky', icon: '🔥' }, 3: { name: 'Expert', icon: '⚡' } };
   const RAINBOW = ['#ff3b3b', '#ff8c1a', '#ffd400', '#2ecc40', '#1e90ff', '#4b3bff', '#a64dff'];
   const AVATARS = [
@@ -59,6 +61,8 @@
     p.races = p.races || { played: 0, wins: 0 };
     p.lessons = p.lessons || {};
     p.runs = p.runs || {};
+    // older saves stored the highest open main world's index (0–4 = grades 4–8)
+    if (p.unlockedGrade == null) p.unlockedGrade = 4 + Math.max(0, Math.min(4, p.worldUnlocked || 0));
     p.mapPos = p.mapPos || {};
     p.owned = p.owned || [];
     AVATARS.filter((a) => a.cost === 0).forEach((a) => { if (!p.owned.includes(a.e)) p.owned.push(a.e); });
@@ -122,7 +126,7 @@
   function newProfile(name, avatar, grade) {
     return normalize({
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      name, avatar, grade, worldUnlocked: Math.max(0, Math.min(LAST_MAIN, grade - 4)),
+      name, avatar, grade, unlockedGrade: Math.max(MIN_GRADE, Math.min(MAX_GRADE, grade)),
       gems: START_GEMS, lifetimeGems: 0, missions: {}, bosses: {}, levels: {}, owned: [], badges: [],
       stats: { answered: 0, correct: 0, streak: 0, bestStreak: 0 },
     });
@@ -133,7 +137,7 @@
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const mkey = (wi, mi) => `w${wi}m${mi}`;
   const isBonus = (wi) => !!WORLDS[wi].bonus;
-  const worldOpen = (p, wi) => isBonus(wi) || wi <= p.worldUnlocked;
+  const worldOpen = (p, wi) => isBonus(wi) || WORLDS[wi].grade <= p.unlockedGrade;
   const starsOf = (p, wi, mi) => (p.missions[mkey(wi, mi)] || {}).stars || 0;
   const worldStars = (p, wi) => WORLDS[wi].missions.reduce((s, _, mi) => s + starsOf(p, wi, mi), 0);
   const missionUnlocked = (p, wi, mi) => worldOpen(p, wi) && (mi === 0 || starsOf(p, wi, mi - 1) > 0);
@@ -141,7 +145,7 @@
   const colorsRestored = (p) => { const c = new Set(); WORLDS.forEach((w, wi) => { if (p.bosses[wi]) w.colors.forEach((x) => c.add(x)); }); return c; };
   const mainBosses = (p) => MAIN_IDX.filter((i) => p.bosses[i]).length;
   const starStr = (n, max = 3) => '★'.repeat(n) + '☆'.repeat(max - n);
-  const gradeWorld = (grade) => MAIN_IDX[Math.max(0, Math.min(MAIN_IDX.length - 1, grade - 4))];
+  const gradeWorld = (grade) => MAIN_IDX[Math.max(0, GRADES.indexOf(Math.max(MIN_GRADE, Math.min(MAX_GRADE, grade))))];
   const mmss = (ms) => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
   const dateKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const yesterdayKey = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dateKey(d); };
@@ -271,7 +275,7 @@
         <div class="label">Pick an avatar</div>
         <div class="avatar-pick">${free.map((a) => `<button class="avatar-btn ${draft.avatar === a.e ? 'sel' : ''}" data-act="draft-avatar" data-arg="${a.e}">${a.e}</button>`).join('')}</div>
         <div class="label">What grade are you in?</div>
-        <div class="grade-pick">${[4, 5, 6, 7, 8].map((g) => `<button class="chip ${draft.grade === g ? 'sel' : ''}" data-act="draft-grade" data-arg="${g}">Grade ${g}<small>${WORLDS[gradeWorld(g)].emoji} ${WORLDS[gradeWorld(g)].name}</small></button>`).join('')}</div>
+        <div class="grade-pick">${GRADES.map((g) => `<button class="chip ${draft.grade === g ? 'sel' : ''}" data-act="draft-grade" data-arg="${g}">Grade ${g}<small>${WORLDS[gradeWorld(g)].emoji} ${WORLDS[gradeWorld(g)].name}</small></button>`).join('')}</div>
         <p class="note">Your grade's world and every world before it are unlocked. Higher worlds unlock when you beat each boss. Bonus worlds are always open and match your grade.</p>
         <button class="btn big primary" data-act="create-profile">Start my quest! ✨</button>
       </div>`);
@@ -284,9 +288,9 @@
   function worldCard(p, wi) {
     const w = WORLDS[wi], locked = !worldOpen(p, wi);
     const sub = w.bonus ? `${w.guide.emoji} ${w.guide.name}` : `Grade ${w.grade} · ${w.guide.emoji} ${w.guide.name}`;
-    const prevBoss = !w.bonus && wi > 0 ? WORLDS[MAIN_IDX[MAIN_IDX.indexOf(wi) - 1]].boss.name : '';
+    const rank = MAIN_IDX.indexOf(wi), prevBoss = !w.bonus && rank > 0 ? WORLDS[MAIN_IDX[rank - 1]].boss.name : '';
     const status = locked ? `Defeat ${prevBoss} to unlock` : `★ ${worldStars(p, wi)}/${w.missions.length * 3} &nbsp; ${p.bosses[wi] ? `✅ ${w.boss.emoji}` : `${w.boss.emoji} boss waiting`}`;
-    const here = !locked && wi === (p.lastWorld != null && !(locked) ? p.lastWorld : p.worldUnlocked);
+    const here = !locked && wi === (p.lastWorld != null && worldOpen(p, p.lastWorld) ? p.lastWorld : gradeWorld(p.unlockedGrade));
     return `<button class="world card ${w.theme} ${locked ? 'locked' : ''}" data-act="${locked ? 'locked-world' : 'world'}" data-arg="${wi}">
       ${here ? `<span class="here" title="You are here">${p.avatar}</span>` : ''}
       <span class="wemoji">${locked ? '🔒' : w.emoji}</span>
@@ -420,7 +424,7 @@
   }
 
   // ---------------- ADVENTURE RUN ----------------
-  const RUN_ENEMY = { reef: '🦀', meadow: '🐝', castle: '🐸', dojo: '🐒', star: '🛸', lagoon: '🦑', park: '🐿️', space: '☄️', dino: '🦎' };
+  const RUN_ENEMY = { reef: '🦀', meadow: '🐝', castle: '🐸', dojo: '🐒', star: '🛸', lagoon: '🦑', park: '🐿️', space: '☄️', dino: '🦎', fairy: '🐌', ice: '🐧', market: '🐀', puzzle: '👾', lab: '🤖', summit: '🐐' };
   function renderRun(wi) {
     screen = 'run';
     const p = P(), w = WORLDS[wi], topics = w.missions.map((m) => m.topic), seen = new Set();
@@ -829,14 +833,14 @@
       const first = !p.bosses[S.wi];
       p.bosses[S.wi] = true;
       addGems(p, first ? 50 : 15);
-      if (nextMain !== undefined) p.worldUnlocked = Math.max(p.worldUnlocked, nextMain);
+      if (nextMain !== undefined) p.unlockedGrade = Math.max(p.unlockedGrade, WORLDS[nextMain].grade);
       award(p, w.bonus ? 'bonus' : 'boss');
       if (!S.lostHeart) award(p, 'flawlessboss');
-      if (MAIN_IDX.every((i) => p.bosses[i])) award(p, 'rainbow');
+      if (RAINBOW_IDX.every((i) => p.bosses[i])) award(p, 'rainbow');
       sfx.win(); confetti(['🌈', '⭐', '✨', ...w.deco], 60);
-      const unlockedNow = first && nextMain !== undefined;
+      const unlockedNow = first && nextMain !== undefined && p.unlockedGrade === WORLDS[nextMain].grade;
       html = `<h2>VICTORY! 🏆</h2><div class="intro-emoji">${w.boss.emoji}💫</div><p>${w.boss.win}</p>
-        ${w.bonus ? '' : rainbowBar(p)}
+        ${w.colors.length ? rainbowBar(p) : ''}
         <p class="score">💎 +${S.gemsEarned + (first ? 50 : 15)}</p>
         ${unlockedNow ? `<p><b>New world unlocked: ${WORLDS[nextMain].emoji} ${WORLDS[nextMain].name}!</b></p>` : ''}
         <div class="menu-row">${unlockedNow ? `<button class="btn primary" data-act="world" data-arg="${nextMain}">Go to ${WORLDS[nextMain].name} ➜</button>` : ''}<button class="btn" data-act="map">🗺️ Map</button></div>`;
@@ -1168,10 +1172,10 @@
   function renderTreasures() {
     screen = 'treasures';
     const p = P();
-    const rows = WORLDS.map((w, wi) => `<div class="card treasure-row">
+    const rows = [...MAIN_IDX, ...BONUS_IDX].map((wi) => [WORLDS[wi], wi]).map(([w, wi]) => `<div class="card treasure-row">
       <h3>${w.emoji} ${w.name}${w.bonus ? ' <small>(bonus)</small>' : ''}</h3>
       <div class="treasures">${w.missions.map((m, mi) => { const st = starsOf(p, wi, mi); return `<div class="treasure ${st ? '' : 'missing'}"><span>${st ? m.treasure : '❔'}</span><small>${st ? m.treasureName : '???'}</small><small class="stars">${starStr(st)}</small></div>`; }).join('')}
-        <div class="treasure ${p.bosses[wi] ? '' : 'missing'}"><span>${p.bosses[wi] ? (w.bonus ? w.boss.emoji : '🌈') : '❔'}</span><small>${p.bosses[wi] ? (w.bonus ? 'Boss friend' : 'Rainbow color') : 'Boss prize'}</small></div></div>
+        <div class="treasure ${p.bosses[wi] ? '' : 'missing'}"><span>${p.bosses[wi] ? (w.colors.length ? '🌈' : w.boss.emoji) : '❔'}</span><small>${p.bosses[wi] ? (w.colors.length ? 'Rainbow color' : 'Boss friend') : 'Boss prize'}</small></div></div>
     </div>`).join('');
     show(`${topbar(p, 'map')}<h1 class="title sm">🎁 Treasure Room</h1>${rainbowBar(p)}${rows}`);
   }
@@ -1245,9 +1249,9 @@
     screen = 'settings';
     const st = store.settings;
     const prof = store.profiles.map((p) => `<div class="prow"><span>${p.avatar} <b>${esc(p.name)}</b> · ${p.stats.correct}/${p.stats.answered} correct (${p.stats.answered ? Math.round((100 * p.stats.correct) / p.stats.answered) : 0}%) · 📅 ${Object.keys(p.daily.log).length} daily · 🏁 ${p.races.wins}/${p.races.played}</span>
-      <span class="prow-btns"><span class="grade-pick">${[4, 5, 6, 7, 8].map((g) => `<button class="btn sm ${p.grade === g ? 'primary' : ''}" data-act="set-grade" data-arg="${p.id}|${g}">Gr ${g}</button>`).join('')}</span>
+      <span class="prow-btns"><span class="grade-pick">${GRADES.map((g) => `<button class="btn sm ${p.grade === g ? 'primary' : ''}" data-act="set-grade" data-arg="${p.id}|${g}">Gr ${g}</button>`).join('')}</span>
       <button class="btn sm" data-act="unlock-all" data-arg="${p.id}">Unlock all worlds</button><button class="btn sm danger" data-act="delete-profile" data-arg="${p.id}">Delete</button></span></div>`).join('') || '<p>No players yet.</p>';
-    const curriculum = WORLDS.map((w) => `<li><b>${w.emoji} ${w.bonus ? 'Bonus' : 'Grade ' + w.grade} — ${w.name}:</b> ${w.missions.map((m) => m.skill).join('; ')}.</li>`).join('');
+    const curriculum = [...MAIN_IDX, ...BONUS_IDX].map((i) => WORLDS[i]).map((w) => `<li><b>${w.emoji} ${w.bonus ? 'Bonus' : 'Grade ' + w.grade} — ${w.name}:</b> ${w.missions.map((m) => m.skill).join('; ')}.</li>`).join('');
     show(`<div class="topbar"><button class="btn ghost" data-act="profiles">⬅ Back</button></div>
       <div class="card form">
         <h2>⚙️ For Grown-ups</h2>
@@ -1359,8 +1363,8 @@
       case 'settings': return renderSettings();
       case 'set-sound': store.settings.sound = arg === 'on'; save(); return renderSettings();
       case 'set-timer': store.settings.timer = arg; save(); return renderSettings();
-      case 'set-grade': { const [id, g] = arg.split('|'); const t = byId(id); if (t) { t.grade = +g; t.worldUnlocked = Math.max(t.worldUnlocked, gradeWorld(+g)); save(); raceDraft = null; } return renderSettings(); }
-      case 'unlock-all': { const t = byId(arg); if (t) { t.worldUnlocked = LAST_MAIN; save(); toast(`All worlds unlocked for ${esc(t.name)}`); } return renderSettings(); }
+      case 'set-grade': { const [id, g] = arg.split('|'); const t = byId(id); if (t) { t.grade = +g; t.unlockedGrade = Math.max(t.unlockedGrade, +g); save(); raceDraft = null; } return renderSettings(); }
+      case 'unlock-all': { const t = byId(arg); if (t) { t.unlockedGrade = MAX_GRADE; save(); toast(`All worlds unlocked for ${esc(t.name)}`); } return renderSettings(); }
       case 'delete-profile': {
         const t = byId(arg);
         if (t && confirm(`Delete ${t.name}'s progress forever?`)) { store.profiles = store.profiles.filter((x) => x.id !== arg); if (store.current === arg) store.current = null; raceDraft = null; save(); }
