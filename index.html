@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learning Games</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff3c9">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#fff3c9;color:#2b2440;
+  font:19px/1.3 ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif;
+  padding:calc(20px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
+h1{margin:4px 0 20px;text-align:center;font-size:clamp(34px,7vw,52px);line-height:1.05}
+nav{max-width:900px;margin:auto;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+@media(min-width:700px){nav{grid-template-columns:1fr 1fr}}
+a{display:block;border-radius:28px;overflow:hidden;color:inherit;text-decoration:none;background:#fff;box-shadow:0 5px 0 #2b244026;touch-action:manipulation}
+a:active{transform:translateY(3px)}
+a:focus-visible{outline:5px solid #1b4fa8;outline-offset:3px}
+svg{display:block;width:100%;height:auto}
+div{padding:14px 20px 18px}
+b{display:block;font-size:26px;line-height:1.15}
+</style>
+</head>
+<body>
+<h1>Pick a game</h1>
+<!-- To add a game, copy one <a> block and point it at the new folder. -->
+<nav>
+<a href="math-quest/"><svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="180" fill="#8b5cf0"/><g fill="none" stroke-width="16"><circle cx="200" cy="180" r="140" stroke="#ff6b7d"/><circle cx="200" cy="180" r="124" stroke="#ffb13d"/><circle cx="200" cy="180" r="108" stroke="#ffe35c"/><circle cx="200" cy="180" r="92" stroke="#62d38a"/><circle cx="200" cy="180" r="76" stroke="#58b9f5"/></g><g fill="#fff"><circle cx="66" cy="172" r="30"/><circle cx="100" cy="162" r="28"/><circle cx="300" cy="162" r="28"/><circle cx="334" cy="172" r="30"/></g><text x="200" y="168" font-size="54" font-weight="800" fill="#fff" text-anchor="middle" font-family="ui-rounded,system-ui">+ × ÷</text></svg><div><b>Math Quest</b>Math for grades 4 to 8</div></a>
+<a href="garden-builder/"><svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><g id="p"><g fill="currentColor"><circle cy="-10" r="8"/><circle cx="9.5" cy="-3" r="8"/><circle cx="6" cy="8" r="8"/><circle cx="-6" cy="8" r="8"/><circle cx="-9.5" cy="-3" r="8"/></g><circle r="6" fill="#ffe27a"/></g></defs><rect width="400" height="180" fill="#a9dcee"/><rect y="120" width="400" height="60" fill="#7fb84a"/><rect x="85" y="24" width="230" height="136" rx="6" fill="#6b4429" stroke="#f3dfb6" stroke-width="7"/><path d="M235 24V160M85 104H315" stroke="#f3dfb6" stroke-width="6"/><g color="#ef6a4c"><use href="#p" x="115" y="46"/><use href="#p" x="160" y="46"/><use href="#p" x="205" y="46"/><use href="#p" x="115" y="82"/><use href="#p" x="160" y="82"/><use href="#p" x="205" y="82"/></g><g color="#fff"><use href="#p" x="260" y="64"/><use href="#p" x="292" y="64"/></g><g color="#9a6ae0"><use href="#p" x="115" y="133"/><use href="#p" x="160" y="133"/><use href="#p" x="205" y="133"/></g></svg><div><b>Garden Builder</b>Multiplying for grades 4 to 5</div></a>
+<a href="word-wizards/"><svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="180" fill="#1f7f86"/><path d="M110 150Q150 140 160 120L196 26Q204 14 218 26L244 120Q254 140 292 150Q200 176 110 150Z" fill="#4b2b86"/><path d="M160 120Q204 138 244 120L248 132Q204 152 154 132Z" fill="#ffd34d"/><path id="s" d="M0-12L3.5-4 12-3.5 5.5 2 7.500 11 0 6-7.500 11-5.500 2-12-3.500-3.500-4Z" transform="translate(204 84) scale(1.5)" fill="#ffd34d"/><g fill="#fff" font-family="ui-rounded,system-ui" font-weight="800" font-size="46"><text x="50" y="80" transform="rotate(-12 50 80)">a</text><text x="96" y="52" transform="rotate(8 96 52)">b</text><text x="292" y="62" transform="rotate(-6 292 62)">c</text><text x="334" y="104" transform="rotate(12 334 104)">d</text></g></svg><div><b>Word Wizards</b>Spelling for grades 2 to 8</div></a>
+<a href="unicorn-letters/"><svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="180" fill="#f9b4d2"/><path d="M212 58L232 6L238 62Z" fill="#ffc93d"/><path d="M178 64L176 30L204 54Z" fill="#fff"/><path d="M150 180Q140 70 200 52Q250 46 268 96L292 122Q300 146 272 150Q246 152 232 138Q222 156 226 180Z" fill="#fff"/><path d="M192 50Q140 54 134 100Q112 116 124 146Q108 164 122 180H164Q150 160 166 142Q152 118 172 100Q168 72 204 56Z" fill="#8b5cf0"/><circle cx="234" cy="92" r="7" fill="#2b2440"/><circle cx="280" cy="130" r="3.500" fill="#d9729f"/><g fill="#fff" font-family="ui-rounded,system-ui" font-weight="800" font-size="62"><text x="44" y="104">A</text><text x="316" y="92">B</text></g></svg><div><b>Unicorn Letter Land</b>Letters and sounds for preschool</div></a>
+</nav>
+</body>
+</html>

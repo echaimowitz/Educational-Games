@@ -1,7 +1,10 @@
 # Educational-Games
 
-Browser-based learning games for children. Each game runs by opening its `index.html`; there is nothing to install.
+A collection of browser-based learning games. Each game lives in its own folder and runs by opening its `index.html`. The `index.html` in this folder is the front page, with a button for every game.
 
-| Game | Folder | Ages | What it teaches |
-| --- | --- | --- | --- |
-| Garden Builder | [`garden-builder/`](garden-builder/) | Grades 4 to 5 | Multi-digit multiplication with the area model (partial products) |
+| Game | Subject | Grades |
+|---|---|---|
+| [🌈 Math Quest: Rainbow Realms](math-quest/) | Math | 4–8 |
+| [🌻 Garden Builder](garden-builder/) | Multi-digit multiplication (area model) | 4–5 |
+| [🧙‍♀️ Word Wizards](word-wizards/) | Spelling (weekly lists) | 2–8 |
+| [🦄 Unicorn Letter Land](unicorn-letters/) | Letters and letter sounds | Preschool |
