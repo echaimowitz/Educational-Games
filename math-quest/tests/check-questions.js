@@ -3,14 +3,17 @@
 // one is well-formed and that its own correct answer is accepted.
 global.window = global;
 require('../js/questions.js');
+require('../js/questions2.js');
+require('../js/questions3.js');
 require('../js/worlds.js');
+const gradeAware = (t) => /^(b|r|p|m|s)_/.test(t);
 const { Q, WORLDS } = window.MQ;
 
 let failures = 0, total = 0;
 const fail = (msg, q) => { failures++; if (failures <= 25) console.error('FAIL:', msg, '\n   ', q && q.q); };
 
 for (const topic of Q.topics) {
-  for (const grade of topic.startsWith('b_') ? [4, 5, 6, 7, 8] : [6]) for (const level of [1, 2, 3]) {
+  for (const grade of gradeAware(topic) ? [3, 4, 5, 6, 7, 8, 9] : [6]) for (const level of [1, 2, 3]) {
     for (let i = 0; i < 400; i++) {
       total++;
       let q;
@@ -31,8 +34,9 @@ for (const topic of Q.topics) {
 }
 
 require('../js/lessons.js');
+require('../js/lessons2.js');
 // every mission topic must have a complete introductory lesson, for every grade it can be played at
-for (const w of WORLDS) for (const m of w.missions) for (const g of (w.bonus ? [4, 5, 6, 7, 8] : [w.grade])) {
+for (const w of WORLDS) for (const m of w.missions) for (const g of (w.bonus ? [3, 4, 5, 6, 7, 8, 9] : [w.grade])) {
   total++;
   const L = window.MQ.getLesson(m.topic, g);
   if (!L) { fail(`no lesson for ${m.topic} (grade ${g})`); continue; }

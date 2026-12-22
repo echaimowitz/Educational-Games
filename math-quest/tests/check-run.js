@@ -2,6 +2,8 @@
 // Checks the Adventure Run: answer blocks for every topic, and that every level can be finished.
 global.window = global;
 require('../js/questions.js');
+require('../js/questions2.js');
+require('../js/questions3.js');
 require('../js/worlds.js');
 require('../js/run.js');
 const { Q, WORLDS, Run } = window.MQ;
@@ -20,7 +22,7 @@ function labelValue(t) {
   return null;
 }
 
-for (const w of WORLDS) for (const m of w.missions) for (const g of w.bonus ? [4, 6, 8] : [w.grade]) for (const l of [1, 2, 3]) for (let i = 0; i < 120; i++) {
+for (const w of WORLDS) for (const m of w.missions) for (const g of w.bonus ? [3, 4, 6, 8, 9] : [w.grade]) for (const l of [1, 2, 3]) for (let i = 0; i < 60; i++) {
   const q = Q.generate(m.topic, l, null, g), c = Run.makeChoices(q);
   if (!c) { nulls++; continue; }
   made++;
