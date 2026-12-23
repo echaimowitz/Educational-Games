@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Balance Lab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Balance Lab">
+<meta name="theme-color" content="#d5e6e3">
+<style>
+:root{
+  color-scheme:light;
+  --wall:#d5e6e3; --ink:#1c2b3a; --paper:#fdfefd; --teal:#0d6e6e; --teal2:#0a5252; --iron:#3b4a5e;
+  --brass:#c8942b; --red:#c23b4a; --sun:#ffcf4a;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+  --sl:env(safe-area-inset-left,0px); --sr:env(safe-area-inset-right,0px);
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--wall);color:var(--ink);
+  font:18px/1.35 ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;overflow-x:hidden}
+[hidden]{display:none!important}
+button,a.soft{font:inherit;color:inherit;border:0;min-width:64px;min-height:64px;border-radius:16px;cursor:pointer;touch-action:manipulation}
+button:active:not(:disabled){transform:translateY(2px)}
+:focus-visible{outline:4px solid #1b4fa8;outline-offset:2px}
+.go{background:var(--teal);color:#fff;font-weight:700;font-size:20px;padding:0 24px;box-shadow:0 4px 0 var(--teal2)}
+.soft{background:var(--paper);font-weight:700;padding:0 20px;box-shadow:0 3px 0 #1c2b3a30}
+a.soft{display:grid;place-items:center;text-decoration:none}
+svg{display:block}
+i.x{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:1.08em}
+
+/* Home */
+#home{padding:calc(14px + var(--st)) calc(16px + var(--sr)) calc(28px + var(--sb)) calc(16px + var(--sl));max-width:1132px;margin:auto}
+#title{margin:0;min-height:72px;display:grid;place-items:center;font-size:clamp(38px,8vw,58px);line-height:1.05;font-weight:800;color:var(--teal)}
+#goRow{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:6px 0 20px}
+#levels{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+.level{background:var(--paper);border-radius:22px;padding:16px}
+.level h2{margin:0;font-size:21px;line-height:1.2}
+.level p{margin:4px 0 12px;font-size:16px}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.slots button{background:#e4eeec;font-weight:700;font-size:21px;padding:4px 0;line-height:1.15;min-width:0}
+.slots small{display:block;font-size:17px;letter-spacing:1px;color:#8a5a00;height:20px}
+.slots .won{background:#fff0c2}
+.slots .now{box-shadow:0 0 0 4px var(--teal)}
+.locked{background:#e6efed}
+.locked .slots{display:none}
+.locked p{margin-bottom:0}
+
+/* Puzzle */
+#play{height:100vh;height:100dvh;min-height:500px;display:grid;gap:8px;
+  grid-template:"top" auto "msg" auto "stage" minmax(170px,1fr) "panel" auto / minmax(0,1fr);
+  padding:calc(8px + var(--st)) calc(8px + var(--sr)) calc(8px + var(--sb)) calc(8px + var(--sl))}
+#top{grid-area:top;display:flex;align-items:center;gap:8px}
+#top b{flex:1;text-align:center;font-size:18px;line-height:1.15}
+#top button{padding:0 10px;font-size:16px;line-height:1.1}
+#msg{grid-area:msg;text-align:center;justify-self:center;max-width:680px}
+#eq{font-size:23px;font-weight:700;line-height:1.25}
+#say{font-size:16px;line-height:1.3;min-height:42px;display:grid;place-items:center}
+#stage{grid-area:stage;position:relative;overflow:auto;-webkit-overflow-scrolling:touch}
+#stage>svg{position:absolute;inset:0;width:100%;height:100%}
+#panel{grid-area:panel;width:100%;max-width:600px;justify-self:center;align-self:center;display:grid;gap:8px}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ops button{min-height:72px;padding:6px 8px;font-size:18px;line-height:1.15}
+.ops button:last-child:nth-child(odd){grid-column:1/-1}
+.ops b{display:block;font-size:23px;color:var(--teal);line-height:1.1}
+.fields{display:flex;gap:8px}
+.fields button{flex:none;padding:0 8px;font-size:16px}
+.fields .f{flex:1;background:var(--paper);box-shadow:inset 0 0 0 2px #1c2b3a55;font-size:16px;line-height:1.15}
+.fields .f b{display:block;font-size:25px;min-height:32px;line-height:32px}
+.fields .on{box-shadow:inset 0 0 0 4px var(--teal)}
+#entry{flex:1;min-height:64px;border-radius:16px;background:var(--paper);box-shadow:inset 0 0 0 4px var(--teal);display:grid;place-items:center;font-size:25px;font-weight:700;padding:0 6px;overflow-wrap:anywhere;line-height:1.1;text-align:center}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pad.five{grid-template-columns:repeat(5,1fr)}
+@media(max-width:351px){.pad.five{grid-template-columns:repeat(4,1fr)}}
+.pad button{background:var(--paper);font-size:26px;font-weight:700;padding:0;box-shadow:0 2px 0 #1c2b3a30}
+.pad .go{background:var(--teal);font-size:19px}
+@media (min-aspect-ratio:11/10){
+  #play{grid-template:"top panel" auto "msg panel" auto "stage panel" minmax(120px,1fr) / minmax(0,1fr) clamp(344px,40vw,460px);min-height:300px;column-gap:12px}
+}
+@media (max-height:480px){#say{min-height:0;font-size:15px;line-height:1.2}#eq{font-size:20px}#play{gap:4px;row-gap:4px}#play #panel{gap:6px}}
+@media (min-width:700px) and (min-height:700px){
+  .pad button,.ops button{min-height:80px}.pad button{font-size:32px}
+  #eq{font-size:32px}#say{font-size:20px;min-height:54px}#top b{font-size:24px}#top button{font-size:18px;padding:0 18px}
+  .ops button{font-size:21px;min-height:92px}.ops b{font-size:28px}
+}
+.story{margin:auto;max-width:620px;background:var(--paper);border-radius:18px;padding:14px 16px;font-size:18px}
+.story p{margin:0 0 8px}.story p:last-child{margin:0;font-weight:700}
+.lines{margin:auto;width:max-content;max-width:100%;background:var(--paper);border-radius:18px;padding:12px 16px;display:grid;grid-template-columns:auto auto auto minmax(0,auto);column-gap:10px;align-items:baseline;font-size:22px;font-weight:700;line-height:1.32}
+.lines>*{white-space:nowrap}
+.lines .l{text-align:right}
+.lines .o{color:#a32c3b;font-size:18px}
+.lines .n{font-size:15px;font-weight:400;white-space:normal;padding-left:6px;line-height:1.15}
+.lines .w{grid-column:1/-1;white-space:normal;font-size:16px;font-weight:400;margin-top:8px;text-align:center}
+.reveal>*{animation:inn .4s backwards;animation-delay:calc(var(--i)*.4s)}
+@keyframes inn{from{opacity:0;transform:translateY(8px)}}
+@media (max-height:620px){
+  .story{font-size:16px;line-height:1.28;padding:10px 12px}.lines{font-size:19px;padding:8px 12px}.lines .o{font-size:16px}
+}
+@media (max-height:620px) and (max-aspect-ratio:11/10){#play{gap:5px;grid-template-rows:auto auto minmax(118px,1fr) auto}#say{font-size:15px;line-height:1.2;min-height:36px}#panel{gap:6px}}
+@media (min-width:700px) and (min-height:700px){.story{font-size:24px;padding:24px}.lines{font-size:32px;padding:22px 28px;column-gap:16px}.lines .o{font-size:26px}.lines .n{font-size:19px}.lines .w{font-size:20px}}
+.done{text-align:center;padding:4px 0}
+.stars{font-size:46px;line-height:1.1;color:#b87a00;letter-spacing:6px}
+.stars span{color:#1c2b3a40}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:12px}
+.rise{animation:rise 1.1s forwards}
+@keyframes rise{to{transform:translateY(-60px);opacity:0}}
+.gone{animation:gone .5s .7s forwards}
+@keyframes gone{to{opacity:0}}
+
+/* Cards */
+#veil{position:fixed;inset:0;background:#1c2b3ab0;z-index:9;display:grid;place-items:center;padding:calc(12px + var(--st)) 12px calc(12px + var(--sb))}
+#card{background:var(--paper);border-radius:24px;padding:22px;width:100%;max-width:560px;max-height:100%;overflow:auto}
+#card h2{margin:0 0 8px;font-size:26px}#card h3{margin:18px 0 6px;font-size:19px}#card p{margin:0 0 12px}
+#card ul{margin:0;padding:0;list-style:none}
+#card li{padding:8px 0;border-top:1px solid #1c2b3a30}
+#card small{display:block;font-size:15px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+<main id="home">
+  <h1 id="title">Balance Lab</h1>
+  <div id="goRow"><button class="go" id="goBtn"></button><a class="soft" id="allGames" href="../index.html">All games</a></div>
+  <div id="levels"></div>
+</main>
+
+<main id="play" hidden>
+  <div id="top"><button class="soft" id="homeBtn">Home</button><b id="where"></b><button class="soft" id="showBtn">Show<br>equation</button><button class="soft" id="modeBtn"></button><button class="soft" id="againBtn">Start<br>over</button></div>
+  <div id="msg"><div id="eq"></div><div id="say" aria-live="polite"></div></div>
+  <div id="stage"></div>
+  <div id="panel"></div>
+</main>
+
+<div id="veil" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
+
+<script>
+'use strict';
+/* MATH-START  Everything between these marks is pure arithmetic and rules.
+   tests/check.js runs this part on its own.
+   A puzzle p = {a,b,c,d} means  a boxes + b  =  c boxes + d.  A number below zero is a balloon. */
+const LEVELS = [
+  {name:'One step', ex:'x + 5 = 12'},
+  {name:'Equal groups', ex:'4x = 28'},
+  {name:'Two steps', ex:'3x + 4 = 19'},
+  {name:'Boxes on both sides', ex:'5x + 2 = 2x + 14'},
+  {name:'Balloons', ex:'2x − 5 = 9'},
+  {name:'Word puzzles', ex:'Write the equation, then solve it'}
+];
+const PER_LEVEL = 8, NEED = 5;
+const num = n => (n < 0 ? '−' : '') + Math.abs(n);
+const expr = (a, b) => !a ? num(b) : (a === 1 ? '' : a) + 'x' + (b ? (b < 0 ? ' − ' : ' + ') + Math.abs(b) : '');
+const eqn = p => expr(p.a, p.b) + ' = ' + expr(p.c, p.d);
+const balanced = (p, x) => p.a * x + p.b === p.c * x + p.d;
+const alone = p => p.a === 1 && !p.b && !p.c || p.c === 1 && !p.d && !p.a;
+// Clear the smaller group of boxes, clear the number beside the boxes, split what is left
+function fewest(p) {
+  const more = p.a > p.c, small = more ? p.c : p.a, loose = more ? p.b : p.d;
+  return (small ? 1 : 0) + (loose ? 1 : 0) + (Math.abs(p.a - p.c) > 1 ? 1 : 0);
+}
+const starsFor = (moves, best) => moves <= best ? 3 : moves === best + 1 ? 2 : 1;
+const wasSlow = (moves, best) => moves > 2 * best;
+const isOpen = (best, l) => l === 0 || best[l - 1].filter(Boolean).length >= NEED;
+/* One move: do l to the left side and r to the right side.
+   op is take (weight), box (boxes), add (weight) or split (equal groups).
+   Gives {ok:p}, {tip:p, heavy:'left'|'right'} or {no:reason, side}. */
+function tryMove(p, x, op, l, r, balloonsAllowed) {
+  const sides = [['left', p.a, p.b, l], ['right', p.c, p.d, r]], out = [];
+  if (op === 'split') { if (!l || !r) return {no:'zero'}; if (l === 1 && r === 1) return {no:'one'}; }
+  else if (!l && !r) return {no:'zero'};
+  for (const [side, n, w, v] of sides) {
+    if (op === 'split') {
+      if (n % v || w % v) return {no:'uneven', side, v, same:l === r};
+      out.push(n / v, w / v || 0);
+    } else if (op === 'box') {
+      if (v > n) return {no:'boxes', side, have:n};
+      out.push(n - v, w);
+    } else {
+      const now = op === 'add' ? w + v : w - v;
+      if (now < 0 && w >= 0 && op === 'take' && v && !balloonsAllowed) return {no:'weight', side, have:w};
+      if (Math.abs(now) > 999) return {no:'big'};
+      out.push(n, now);
+    }
+  }
+  const q = {a:out[0], b:out[1], c:out[2], d:out[3]};
+  if (l === r) return {ok:q};
+  const L = q.a * x + q.b, R = q.c * x + q.d;
+  return L === R ? {no:'differ'} : {tip:q, heavy:L > R ? 'left' : 'right'};
+}
+// Read what the player wrote. Gives {a,b,c,d}, or null when it is not a finished equation.
+function parseEq(text) {
+  const sides = text.replace(/\s/g, '').replace(/−/g, '-').split('=');
+  if (sides.length !== 2) return null;
+  const out = [];
+  for (const s of sides) {
+    if (!/^[+-]?(\d+x?|x)([+-](\d+x?|x))*$/.test(s)) return null;
+    let n = 0, w = 0;
+    for (const t of s.match(/[+-]?(\d+x?|x)/g)) {
+      const sign = t[0] === '-' ? -1 : 1, u = t.replace(/^[+-]/, '');
+      if (u.endsWith('x')) n += sign * (u === 'x' ? 1 : +u.slice(0, -1)); else w += sign * +u;
+    }
+    out.push(n, w);
+  }
+  return {a:out[0], b:out[1], c:out[2], d:out[3]};
+}
+// match: the story's own equation (either way round). true: correct, but rearranged or partly solved. no: does not fit.
+function judgeEq(q, p, x) {
+  const same = (m, n) => m.a === n.a && m.b === n.b && m.c === n.c && m.d === n.d;
+  if (same(q, p) || same(q, {a:p.c, b:p.d, c:p.a, d:p.b})) return 'match';
+  return q.a !== q.c && balanced(q, x) ? 'true' : 'no';
+}
+function makePuzzle(l, s, rnd) {
+  const r = (lo, hi) => lo + Math.floor(rnd() * (hi - lo + 1));
+  // a boxes and b against c boxes; the last number is worked out so that it always balances
+  const build = (a, b, c, x, flip) => {
+    const d = (a - c) * x + b;
+    return {x, p:flip ? {a:c, b:d, c:a, d:b} : {a, b, c, d}};
+  };
+  if (l === 0) {
+    const [b0, b1, x0, x1, f] = [[2,9,2,9],[2,9,3,9],[5,15,5,15],[5,15,5,15,1],[10,30,6,20],[10,30,6,20,1],[20,60,10,40],[20,60,10,40,1]][s];
+    return build(1, r(b0, b1), 0, r(x0, x1), f);
+  }
+  if (l === 1) {
+    const [a0, a1, x0, x1, f] = [[2,3,2,6],[2,4,3,9],[3,5,3,9],[3,5,4,9,1],[4,8,4,9],[4,8,4,9,1],[4,8,10,15],[5,8,11,20,1]][s];
+    return build(r(a0, a1), 0, 0, r(x0, x1), f);
+  }
+  if (l === 2) {
+    const [a0, a1, b0, b1, x0, x1, f] = [[2,3,1,6,2,6],[2,4,2,9,3,8],[3,5,2,9,3,9],[3,5,3,12,3,9,1],[4,6,5,15,4,9],[4,7,5,15,4,9,1],[5,8,8,25,6,12],[5,8,8,25,6,15,1]][s];
+    return build(r(a0, a1), r(b0, b1), 0, r(x0, x1), f);
+  }
+  if (l === 3) {
+    // k is how many more boxes one side has
+    const [k0, k1, c0, c1, b0, b1, x0, x1, f] = [[2,3,1,2,0,0,2,6],[1,1,1,3,2,8,3,9],[2,3,1,3,1,6,2,8],[2,3,1,3,1,8,3,8,1],[2,4,2,4,3,12,3,9],[1,1,3,6,5,15,6,15,1],[3,5,2,3,5,15,4,9],[3,5,2,3,8,20,5,12,1]][s];
+    const c = r(c0, c1);
+    return build(c + r(k0, k1), r(b0, b1), c, r(x0, x1), f);
+  }
+  if (l === 4) {
+    const [k0, k1, c0, c1, x0, x1, f, both] = [[1,1,0,0,4,12],[2,4,0,0,3,8],[3,5,0,0,3,9,1],[1,2,1,3,4,9],[2,4,1,3,3,8],[2,4,1,3,3,9,1],[2,4,1,3,2,6,0,1],[2,4,0,0,2,5,1,1]][s];
+    const k = r(k0, k1), c = r(c0, c1), x = r(x0, x1);
+    // both: a balloon on each side
+    return build(c + k, both ? -(k * x + r(1, 9)) : -r(1, Math.min(12, k * x - 1)), c, x, f);
+  }
+  const story = (z, text, letx, hint, ans) => ({...z, story:{text, letx, hint, ans}});
+  if (s === 0) {
+    const n = r(3, 5), b = r(3, 9), z = build(n, b, 0, r(5, 12));
+    return story(z, `${n} movie tickets all cost the same. With one $${b} popcorn, the whole trip costs $${z.p.d}.`, 'Let x be the price of one ticket, in dollars.',
+      `One side is what everything costs: ${n} tickets and $${b} more. The other side is the total.`, `One ticket costs $${z.x}.`);
+  }
+  if (s === 1) {
+    const n = r(3, 6), m = r(2, 6), z = build(n, -m, 0, r(3, 9));
+    return story(z, `${n} notebooks all cost the same. A coupon takes $${m} off the total, so the price to pay is $${z.p.d}.`, 'Let x be the full price of one notebook, in dollars.',
+      `Start with the cost of ${n} notebooks, then take the coupon off.`, `One notebook costs $${z.x}.`);
+  }
+  if (s === 2) {
+    const n = r(3, 7), x = r(4, 12), m = r(4, 9), z = build(n, -m, 0, x);
+    return story(z, `Think of a number. Multiply it by ${n}. Then subtract ${m}. The result is ${z.p.d}.`, 'Let x be the number.',
+      `Follow the steps in order: ${n} times x comes first.`, `The number is ${x}.`);
+  }
+  if (s === 3) {
+    const c = r(2, 4), a = c + r(2, 4), b = r(5, 12), z = build(a, b, c, r(3, 9));
+    return story(z, `One climbing gym costs $${b} to join and $${a} for each visit. Another costs $${z.p.d} to join and $${c} for each visit. After a certain number of visits, both gyms have cost the same.`, 'Let x be the number of visits.',
+      'Write the total cost of one gym on each side. The joining cost is paid once, and the visit cost is paid x times.', `The gyms cost the same after ${z.x} visits.`);
+  }
+  if (s === 4) {
+    const c = r(2, 4), a = c + r(2, 3), b = r(3, 9), z = build(a, b, c, r(4, 10), 1);
+    return story(z, `A bean plant is ${z.p.b} cm tall and grows ${c} cm every day. A sunflower is ${b} cm tall and grows ${a} cm every day. One day they are exactly the same height.`, 'Let x be the number of days that have passed.',
+      'Write the height of one plant on each side: the starting height, and the growth for x days.', `They are the same height after ${z.x} days.`);
+  }
+  if (s === 5) {
+    const a = r(3, 6), x = r(4, 9), m = r(4, Math.min(9, (a - 1) * x - 1)), z = build(a, -m, 1, x);
+    return story(z, `${a} times a number, minus ${m}, is the same as the number plus ${z.p.d}.`, 'Let x be the number.',
+      'The words “is the same as” show where the equals sign goes.', `The number is ${x}.`);
+  }
+  if (s === 6) {
+    const c = r(2, 3), a = c + r(2, 4), m = r(2, 6), z = build(a, -m, c, r(5, 12));
+    return story(z, `Every full bag holds the same number of marbles. One player had ${a} full bags, then lost ${m} marbles. Another player has ${c} full bags and ${z.p.d} loose marbles. Now both have the same number of marbles.`, 'Let x be the number of marbles in a full bag.',
+      `Write each player's marbles on one side. Lost marbles are subtracted, and loose marbles are added.`, `Each full bag holds ${z.x} marbles.`);
+  }
+  const c = r(2, 4), k = r(2, 4), x = r(5, 9), m = r(4, Math.min(12, k * x - 1)), z = build(c + k, -m, c, x, 1);
+  return story(z, `In a game, one team starts with ${z.p.b} points and earns ${c} points every round. The other team starts ${m} points below zero and earns ${c + k} points every round. After some rounds the teams are tied.`, 'Let x be the number of rounds.',
+    `Write each team's score on one side. Starting ${m} below zero means − ${m}.`, `The teams are tied after ${x} rounds.`);
+}
+/* MATH-END */
+
+const $ = id => document.getElementById(id);
+const X = '<i class="x">x</i>';
+const pretty = s => String(s).replace(/x/g, X);   // for equations only, not sentences
+const many = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'box' ? 'es' : 's'}`;
+const inBoxes = (n, w) => !n ? num(w) : many(n, 'box') + (w ? (w < 0 ? ' − ' : ' + ') + Math.abs(w) : '');
+
+/* ---------- Saved progress ---------- */
+const KEY = 'balancelab.v1';
+let S = load();
+function goodPuzzle(p, x) { return p && ['a', 'b', 'c', 'd'].every(k => Number.isInteger(p[k])) && p.a >= 0 && p.c >= 0 && p.a <= 9 && p.c <= 9 && p.a !== p.c && balanced(p, x); }
+function load() {
+  const s = {v:1, best:LEVELS.map(() => Array(PER_LEVEL).fill(0)), slow:[], alg:false, last:0, cur:null};
+  let text = null;
+  try { text = localStorage.getItem(KEY); } catch (e) {}
+  if (!text) return s;
+  try {
+    const o = JSON.parse(text);
+    s.best = s.best.map((r, l) => r.map((_, i) => [1, 2, 3].includes(o.best?.[l]?.[i]) ? o.best[l][i] : 0));
+    s.slow = (o.slow || []).filter(e => e && LEVELS[e.l] && typeof e.e === 'string' && Number.isInteger(e.m) && Number.isInteger(e.f));
+    s.alg = !!o.alg && isOpen(s.best, 3);
+    s.last = LEVELS[o.last] ? o.last : 0;
+    const c = o.cur;
+    if (c && LEVELS[c.l] && c.s >= 0 && c.s < PER_LEVEL && Number.isInteger(c.x) && goodPuzzle(c.p0, c.x) && Array.isArray(c.moves) && c.moves.every(m => goodPuzzle(m.p, c.x)) && (c.l < 5 || c.story)) s.cur = c;
+  } catch (e) {
+    try { localStorage.setItem(KEY + '.unreadable', text); } catch (e2) {}   // keep a copy, never throw progress away
+  }
+  return s;
+}
+function save() {
+  if (G) S.cur = G.phase === 'done' ? null : {l:G.l, s:G.s, x:G.x, p0:G.p0, story:G.story, moves:G.moves, total:G.total, tips:G.tips, miss:G.miss, writing:G.phase === 'write'};
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+}
+
+/* ---------- Drawing the scale ---------- */
+const PY = 34, ARM = 100, HANG = 160;
+function items(n, w) {
+  const size = n > 4 ? 30 : 38, per = n > 4 ? 4 : n === 4 ? 2 : 3, step = size + 3;
+  const cols = Math.min(n, per), bw = n ? cols * step - 3 : 0, ww = w ? 50 : 0, x0 = -(bw + ww + (bw && ww ? 6 : 0)) / 2;
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const x = x0 + (i % per) * step, y = -size - Math.floor(i / per) * step;
+    out += `<g transform="translate(${x} ${y})"><rect width="${size}" height="${size}" rx="5" fill="#0d6e6e"/><path d="M0 ${size * .27}H${size}" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><text x="${size / 2}" y="${size * .8}" font-size="${size * .66}" font-style="italic" font-family="Georgia,serif" fill="#fff" text-anchor="middle">x</text></g>`;
+  }
+  const cx = x0 + bw + (bw && ww ? 6 : 0) + 25, label = (y, fs) => `<text x="${cx}" y="${y}" font-size="${fs}" font-weight="800" fill="#fff" text-anchor="middle">${num(w)}</text>`;
+  const fs = Math.abs(w) > 99 ? 19 : 23;
+  if (w > 0) out += `<path d="M${cx - 8} -38a8 7 0 1 1 16 0" fill="none" stroke="#3b4a5e" stroke-width="5"/><path d="M${cx - 19} -38H${cx + 19}L${cx + 25} 0H${cx - 25}Z" fill="#3b4a5e"/>` + label(-11, fs);
+  if (w < 0) out += `<path d="M${cx} 0Q${cx + 7} -20 ${cx} -42" stroke="#1c2b3a" stroke-width="2" fill="none"/><path d="M${cx} -44l-5 7h10z" fill="#c23b4a"/><ellipse cx="${cx}" cy="-72" rx="25" ry="29" fill="#c23b4a"/><ellipse cx="${cx - 9}" cy="-86" rx="5" ry="8" fill="#fff" opacity=".4" transform="rotate(25 ${cx - 9} -86)"/>` + label(-64, fs - 1);
+  return out;
+}
+// What one pan looks like while it is being split into v equal groups
+function groups(n, w, v) {
+  const cols = v <= 4 ? 2 : 3, cw = cols === 2 ? 84 : 56, ch = 28;
+  return Array.from({length:v}, (_, i) => {
+    const x = (i % cols - cols / 2) * (cw + 3), y = -(Math.floor(i / cols) + 1) * (ch + 3), t = expr(n / v, w / v);
+    return `<g transform="translate(${x} ${y})"><g class="${i ? 'gone' : ''}"><rect width="${cw}" height="${ch}" rx="7" fill="${i ? '#7d93a3' : '#0d6e6e'}"/><text x="${cw / 2}" y="20" font-size="${t.length > 6 ? 13 : 17}" font-weight="700" fill="#fff" text-anchor="middle">${t}</text></g></g>`;
+  }).join('');
+}
+function drawScale(p, left, right, extra = ['', '']) {
+  const pan = (id, inside, note) => `<g id="${id}"><path d="M0 0L-88 ${HANG}M0 0L88 ${HANG}" stroke="#8a6a24" stroke-width="2"/><g transform="translate(0 ${HANG})">${inside}${note ? `<g class="rise"><text y="-78" font-size="34" font-weight="800" fill="#a32c3b" stroke="#fff" stroke-width="6" paint-order="stroke" text-anchor="middle">${note}</text></g>` : ''}</g><path d="M-92 ${HANG}H92Q84 ${HANG + 15} 50 ${HANG + 15}H-50Q-84 ${HANG + 15} -92 ${HANG}Z" fill="#c8942b"/></g>`;
+  $('stage').innerHTML = `<svg viewBox="0 0 400 250" role="img" aria-label="${inBoxes(p.a, p.b)} on the left pan, ${inBoxes(p.c, p.d)} on the right pan"><path d="M195 ${PY}H205L208 236H192Z" fill="#8a6a24"/><rect x="140" y="234" width="120" height="13" rx="6" fill="#8a6a24"/><g id="beam"><rect x="${200 - ARM - 6}" y="${PY - 5}" width="${ARM * 2 + 12}" height="10" rx="5" fill="#c8942b"/></g><circle cx="200" cy="${PY}" r="11" fill="#8a6a24"/><circle cx="200" cy="${PY}" r="4" fill="#ffe9b0"/>${pan('panL', left, extra[0])}${pan('panR', right, extra[1])}</svg>`;
+  setAngle(angle);
+}
+let angle = 0, spin = 0;
+function setAngle(deg) {   // above zero: the right pan is lower
+  angle = deg;
+  if (!$('beam')) return;
+  const t = deg * Math.PI / 180, dx = ARM * Math.cos(t), dy = ARM * Math.sin(t);
+  $('beam').setAttribute('transform', `rotate(${deg} 200 ${PY})`);
+  $('panL').setAttribute('transform', `translate(${200 - dx} ${PY - dy})`);
+  $('panR').setAttribute('transform', `translate(${200 + dx} ${PY + dy})`);
+}
+function tilt(to) {
+  cancelAnimationFrame(spin);
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return setAngle(to);
+  const from = angle, t0 = performance.now();
+  const step = now => {
+    const t = Math.min(1, Math.max(0, now - t0) / 750), wobble = 1 - Math.cos(t * Math.PI * 2.5) * (1 - t) ** 2;
+    setAngle(t === 1 ? to : from + (to - from) * wobble);
+    if (t < 1) spin = requestAnimationFrame(step);
+  };
+  spin = requestAnimationFrame(step);
+}
+
+/* ---------- Moving between screens ---------- */
+let G = null, busy = 0;
+const algOpen = () => isOpen(S.best, 3);
+const alg = () => S.alg && algOpen();
+function show(id) {
+  clearTimeout(busy); busy = 0; cancelAnimationFrame(spin); angle = 0;
+  $('home').hidden = id !== 'home'; $('play').hidden = id !== 'play';
+  scrollTo(0, 0);
+  if (id === 'home') drawHome();
+}
+const current = () => G && G.phase !== 'done' ? G : S.cur;
+function nextUp() {
+  const c = current(); if (c) return [c.l, c.s];
+  const order = [S.last, ...LEVELS.keys()].filter(l => isOpen(S.best, l));
+  for (const l of order) { const s = S.best[l].indexOf(0); if (s >= 0) return [l, s]; }
+  for (const l of order) { const s = S.best[l].findIndex(b => b < 3); if (s >= 0) return [l, s]; }
+  return [LEVELS.length - 1, Math.floor(Math.random() * PER_LEVEL)];
+}
+function drawHome() {
+  const [nl, ns] = nextUp();
+  $('goBtn').textContent = current() ? 'Keep going' : S.best.flat().some(Boolean) ? 'Next puzzle' : 'Start';
+  $('levels').innerHTML = LEVELS.map((L, l) => {
+    const open = isOpen(S.best, l), done = S.best[l].filter(Boolean).length;
+    const note = open ? l < 5 ? pretty(L.ex) : L.ex : `Opens after ${NEED} puzzles in Level ${l} are solved.`;
+    return `<section class="level ${open ? '' : 'locked'}"><h2>Level ${l + 1}: ${L.name}</h2><p>${note}${open && l < 5 && done < NEED ? `<br>${done} of ${NEED} solved to open Level ${l + 2}` : ''}</p><div class="slots">` +
+      S.best[l].map((b, s) => `<button data-l="${l}" data-s="${s}" class="${b ? 'won' : ''} ${l === nl && s === ns ? 'now' : ''}" ${open ? '' : 'disabled'} aria-label="Level ${l + 1}, puzzle ${s + 1}, ${b ? many(b, 'star') : 'not solved yet'}">${s + 1}<small>${'★'.repeat(b)}</small></button>`).join('') + '</div></section>';
+  }).join('');
+}
+const HELLO = [
+  'Each box hides the same weight. Get one box alone on a pan.',
+  'All the boxes weigh the same. Get one box alone on a pan.',
+  'Two steps now. Get one box alone on a pan.',
+  'There are boxes on both pans. Get one box alone on a pan.',
+  'A balloon pulls up. A −3 balloon and a weight of 3 cancel out.',
+  'Now get one box alone on a pan.'
+];
+const HELLO_ALG = 'Get x alone on one side. Do the same thing to both sides.';
+const hello = () => alg() ? HELLO_ALG : HELLO[G.l];
+function start(l, s) {
+  const c = S.cur;
+  if (c && c.l === l && c.s === s) G = {...c, total:c.total || 0, tips:c.tips || 0, miss:c.miss || 0};
+  else G = {l, s, ...makePuzzle(l, s, Math.random), moves:[], total:0, tips:0, miss:0, writing:l === 5}, G.p0 = G.p, delete G.p;
+  S.last = l;
+  G.typed = ['', '']; G.focus = 0; G.op = ''; G.text = '';
+  show('play');
+  if (G.writing) { G.phase = 'write'; say('Read the story, then write it as an equation.'); }
+  else { G.phase = alone(now()) ? 'answer' : 'choose'; say(G.phase === 'answer' ? askWeight() : hello()); }
+  save(); draw();
+}
+const now = () => G.moves.length ? G.moves[G.moves.length - 1].p : G.p0;
+const askWeight = () => alg() ? 'x is alone. What number is x?' : 'One box stands alone. How much does it weigh?';
+function say(t) { G.say = t; $('say').innerHTML = `<span>${t.replace(/\b(\d*)x\b/g, "$1" + X)}</span>`; }
+
+/* ---------- Drawing the puzzle ---------- */
+const SIGN = {take:'−', box:'−', add:'+', split:'÷'};
+const did = (op, v) => `${SIGN[op]} ${op === 'box' ? (v === 1 ? '' : v) + 'x' : v}`;
+const NOTE = {
+  take:v => `took ${v} off both sides`, box:v => `took ${many(v, 'box')} off both sides`,
+  add:v => `added ${v} to both sides`, split:v => `split both sides into ${v} groups`
+};
+const NOTE_ALG = {take:v => `subtracted ${v}`, box:v => `subtracted ${v === 1 ? '' : v}x`, add:v => `added ${v}`, split:v => `divided by ${v}`};
+function lines(reveal) {
+  let i = 0;
+  const cell = (cls, t) => `<span class="${cls}" style="--i:${i}">${t}</span>`;
+  const row = p => cell('l', pretty(expr(p.a, p.b))) + cell('', '=') + cell('', pretty(expr(p.c, p.d)));
+  let h = row(G.p0) + cell('n', '');
+  for (const m of G.moves) {
+    i++;
+    const note = (alg() ? NOTE_ALG : NOTE)[m.op](m.n);
+    h += cell('l o', pretty(did(m.op, m.n))) + cell('', '') + cell('o', pretty(did(m.op, m.n))) + cell('n', alg() ? pretty(note) : note);
+    i++;
+    h += row(m.p) + cell('n', '');
+  }
+  if (reveal) {
+    i++;
+    const put = (n, w) => !n ? num(w) : (n > 1 ? n + ' × ' : '') + G.x + (w ? (w < 0 ? ' − ' : ' + ') + Math.abs(w) : '');
+    const worth = G.p0.a * G.x + G.p0.b, side = (n, w) => put(n, w) + (n && (n > 1 || w) ? ' = ' + num(worth) : '');
+    h += `<span class="w" style="--i:${i}">Check it with ${pretty('x')} = ${G.x}<br>Left: ${side(G.p0.a, G.p0.b)}<br>Right: ${side(G.p0.c, G.p0.d)}</span>`;
+  }
+  return `<div class="lines ${reveal ? 'reveal' : ''}">${h}</div>`;
+}
+function drawStage(p = now(), notes) {
+  if (G.phase === 'write') $('stage').innerHTML = `<div class="story"><p>${G.story.text}</p><p>${G.story.letx.replace('x', X)}</p></div>`;
+  else if (G.phase === 'done') $('stage').innerHTML = lines(true);
+  else if (alg()) { $('stage').innerHTML = lines(false); $('stage').scrollTop = 1e6; }
+  else drawScale(p, items(p.a, p.b), items(p.c, p.d), notes);
+}
+function drawEq(p = now(), tipped) {
+  const sign = tipped ? '≠' : '=';
+  $('eq').hidden = G.phase === 'write' || G.phase === 'done' || alg() && !tipped;
+  $('eq').innerHTML = alg() ? pretty(`${expr(p.a, p.b)} ${sign} ${expr(p.c, p.d)}`) : `${inBoxes(p.a, p.b)} ${sign} ${inBoxes(p.c, p.d)}`;
+}
+const keys = (list, cls = '') => `<div class="pad ${cls}">${list.map(k => `<button data-k="${k}" ${k === 'ok' ? 'class="go"' : ''} ${k === 'del' ? 'aria-label="Erase"' : k === '-' ? 'aria-label="minus"' : ''}>${k === 'del' ? '⌫' : k === 'ok' ? okLabel() : k === '-' ? '−' : pretty(k)}</button>`).join('')}</div>`;
+const DIGITS = ['1', '2', '3', 'del', '4', '5', '6', '0', '7', '8', '9', 'ok'];
+const okLabel = () => G.phase === 'answer' ? 'Check' : G.typed[1 - G.focus] === '' ? 'Next' : 'Do it';
+function drawPanel() {
+  $('showBtn').hidden = G.phase !== 'write' || G.miss < 3;
+  const p = now(), a = alg();
+  let h = '';
+  if (G.phase === 'choose') {
+    const ops = [['take', '−', a ? 'Subtract a number' : 'Take away weight']];
+    if (G.l >= 3) ops.push(['box', a ? '− ' + X : '− □', a ? `Subtract ${X}’s` : 'Take away boxes']);
+    if (G.l >= 4 || a || p.b < 0 || p.d < 0) ops.push(['add', '+', a ? 'Add a number' : 'Add weight']);
+    ops.push(['split', '÷', a ? 'Divide' : 'Split into groups']);
+    h = `<div class="ops">${ops.map(([op, sym, t]) => `<button class="soft" data-op="${op}"><b>${sym}</b>${t}</button>`).join('')}</div>`;
+  } else if (G.phase === 'amount') {
+    const f = i => {
+      const v = G.typed[i], t = v === '' ? '' : G.op === 'box' ? v + 'x' : v, place = i ? 'Right' : 'Left';
+      return `<button class="f ${G.focus === i ? 'on' : ''}" data-f="${i}" aria-label="${place} side, ${v === '' ? 'empty' : v}">${place}<b>${SIGN[G.op]} ${a ? pretty(t) : t.replace('x', '□')}</b></button>`;
+    };
+    h = `<div class="fields"><button class="soft" data-back>Back</button>${f(0)}${f(1)}</div>` + keys(DIGITS);
+  } else if (G.phase === 'answer') {
+    h = `<div class="fields"><button class="f on" disabled><b>${a ? pretty('x') : 'One box'} = ${G.typed[0]}</b></button></div>` + keys(DIGITS);
+  } else if (G.phase === 'write') {
+    h = `<div class="fields"><div id="entry" aria-live="polite"><span>${pretty(G.text.replace(/([+=-])/g, ' $1 ').replace(/-/g, '−')) || '&nbsp;'}</span></div><button class="go" data-k="ok">Check</button></div>` +
+      keys(['1', '2', '3', 'x', '+', '4', '5', '6', '-', '=', '7', '8', '9', '0', 'del'], 'five');
+  } else {
+    const n = G.moves.length;
+    h = `<div class="done"><div class="stars" aria-label="${many(G.stars, 'star')}">${'★'.repeat(G.stars)}<span>${'★'.repeat(3 - G.stars)}</span></div><div>Solved in ${many(n, 'move')}. ${n === G.few ? 'That is the fewest possible!' : `It can be done in ${G.few}.`}</div>${G.news ? `<div><b>${G.news}</b></div>` : ''}
+      <div class="row"><button class="go" data-next>Next puzzle</button>${G.opened ? `<button class="soft" data-level>Go to Level ${G.l + 2}</button>` : ''}${G.stars < 3 ? '<button class="soft" data-retry>Try one like it</button>' : ''}</div></div>`;
+  }
+  $('panel').innerHTML = h;
+}
+function draw() {
+  $('where').innerHTML = `Level ${G.l + 1}<br>Puzzle ${G.s + 1}`;
+  $('modeBtn').hidden = !algOpen() || G.phase === 'write' || G.phase === 'done';
+  $('modeBtn').innerHTML = alg() ? 'Scale<br>mode' : 'Algebra<br>mode';
+  $('againBtn').hidden = !G.moves.length || G.phase === 'done';
+  drawEq(); drawStage(); drawPanel();
+}
+// On small screens, follow the solution as its lines appear
+$('stage').addEventListener('animationstart', e => {
+  const t = e.target, s = $('stage');
+  if (t.parentNode.classList.contains('reveal')) s.scrollTop = Math.max(s.scrollTop, t.offsetTop + t.offsetHeight + 12 - s.clientHeight);
+});
+
+/* ---------- Playing ---------- */
+const WHY = {
+  zero:() => G.op === 'split' ? 'Choose at least 2 groups.' : 'Taking or adding 0 changes nothing. Pick a number to use on both sides.',
+  one:() => 'One group is everything, so nothing would change. Choose at least 2 groups.',
+  uneven:q => {
+    const [n, w] = q.side === 'left' ? [now().a, now().b] : [now().c, now().d], t = alg() ? expr(n, w) : inBoxes(n, w);
+    return `${t} does not split evenly into ${q.v} groups${q.same ? '. Another move first may help' : ''}.`;
+  },
+  boxes:q => alg() ? `The ${q.side} side has only ${q.have || 'zero '}x, so that would leave a negative number of x’s. Try a smaller number.`
+    : `The ${q.side} pan has ${q.have ? 'only ' + many(q.have, 'box') : 'no boxes'} to take away.`,
+  weight:q => `The ${q.side} pan has ${q.have ? 'only ' + q.have : 'no weight'} to take away.`,
+  big:() => 'That number is too big for this lab. Try a smaller one.',
+  differ:() => 'Do exactly the same thing to both sides.'
+};
+function press(k) {
+  if (busy || !G) return;
+  if (G.phase === 'write') {
+    if (k === 'ok') return checkEquation();
+    G.text = k === 'del' ? G.text.slice(0, -1) : (G.text + k).slice(0, 22);
+    return drawPanel();
+  }
+  if (!['amount', 'answer'].includes(G.phase) || !/^(\d|del|ok)$/.test(k)) return;
+  const i = G.phase === 'answer' ? 0 : G.focus;
+  if (k === 'del') G.typed[i] = G.typed[i].slice(0, -1);
+  else if (k !== 'ok') G.typed[i] = (G.typed[i] + k).replace(/^0+(?=\d)/, '').slice(0, 3);
+  else if (G.typed[i] === '') return say('Type a number first.');
+  else if (G.phase === 'answer') return checkAnswer();
+  else if (G.typed[1 - i] === '') G.focus = 1 - i;
+  else return commit();
+  drawPanel();
+}
+function checkEquation() {
+  const q = parseEq(G.text);
+  if (!q) return say('An equation needs one equals sign, with something on each side, like 2x + 1 = 9.');
+  const r = judgeEq(q, G.p0, G.x);
+  if (r === 'match') { G.p0 = q; return beginSolving('That equation tells the story. ' + hello()); }
+  if (r === 'true') say('That is true for this story! But some of the work is already done. Write it just the way the story tells it.');
+  else { G.miss++; say((G.miss > 1 ? G.story.hint : 'That does not match the story yet. Look at what each side stands for.')); }
+  save(); drawPanel();
+}
+function beginSolving(t) { G.phase = 'choose'; say(t); save(); draw(); }
+function wait(ms, then) { busy = setTimeout(() => { busy = 0; then(); }, ms); }
+function commit() {
+  const [l, r] = G.typed.map(Number), before = now(), op = G.op;
+  const res = tryMove(before, G.x, op, l, r, G.l >= 4 || alg() || before.b < 0 || before.d < 0);
+  if (res.no) { say(WHY[res.no](res)); G.typed = ['', '']; G.focus = 0; return drawPanel(); }
+  if (res.tip) {
+    G.tips++; save();
+    drawEq(res.tip, true);
+    const same = 'Do the same thing to both sides.';
+    if (alg()) say(`The ${res.heavy} side is bigger now, so they are not equal. ${same}`);
+    else { drawStage(res.tip, [did(op, l), did(op, r)].map(t => op === 'box' ? t.replace(/(\d*)x/, (_, n) => (n || 1) + '□') : t)); tilt(res.heavy === 'left' ? -12 : 12); say(`It tips! The ${res.heavy} side is heavier now. ${same}`); }
+    return wait(2300, () => { G.typed = ['', '']; G.focus = 0; drawEq(); drawStage(); if (!alg()) tilt(0); drawPanel(); });
+  }
+  G.moves.push({op, n:l, p:res.ok}); G.total++;
+  G.phase = alone(res.ok) ? 'answer' : 'choose'; G.typed = ['', '']; G.focus = 0;
+  save();
+  const finish = () => { say(G.phase === 'answer' ? askWeight() : alg() ? 'Both sides are still equal.' : 'Still balanced.'); draw(); };
+  if (alg()) return finish();
+  if (op === 'split') {
+    say(`Split into ${l} equal groups. Keep one group on each pan.`);
+    drawScale(before, groups(before.a, before.b, l), groups(before.c, before.d, l));
+    return wait(1500, finish);
+  }
+  finish();
+  drawStage(res.ok, [0, 1].map(() => op === 'box' ? `− ${l}□` : did(op, l)));
+}
+function checkAnswer() {
+  if (+G.typed[0] !== G.x) { G.typed[0] = ''; say(alg() ? 'Not quite. Look at the number across from x.' : 'Not quite. Look at the number on the other pan. It balances one box.'); return drawPanel(); }
+  const wasOpen = LEVELS.map((_, l) => isOpen(S.best, l)), n = G.moves.length;
+  G.phase = 'done'; G.few = fewest(G.p0); G.stars = starsFor(n, G.few);
+  S.best[G.l][G.s] = Math.max(S.best[G.l][G.s], G.stars);
+  if (wasSlow(G.total, G.few)) S.slow = [...S.slow, {l:G.l, s:G.s, e:eqn(G.p0), m:G.total, f:G.few, t:G.tips, alg:alg()}].slice(-200);
+  G.opened = G.l < 5 && !wasOpen[G.l + 1] && isOpen(S.best, G.l + 1);
+  G.news = G.opened ? `Level ${G.l + 2} is open!` + (G.l === 2 ? ' Algebra mode is open too. Look for its button at the top of a puzzle.' : '') : '';
+  say(G.story ? G.story.ans : alg() ? `Yes! x is ${G.x}.` : `Yes! Each box weighs ${G.x}. Here are your moves written as algebra.`);
+  save(); draw(); $('stage').scrollTop = 0;
+}
+
+/* ---------- Parent view ---------- */
+function card(h) { $('card').innerHTML = h; $('veil').hidden = false; $('card').scrollTop = 0; }
+function parentView() {
+  const rows = S.slow.slice().reverse();
+  card(`<h2>For parents</h2><p>${LEVELS.map((L, l) => isOpen(S.best, l) ? `Level ${l + 1}: ${S.best[l].filter(Boolean).length} of ${PER_LEVEL} solved, ${S.best[l].filter(b => b === 3).length} in the fewest moves` : '').filter(Boolean).join('<br>')}</p>
+  <h3>Took more than double the fewest moves</h3>${rows.length ? '<ul>' + rows.map(e => `<li><b>${pretty(e.e)}</b><small>Level ${e.l + 1}, puzzle ${e.s + 1}${e.alg ? ', algebra mode' : ''}. Took ${e.m} moves, fewest is ${e.f}.${e.t ? ` Tipped the scale ${e.t === 1 ? 'once' : e.t + ' times'}.` : ''}</small></li>`).join('') + '</ul>' : '<p>None so far.</p>'}
+  <p><small>Moves made before tapping “Start over” are counted here. Moves that tipped the scale are listed separately, because they were undone.</small></p>
+  <div class="row"><button class="go" data-close>Close</button></div>`);
+}
+const hold = {t:0, just:false, x:0, y:0};
+$('title').addEventListener('pointerdown', e => { hold.x = e.clientX; hold.y = e.clientY; clearTimeout(hold.t); hold.t = setTimeout(() => { hold.just = true; parentView(); }, 900); });
+$('title').addEventListener('pointermove', e => { if (Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 14) clearTimeout(hold.t); });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { clearTimeout(hold.t); setTimeout(() => hold.just = false, 80); });
+$('veil').onclick = e => { if (e.target.closest('[data-close]') || e.target === $('veil') && !hold.just) $('veil').hidden = true; };
+addEventListener('contextmenu', e => e.preventDefault());
+
+/* ---------- Buttons and keys ---------- */
+$('panel').onclick = e => {
+  const b = e.target.closest('button'); if (!b || busy) return;
+  const d = b.dataset;
+  if (d.k) press(d.k);
+  else if (d.op) {
+    G.op = d.op; G.phase = 'amount'; G.typed = ['', '']; G.focus = 0;
+    say({take:alg() ? 'Subtract how much from each side?' : 'How much comes off each pan?', box:alg() ? 'Subtract how many x’s from each side?' : 'How many boxes come off each pan?', add:alg() ? 'Add how much to each side?' : 'How much goes on each pan?', split:alg() ? 'Divide each side by what?' : 'How many equal groups on each pan?'}[d.op]);
+    drawPanel();
+  }
+  else if (d.f) { G.focus = +d.f; drawPanel(); }
+  else if ('back' in d) { G.phase = 'choose'; say(hello()); drawPanel(); }
+  else if ('next' in d) { const s = S.best[G.l].indexOf(0); if (s >= 0) start(G.l, s); else start(...nextUp()); }
+  else if ('level' in d) start(G.l + 1, Math.max(0, S.best[G.l + 1].indexOf(0)));
+  else if ('retry' in d) start(G.l, G.s);
+};
+$('levels').onclick = e => { const b = e.target.closest('[data-l]'); if (b) start(+b.dataset.l, +b.dataset.s); };
+$('goBtn').onclick = () => start(...nextUp());
+$('homeBtn').onclick = () => { save(); show('home'); };
+$('showBtn').onclick = () => beginSolving(`Here it is: ${eqn(G.p0)}. ` + hello());
+$('modeBtn').onclick = () => {
+  if (busy) return;
+  S.alg = !S.alg;
+  if (G.phase === 'amount') G.phase = 'choose';
+  say(G.phase === 'answer' ? askWeight() : hello()); save(); draw();
+};
+$('againBtn').onclick = () => { if (busy) return; G.moves = []; G.phase = 'choose'; G.typed = ['', '']; say(hello()); save(); draw(); };
+addEventListener('keydown', e => {
+  if (!$('veil').hidden) { if (e.key === 'Escape') $('veil').hidden = true; return; }
+  if ($('play').hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (/^[\dx+=-]$/.test(e.key)) press(e.key);
+  else if (e.key === 'Backspace') press('del');
+  else if (e.key === 'Enter' && !document.activeElement?.matches?.('button:focus-visible')) { e.preventDefault(); press('ok'); }
+});
+// Only this game is saved for offline play, so hide the way out when there is no internet
+const wayOut = () => { $('allGames').hidden = !navigator.onLine; };
+addEventListener('online', wayOut); addEventListener('offline', wayOut); wayOut();
+show('home');
+
+// When served from a website, keep a copy on the device so the game also opens with no internet
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
+</script>
+</body>
+</html>
