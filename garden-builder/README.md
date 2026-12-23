@@ -36,7 +36,7 @@ Press and hold the title on the home screen for about one second. It lists the k
 
 ## All games button
 
-On the home screen, it goes back to the front page. It is hidden when there is no internet, because only Garden Builder is kept for offline play.
+On the home screen, it goes back to the front page. It is hidden when there is no internet, because the front page is not kept for offline play.
 
 ## Files and saving
 
