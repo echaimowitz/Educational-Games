@@ -11,11 +11,13 @@ assert.strictEqual(M.fmt(1234567), '1,234,567');
 
 // Every garden the game can make, not a sample
 const digits = (len, lo = 1) => { const out = []; for (let n = 10 ** (len - 1); n < 10 ** len; n++) if (!String(n).includes('0') && n % 10 >= 2) out.push(n); return out; };
+const middleZero = []; for (let h = 1; h <= 9; h++) for (let o = 2; o <= 9; o++) middleZero.push(h * 100 + o);
+assert.deepStrictEqual(M.partsOf(305, 24).map(p => [p.a, p.b, p.p]), [[300,20,6000], [5,20,100], [300,4,1200], [5,4,20]]);
 let gardens = 0;
 M.LEVELS.forEach(L => {
-  for (const a of digits(L.a)) for (const b of digits(L.b)) {
+  for (const a of L.a === 3 ? [...digits(3), ...middleZero] : digits(L.a)) for (const b of digits(L.b)) {
     const parts = M.partsOf(a, b);
-    assert.strictEqual(parts.length, L.a * L.b);
+    assert.strictEqual(parts.length, (middleZero.includes(a) ? 2 : L.a) * L.b);
     assert.strictEqual(parts.reduce((s, p) => s + p.p, 0), a * b);
     for (const p of parts) {
       const t = M.tileOf(p.a, p.b);
@@ -28,8 +30,8 @@ M.LEVELS.forEach(L => {
 
 // Random gardens only ever use numbers covered above
 M.LEVELS.forEach((L, l) => {
-  const A = new Set(digits(L.a)), B = new Set(digits(L.b));
-  for (let i = 0; i < 20000; i++) { const [a, b] = M.makeNumbers(l, i % 6, Math.random); assert(A.has(a) && B.has(b), `${a} x ${b}`); }
+  const plain = new Set(digits(L.a)), zero = new Set(middleZero), B = new Set(digits(L.b));
+  for (let i = 0; i < 20000; i++) { const [a, b] = M.makeNumbers(l, i % 6, Math.random), A = l >= 2 && i % 6 >= 4 ? zero : plain; assert(A.has(a) && B.has(b), `${a} x ${b}`); }
 });
 
 // Every dividing line can be reached on a small phone, starts away from the answer, and gets true advice
@@ -38,6 +40,7 @@ for (const k in names) assert.strictEqual(M.kindOf(...names[k]), k);
 const stretches = [];
 for (const n of digits(2)) stretches.push([0, n, M.cutsOf(n), 130]);
 for (const n of digits(3)) { const [h, t] = M.cutsOf(n); stretches.push([0, n, [h, t], 230], [h, n, [t], 147], [0, t, [h], 160]); }
+for (const n of middleZero) stretches.push([0, n, M.cutsOf(n), 230]);
 for (const [lo, hi, targets, px] of stretches) {
   const per = px / (hi - lo), reach = new Set();
   for (let x = 0; x <= px; x += .5) { const v = M.snap(lo + x / per, lo, hi, per); assert(v > lo && v < hi); reach.add(v); }
