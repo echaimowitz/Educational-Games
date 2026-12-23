@@ -2,6 +2,24 @@
 
 A rainbow-and-unicorn letter game for preschoolers, made for iPad (works in any modern browser).
 
+## How to play
+
+This part is for the grown-up, since the players are too young to read it.
+
+1. Turn the volume up. The game talks and tells your child what to do.
+2. Tap **🌈 Tap to Play!**, then **🗺️ Play**.
+3. Pick a land, then pick a game.
+4. Your child listens, then taps the answer. In the tracing game, they draw over the letter with one finger.
+5. Each answer that is right the first time adds a color to the rainbow. A full rainbow earns stars.
+6. Stars open new lands and new outfits in **🦄 My Unicorn**.
+
+**If you get stuck**
+
+- Tap **🔊** at the top of a game to hear the question again.
+- Buttons not working for a moment? That is a short pause after a wrong tap. Wait and try again.
+- Tap **⬅️** to leave a game and choose another.
+- Too hard or too easy? Press and hold **⚙️** on the home screen for the grown-up settings.
+
 **What she learns**
 - **Find the Letter**: hear a letter name, tap the right letter
 - **Big & Little**: match uppercase to lowercase (A ↔ a)

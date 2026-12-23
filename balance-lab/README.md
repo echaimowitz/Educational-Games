@@ -2,6 +2,23 @@
 
 One skill: solving equations by doing the same thing to both sides. For grades 6 to 8.
 
+## How to play
+
+1. Tap **Start**. Each box on the scale hides the same secret number, called *x*. Your job is to find it.
+2. Choose a move, such as **Take away weight** or **Split into groups**.
+3. Type how much for the left side and how much for the right side. Then tap **Do it**.
+4. Do the same thing to both sides, or the scale will tip.
+5. Keep going until one box is alone on one side. Then type what it weighs and tap **Check**.
+6. Solve 5 puzzles to open the next level.
+
+**If you get stuck**
+
+- Take away the plain number weights that sit with the boxes first. Then split into groups.
+- Boxes on both sides? Take away boxes until only one side has them.
+- A balloon pulls up. Add the same amount of weight to both sides to cancel it.
+- If the scale tips, nothing is lost. The move is undone and you can try again.
+- Tap **Start over** to begin the puzzle again. There is no clock.
+
 ## How a puzzle works
 
 1. A balance scale holds mystery boxes (all the same weight, marked *x*) and number weights, such as 3 boxes + 4 = 19.

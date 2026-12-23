@@ -2,6 +2,24 @@
 
 Decimals to the hundredths place, using money: adding prices and making change. For grades 4 to 5.
 
+## How to play
+
+1. Tap **Open the shop**.
+2. Add up the prices of the customer's items.
+3. Drag bills and coins onto the counter to show the total, then tap **Check**. You can tap the money instead of dragging it.
+4. The customer pays with a bigger bill. Put their change on the counter and tap **Check**.
+5. Help 10 customers to finish the day and open the next level.
+6. Spend your earnings in **Pets and decorations**.
+
+**If you get stuck**
+
+- Put down too much? Tap money on the counter to take it back, or tap **Clear**.
+- To find the change, count up from the total to what the customer paid.
+- A dime is $0.10 and a penny is $0.01. Ten of one kind can be traded with the **Trade** button.
+- Would you rather type the total? Tap **Keypad**.
+- On sale days, take $0.25 off the total, not off each item.
+- A wrong answer never costs you money. Look at the yellow places, then try again.
+
 ## How a day works
 
 Each day has 10 customers. For each one:

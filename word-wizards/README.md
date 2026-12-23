@@ -2,6 +2,22 @@
 
 A weekly spelling practice app with the same worlds and themes as [Math Quest](../math-quest/). Each child enters her weekly spelling words, and the app turns them into games.
 
+## How to play
+
+1. Tap your player, or **➕ New Player**. Then pick a world.
+2. Tap **✏️ Add this week's words** and type your spelling list, one word on each line. A grown-up can help.
+3. Tap **✨ Look up words**, check the meanings, then tap **💾 Save**. Looking up words needs the internet.
+4. Pick a game. **👀 Look · Cover · Write · Check** and **🎧 Hear & Type** are good ones to start with.
+5. Spell a word right 3 times in a row from memory and it is **test-ready** ⭐.
+6. When most words are test-ready, try **📝 Test Day**.
+
+**If you get stuck**
+
+- Tap **🔊 Say it** to hear the word again, or **🐢 Slowly** to hear it slower.
+- Tap **🗣️ In a sentence** or **📖 Meaning** for a clue. Test Day gives less help, just like a real test.
+- Tap **📚 My Words** to study the list before playing.
+- No sound? Turn up the volume on the iPad.
+
 ## How to use it
 
 1. Open `index.html` (or the GitHub Pages link: `.../Educational-Games/word-wizards/`).

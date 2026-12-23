@@ -2,6 +2,22 @@
 
 Multi-digit multiplication with the area model (partial products), for grades 4 to 5.
 
+## How to play
+
+1. Tap **Plant my first garden**.
+2. Look at the two numbers on the sides of the garden, such as 23 and 14.
+3. Drag each dashed line to split a number into tens and ones: 23 becomes 20 and 3.
+4. Multiply to find the size of each part. Type it and tap **Check**. Flowers grow when it is right.
+5. Add all the parts together and type the total. Your garden blooms!
+6. Grow 5 gardens without a hint to open the next level.
+
+**If you get stuck**
+
+- Line in the wrong place? Just drag it again.
+- Wrong answer? The part gets bigger and shows tiles you can count.
+- Tap **Hint** to see where the first line goes. That garden will not count toward your 5, but you can grow it again later.
+- Take your time. There is no clock.
+
 ## How a garden works
 
 1. A plot has two labeled sides, such as 23 by 14.

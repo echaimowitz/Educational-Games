@@ -2,6 +2,23 @@
 
 Logic puzzles on the coordinate plane for grade 6. One skill: negative numbers on the plane, including plotting in all four quadrants, absolute value as distance, and distances between points that share an x or y.
 
+## How to play
+
+1. Tap **Start exploring**.
+2. Read all the clues. Only one point on the map fits every clue.
+3. Tap the map, or use the arrows, to choose a point. Then tap **Dig!**
+4. The game shows which clues are true at that point. Use the false ones to choose where to dig next.
+5. Found the treasure? Work out how long the bridge is to reach the next island.
+
+**If you get stuck**
+
+- A point is written (x, y). x tells you how far left or right. y tells you how far up or down.
+- "Left" and "right" clues are only about x. "Higher" and "lower" clues are only about y.
+- Tap **Show points** to see the numbers for each landmark. It costs nothing.
+- Look at the black dot under a landmark. That is its exact point.
+- For a bridge that crosses zero, count to zero first, then count on from there.
+- Tap **How to play** on the first screen to see the rules in the game. There is no clock.
+
 ## How an island works
 
 1. The island is a grid from −10 to 10 with four landmarks. A black dot under each landmark marks its exact point.
