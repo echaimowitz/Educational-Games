@@ -23,6 +23,7 @@ One folder per game, each with its own `index.html` and `README.md`:
 - `word-wizards/`: Word Wizards, weekly spelling practice for grades 2 to 8
 - `unicorn-letters/`: Unicorn Letter Land, letters and sounds for preschoolers, one self-contained file
 - `garden-builder/`: Garden Builder, multi-digit multiplication with the area model for grades 4 to 5, one self-contained file plus a small offline helper (`sw.js`)
+- `balance-lab/`: Balance Lab, solving equations on a balance scale for grades 6 to 8, one self-contained file plus a small offline helper (`sw.js`)
 
 The root `index.html` is the front page, with a button for every game, and the root `README.md` has a table of them. Add the new game to both when adding a game.
 
@@ -47,6 +48,10 @@ node word-wizards/tests/check.js
 
 ```bash
 node garden-builder/tests/check.js
+```
+
+```bash
+node balance-lab/tests/check.js
 ```
 
 Unicorn Letter Land has no automated tests. Open it in a browser, play one round of the game you changed, and confirm there are no console errors.
