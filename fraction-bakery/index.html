@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fraction Bakery</title>
+<meta name="claude:search" content="Fraction Bakery is a fractions game for grades 4 to 5. The player runs a pastel bakery, cuts round cakes and rectangular trays into equal slices, and serves customers who order fractions such as 2/4 of a cake. Any equal amount counts. Other customers ask which of two fractions is bigger. Five bakeries, accuracy stars, a leaderboard and a shop window to decorate. An equivalent fractions and comparing fractions practice game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fraction Bakery">
+<meta name="theme-color" content="#ffc9dc">
+<style>
+:root{
+  color-scheme:light;
+  --ink:#47203f; --pink:#ffc9dc; --rasp:#c2255c; --rasp2:#8c1640; --mint:#bfeadb; --butter:#ffe08a; --lilac:#dcd0fa; --sky:#cfe6ff; --paper:#fffdfb;
+  --wall:var(--mint); --counter:#e9a87c;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+  --sl:env(safe-area-inset-left,0px); --sr:env(safe-area-inset-right,0px);
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--pink);color:var(--ink);
+  font:18px/1.35 ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;overflow-x:hidden}
+button,a.btn{font:inherit;color:inherit;border:0;min-width:64px;min-height:64px;border-radius:20px;cursor:pointer;touch-action:manipulation;text-decoration:none}
+button:active:not(:disabled),a.btn:active{transform:translateY(2px)}
+:focus-visible{outline:4px solid #1b4fa8;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+svg{display:block}
+.go{background:var(--rasp);color:#fff;font-weight:700;font-size:21px;padding:4px 26px;box-shadow:0 4px 0 var(--rasp2)}
+.go:disabled{background:#c9b3c1;box-shadow:none;cursor:default}
+.nb{white-space:nowrap}
+#card .soft{background:#fbe6ee}
+.soft,a.btn{background:var(--paper);font-weight:700;padding:4px 16px;box-shadow:0 4px 0 #47203f2b;display:inline-grid;place-items:center;text-align:center;line-height:1.15}
+.fr{display:inline-grid;vertical-align:middle;text-align:center;line-height:1;font-weight:800;margin:0 .12em;font-size:.86em}
+.fr i{font-style:normal;padding:.05em .18em}
+.fr i+i{border-top:.1em solid currentColor}
+.page{min-height:100vh;min-height:100dvh;padding:calc(12px + var(--st)) calc(14px + var(--sr)) calc(24px + var(--sb)) calc(14px + var(--sl))}
+.wrap{max-width:1000px;margin:auto}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.bar h2{flex:1;font-size:clamp(24px,5vw,34px);line-height:1.1}
+.coins{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:20px;white-space:nowrap}
+.coins svg{width:26px;height:26px}
+.stars{display:inline-flex;gap:2px;vertical-align:middle}
+.stars svg{width:1.25em;height:1.25em}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.mid{justify-content:center}
+
+/* Who is baking */
+#who{background:linear-gradient(var(--pink) 75%,#c8ecc4 75%);text-align:center;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.parade{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:16px -14px 0}.parade svg{flex:1 0 170px;max-width:240px}
+.logo{font-size:clamp(32px,8.5vw,60px);line-height:1;font-weight:800;color:var(--rasp);padding:18px 6px;touch-action:none}
+.people{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin:22px 0}
+.people button{width:clamp(136px,40vw,200px);background:var(--paper);border-radius:28px;padding:14px;font-weight:800;font-size:22px;box-shadow:0 5px 0 #47203f2b;overflow-wrap:anywhere}
+.people svg{width:min(120px,100%);height:auto;margin:auto}
+.people .on{box-shadow:0 0 0 6px var(--rasp)}
+.people small{display:block;font-size:16px;font-weight:600}
+
+/* Map */
+#map{background:linear-gradient(#d9efff 0 180px,#c8ecc4 340px)}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
+.top .logo{font-size:clamp(25px,6.6vw,52px);text-align:center;padding:12px 0;min-height:64px;display:grid;place-items:center}
+.me{padding:0;background:var(--paper);width:68px;height:68px;border-radius:50%;box-shadow:0 3px 0 #47203f2b;overflow:hidden}
+.me svg{width:100%;height:100%}
+.nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 6px}
+.nav>.soft,.nav>.btn{font-size:16px;padding:4px 6px}
+@media(min-width:620px){.nav{display:flex;justify-content:center;gap:12px}.nav>.soft,.nav>.btn{font-size:18px;padding:4px 18px}}
+.street{position:relative;display:grid;grid-template-columns:1fr 1fr;max-width:760px;margin:auto}
+.street>svg{position:absolute;inset:0;width:100%;height:100%}
+.shop{position:relative;background:none;padding:0 4px 14px;grid-column:1;border-radius:26px}
+.shop:nth-of-type(even){grid-column:2}
+.shop>svg{width:100%;height:auto;max-width:300px;margin:auto}
+.shop.no>svg{filter:grayscale(.8) contrast(.55) brightness(1.3)}
+.sign{display:block;position:relative;margin:-4px auto 0;background:var(--paper);border-radius:18px;padding:8px 8px 9px;font-weight:800;font-size:17px;line-height:1.15;max-width:230px;box-shadow:0 3px 0 #47203f2b}
+.sign small{display:block;font-size:15px;font-weight:600;margin-top:2px}
+.sign .stars{font-size:21px;margin-top:3px}
+.shop .lock{position:absolute;top:32%;left:50%;width:54px;height:54px;margin-left:-27px;filter:none!important}
+@media(min-aspect-ratio:11/10){
+  .street{grid-template-columns:repeat(5,minmax(0,1fr));max-width:1300px;padding-top:10px;min-height:calc(100vh - 230px);align-content:center}
+  .shop,.shop:nth-of-type(even){grid-column:auto}
+  .shop:nth-of-type(even){margin-top:46px}.shop:nth-of-type(odd){margin-bottom:46px}
+}
+
+/* Baking */
+#play{height:100vh;height:100dvh;min-height:520px;display:grid;gap:8px;background:var(--wall);
+  grid-template:"top" auto "ask" auto "stage" minmax(0,1fr) "ctl" auto / minmax(0,1fr);
+  padding:calc(8px + var(--st)) calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl));overflow:hidden;position:relative}
+#play::before{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:var(--counter);border-top:10px solid #fff8}
+#play>*{position:relative}
+#ptop{grid-area:top;display:flex;align-items:center;gap:8px}
+#ptop button{padding:0 12px;flex:none}
+.dots{flex:1;display:flex;justify-content:center;gap:clamp(1px,.6vw,6px)}
+.dots svg{width:clamp(18px,3.4vw,30px);height:auto;flex:0 1 auto}
+.clock{display:inline-flex;align-items:center;gap:4px;font-weight:800;background:var(--paper);border-radius:14px;padding:6px 10px;font-variant-numeric:tabular-nums}
+.clock svg{width:20px;height:20px}
+#ask{grid-area:ask;display:flex;align-items:center;gap:14px;max-width:700px;width:100%;justify-self:center;min-height:92px}
+#ask>svg{width:clamp(74px,14vw,120px);height:auto;flex:none}
+.say{position:relative;flex:1;background:var(--paper);border-radius:22px;padding:10px 16px;font-size:20px;line-height:1.3;font-weight:600}
+.say::before{content:"";position:absolute;left:-12px;top:50%;margin-top:-10px;border:10px solid transparent;border-left:0;border-right:14px solid var(--paper)}
+.say small{display:block;font-size:16px;font-weight:500;margin-top:3px}
+.say .fr{font-size:1.02em}
+#stage{grid-area:stage;min-height:0}
+#stage>svg{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+#ctl{grid-area:ctl;display:grid;gap:8px;justify-items:center}
+#ctl>div{display:flex;gap:6px;justify-content:center;width:100%}
+#ctl .go{flex:0 1 340px}
+.cut{padding:4px 2px;flex:0 1 100px;background:var(--paper);border-radius:18px;font-weight:800;font-size:22px;line-height:1;box-shadow:0 4px 0 #47203f2b;display:grid;justify-items:center;align-content:center;gap:3px}
+.cut svg{width:32px;height:32px}
+#ctl p{text-align:center;font-weight:700;font-size:16px;line-height:1.2;background:#fffc;border-radius:14px;padding:4px 14px}
+.slice{transition:transform .15s;cursor:pointer}
+.slice:focus,.slice:focus-visible{outline:none}
+.slice:focus-visible path{stroke:#1b4fa8;stroke-width:5}
+.slice .pick{display:none}
+.slice.on .pick{display:block}
+.fresh .slice{animation:cut .3s backwards ease-out}
+@keyframes cut{from{transform:none;opacity:.3}}
+.two{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}
+.two button{height:100%;max-height:460px;background:#ffffffb8;border-radius:26px;padding:8px;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:6px;box-shadow:0 5px 0 #47203f2b;font-size:34px;position:relative}
+.two>button>.fr{justify-self:center}
+.two .art{position:relative;height:100%}
+.two .art svg,.look .art svg{position:absolute;inset:0;width:100%;height:100%}
+.look{position:absolute;inset:0;display:grid;grid-template:minmax(0,2fr) minmax(0,3fr) / 1fr 1fr;gap:6px 14px;max-width:720px;margin:auto}
+.look figure{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;background:#ffffffb8;border-radius:20px;padding:6px 10px}
+.look figure .art{position:relative;height:100%}
+.look figcaption{font-weight:700;font-size:15px;line-height:1.15;text-align:center;max-width:78px}
+.look figcaption .fr{font-size:26px;display:inline-grid;margin-top:3px}
+.look .big{grid-column:1/3;grid-template-columns:minmax(0,1fr)}
+.happy{position:absolute;inset:0}
+.happy svg{position:absolute;inset:0;width:100%;height:100%}
+.grow{animation:grow .45s backwards cubic-bezier(.3,1.5,.6,1)}
+@keyframes grow{from{transform:scale(.6);opacity:0}}
+@media(min-aspect-ratio:11/10){
+  #play{min-height:300px;grid-template:"stage top" auto "stage ask" minmax(0,1fr) "stage ctl" auto / minmax(0,1fr) clamp(336px,44vw,480px);column-gap:14px}
+  .two{gap:8px}
+}
+@media(min-width:700px) and (min-height:640px){
+  .say{font-size:26px;padding:16px 22px}.say small{font-size:20px}
+  .cut{min-height:84px;font-size:28px}.cut svg{width:40px;height:40px}
+  #ctl p{font-size:20px}.look figcaption{font-size:19px;max-width:110px}.look figcaption .fr{font-size:34px}
+  .two button{font-size:46px}#ctl .go,#ctl .soft{min-height:76px;font-size:24px}
+}
+@media(max-height:420px){.say{font-size:18px;line-height:1.2;padding:8px 14px}.say small{font-size:15px}#ask>svg{width:66px}#ctl p{font-size:15px;padding:2px 12px}#ctl{gap:5px}.tip{display:none!important}}
+/* iPhones held sideways: the same, stacked at the left */
+@media(max-height:420px) and (min-aspect-ratio:11/10){
+  #play{row-gap:4px}.say{font-size:17px;padding:6px 12px;line-height:1.15}.say small{line-height:1.2;margin-top:1px}
+  .look{grid-template:1fr 1fr / 2fr 3fr;gap:6px}.look .big{grid-area:1/2/3/3}
+  .look figure:not(.big){grid-template:minmax(0,1fr) auto / minmax(0,1fr);padding:5px;gap:3px}.look figcaption{font-size:14px;max-width:none}.look figcaption br{display:none}.look figcaption .fr{font-size:18px;margin:0 0 0 4px}
+}
+/* Small iPhones held upright: the two small pictures stand beside the big one */
+@media(max-height:620px) and (max-aspect-ratio:11/10){
+  #ask{min-height:0}.say{font-size:18px;line-height:1.2;padding:8px 14px}.say small{font-size:15px;line-height:1.2}.tip{display:none!important}
+  .look{grid-template:minmax(0,1fr) / 1fr 1fr 1.6fr;gap:6px}.look .big{grid-column:auto}
+  .look figure{grid-template:minmax(0,1fr) auto / minmax(0,1fr);padding:6px;gap:4px}.look figcaption{font-size:14px;max-width:none}.look figcaption .fr{font-size:20px}
+}
+
+/* Results */
+.done{text-align:center;max-width:620px;margin:auto}
+.done h2{font-size:clamp(28px,6vw,42px);line-height:1.1;margin:6px 0}
+.done .stars{font-size:min(20vw,84px);gap:6px}
+.done .stars svg{animation:grow .5s backwards cubic-bezier(.3,1.6,.6,1)}
+.done .stars svg:nth-child(2){animation-delay:.2s}.done .stars svg:nth-child(3){animation-delay:.4s}
+.score{font-size:52px;font-weight:800;line-height:1.1}
+.best{display:inline-block;background:var(--butter);border-radius:16px;padding:8px 18px;font-weight:800;font-size:21px;margin:8px 0}
+.card{background:var(--paper);border-radius:24px;padding:16px;margin-top:14px}
+.done .card p+p{margin-top:8px}
+
+/* Window shop */
+#window{background:var(--lilac)}
+.pane svg{width:100%;height:auto;max-height:52vh;margin:auto}
+.goods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.goods button{background:var(--paper);border-radius:22px;padding:10px;font-weight:700;line-height:1.2;box-shadow:0 4px 0 #47203f2b;display:grid;justify-items:center;gap:4px}
+.goods svg.it{width:76px;height:60px}
+.goods .out{box-shadow:0 0 0 5px var(--rasp)}
+.goods .dear{opacity:.62}
+.goods .coins{font-size:17px}.goods .coins svg{width:20px;height:20px}
+
+/* Leaderboard and challenge */
+#board{background:var(--butter)}#chal{background:var(--sky)}
+.spots{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.spot{background:var(--paper);border-radius:26px;padding:16px;display:grid;grid-template-columns:86px 1fr;gap:12px;align-items:center}
+.spot h3{font-size:18px}.spot b{display:block;font-size:26px;line-height:1.1;overflow-wrap:anywhere}
+.ranks{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.ranks li{display:grid;grid-template-columns:34px 56px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--paper);border-radius:20px;padding:8px 14px;font-weight:800;font-size:20px}
+.ranks span{overflow-wrap:anywhere}
+.ranks small{display:block;font-size:16px;font-weight:600}
+.lvpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.lvpick button{background:var(--paper);font-weight:700;padding:8px;line-height:1.2}
+.lvpick .on{box-shadow:0 0 0 5px var(--rasp)}
+table{width:100%;border-collapse:collapse;font-size:18px}
+th,td{padding:7px 6px;border-top:1px solid #47203f26;text-align:left;vertical-align:middle}
+thead th{border:0}
+.vs td:not(:first-child),.vs th:not(:first-child){text-align:center;overflow-wrap:anywhere}
+.vs td svg{width:28px;height:28px;margin:auto}
+.vs .big{font-size:28px;font-weight:800}
+.vs thead svg{width:64px;height:64px;margin:auto}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:16px;margin-top:10px}
+.key span{display:inline-flex;gap:6px;align-items:center}.key svg{width:22px;height:22px}
+
+/* Pop-up cards */
+#veil{position:fixed;inset:0;background:#47203fa8;z-index:9;display:grid;place-items:center;padding:calc(12px + var(--st)) calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl))}
+#card{background:var(--paper);border-radius:28px;padding:20px;width:100%;max-width:560px;max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch}
+#card h2{font-size:28px;line-height:1.1}
+#card h3{font-size:20px;margin:20px 0 6px}
+#card .art{width:min(220px,50vw);margin:auto}
+#card input{font:inherit;font-size:22px;font-weight:700;width:100%;height:64px;border-radius:18px;border:3px solid #d9a9bf;padding:0 16px;color:var(--ink);background:#fff;-webkit-user-select:text;user-select:text}
+.faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin-top:12px}
+.faces button{background:#fbe6ee;padding:4px;border-radius:20px}
+.faces .on{box-shadow:0 0 0 5px var(--rasp)}
+.sw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:#fbe6ee;padding:10px 16px;margin-top:12px;font-weight:700}
+.sw small{display:block;font-weight:500;font-size:16px}
+.sw i{width:66px;height:38px;border-radius:19px;background:#b79eb0;position:relative;transition:background .15s}
+.sw i::after{content:"";position:absolute;left:4px;top:4px;width:30px;height:30px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=true] i{background:#1d8a63}.sw[aria-checked=true] i::after{left:32px}
+.sw:disabled{color:#775b70;cursor:default}.sw:disabled i{opacity:.4}
+.miss{list-style:none;margin:0;padding:0}.miss li{padding:9px 0;border-top:1px solid #47203f26}
+.miss small{display:block;font-size:16px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<pattern id="stripe" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#fff"/><rect width="4.500" height="9" fill="#e8590c"/></pattern>
+</defs></svg>
+<div id="app"></div>
+<div id="veil" hidden style="display:none"><div id="card" role="dialog" aria-modal="true"></div></div>
+
+<script>
+'use strict';
+/* MATH-START  Everything between these marks is pure arithmetic and rules.
+   tests/check.js runs this part on its own. */
+const ORDERS = 8, NEED = 7;                          // eight orders; seven right on the first try opens the next bakery
+const FIRST = 100, RETRY = 50, BONUS_MAX = 40;       // the whole time bonus is worth less than one missed first try
+const COIN_FIRST = 10, COIN_RETRY = 5;
+// plain/swap/same/diff say how many orders of each kind make up a level.
+// plain: the cutter that matches the order is there. swap: it is in the wash, so an equal fraction is needed.
+const LEVELS = [
+  {name:'Corner Cupcake Stand', about:'Halves and quarters', dens:[2,4], cutters:[2,4], plain:2, swap:3, same:1, diff:2, secs:120},
+  {name:'Main Street Bakery', about:'Thirds and sixths', dens:[3,6], cutters:[2,3,4,6], plain:1, swap:4, same:1, diff:2, secs:120},
+  {name:'Pie Shop', about:'Eighths', dens:[2,4,8], cutters:[2,3,4,6,8], plain:2, swap:3, same:1, diff:2, secs:120},
+  {name:'Grand Patisserie', about:'Mixed fractions up to twelfths', dens:[3,4,5,6,8,9,10,12], cutters:[2,3,4,5,6,8,9,10,12], plain:1, swap:4, same:1, diff:2, secs:150},
+  {name:'Royal Palace Kitchen', about:'Which is bigger?', dens:[2,3,4,5,6,8,9,10,12], cutters:[], plain:0, swap:0, same:2, diff:6, secs:120}
+];
+const MAX_CUTTERS = 5;                               // five 64px buttons fit in one row on a small iPhone
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+const cmp = (x, y) => Math.sign(x[0] * y[1] - y[0] * x[1]);   // 1 when x is bigger, 0 when equal
+const fracs = dens => dens.flatMap(d => Array.from({length:d}, (_, i) => [i + 1, d]));
+// Cutters that can make n/d of a cake exactly
+const canCut = (f, cutters) => cutters.filter(c => f[0] * c % f[1] === 0);
+const shuffle = (list, rnd) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// Orders for a slice of cake that a level can use
+function servePool(l, swap) {
+  const L = LEVELS[l];
+  return fracs(L.dens).filter(f => {
+    if (f[0] === f[1] && !(l === 0 && swap)) return false;             // whole cakes only at the first stand
+    const others = canCut(f, L.cutters).filter(c => c !== f[1]);
+    return swap ? others.length > 0 : l === 0 ? f[1] === 4 && f[0] % 2 === 1 : others.length === 0;
+  });
+}
+// Pairs of differently cut cakes that a level can compare, sorted into kinds
+function pairKind(x, y) {
+  if (cmp(x, y) === 0) return 'same';
+  if (x[0] === y[0] && x[0] > 1) return 'top';
+  if (x[1] - x[0] === 1 && y[1] - y[0] === 1) return 'gap';
+  if (cmp(x, [1, 2]) * cmp(y, [1, 2]) < 0) return 'half';
+  return 'other';
+}
+function comparePool(l) {
+  const dens = l === 1 ? [2,3,6] : LEVELS[l].dens, all = fracs(dens).filter(f => f[0] < f[1] || l === 0), out = [];
+  all.forEach((x, i) => all.slice(i + 1).forEach(y => {
+    const [a, b] = [x[1], y[1]];
+    if (a === b) return;
+    if (l === 2 && a !== 8 && b !== 8) return;
+    const related = b % a === 0 || a % b === 0, same = cmp(x, y) === 0;
+    if (l === 3 && !related) return;
+    if (l === 4 && related) return;                                     // the palace always needs a real comparison
+    if (l === 4 && !same && Math.abs(x[0] / a - y[0] / b) > .3) return; // and nothing too easy to see
+    out.push({x, y, kind:pairKind(x, y)});
+  }));
+  return out;
+}
+function pickCutters(l, f, swap, rnd) {
+  const all = LEVELS[l].cutters, good = canCut(f, all).filter(c => c !== f[1]);
+  const must = swap ? shuffle(good, rnd)[0] : f[1];
+  const rest = shuffle(all.filter(c => c !== must && !(swap && c === f[1])), rnd).slice(0, MAX_CUTTERS - 1);
+  return [must, ...rest].sort((a, b) => a - b);
+}
+const some = (n, d, scatter, rnd) => { const all = Array.from({length:d}, (_, i) => i); return (scatter ? shuffle(all, rnd) : all).slice(0, n).sort((a, b) => a - b); };
+function makeOrders(l, rnd, wash = true) {
+  const L = LEVELS[l], look = i => ({shape:rnd() < .5 ? 'round' : 'tray', f:Math.floor(rnd() * 4), who:i});
+  const serve = (f, swap) => ({t:'s', a:f[0], b:f[1], wash:swap && wash, cut:pickCutters(l, f, swap && wash, rnd)});
+  const swaps = []; let whole = 0;
+  for (const f of shuffle(servePool(l, true), rnd)) {
+    if (swaps.length === L.swap) break;
+    if (f[0] === f[1] && whole++) continue;                             // at most one whole cake
+    if (l === 3 && swaps.filter(s => s[1] === f[1]).length > 1) continue; // a mix of slice sizes
+    swaps.push(f);
+  }
+  const plain = shuffle(servePool(l, false), rnd).slice(0, L.plain).map(f => serve(f, false));
+  const pool = shuffle(comparePool(l), rnd), pairs = pool.filter(p => p.kind === 'same').slice(0, L.same);
+  const want = l === 4 ? ['top','top','gap','half','half','other'] : Array(L.diff).fill(null);
+  for (const k of want) pairs.push(pool.find(p => p.kind !== 'same' && (!k || p.kind === k) && !pairs.includes(p)));
+  const comps = pairs.map(p => {
+    const [x, y] = rnd() < .5 ? [p.x, p.y] : [p.y, p.x], mix = l > 2;
+    return {t:'c', x, y, sx:some(x[0], x[1], mix, rnd), sy:some(y[0], y[1], mix, rnd)};
+  });
+  const rest = shuffle([...plain.slice(1), ...swaps.map(f => serve(f, true)), ...comps], rnd);
+  const faces = shuffle([0,1,2,3,4,5,6,7,8,9], rnd);
+  return [...plain.slice(0, 1), ...rest].map((o, i) => ({...o, ...look(faces[i])}));
+}
+const rightCompare = o => ({'1':'x', '-1':'y', '0':'same'})[cmp(o.x, o.y)];
+const rightServe = (o, k, d) => d > 0 && cmp([k, d], [o.a, o.b]) === 0;
+
+// Words that explain an answer. Returned as pieces; [n, d] pieces are fractions.
+const SIZE = {2:'halves', 3:'thirds', 4:'quarters', 5:'fifths', 6:'sixths', 8:'eighths', 9:'ninths', 10:'tenths', 12:'twelfths'};
+function whySame(x, y) {
+  const [s, b] = x[1] < y[1] ? [x, y] : [y, x];
+  if (s[0] === s[1]) return ['Both are one whole cake.'];
+  if (b[1] % s[1] === 0) return ['Multiply the top and bottom of ', s, ` by ${b[1] / s[1]} to get `, b, '.'];
+  const g = gcd(s[0], s[1]);
+  return ['Both are the same as ', [s[0] / g, s[1] / g], '.'];
+}
+function whyBigger(x, y) {
+  const [big, small] = cmp(x, y) > 0 ? [x, y] : [y, x], cap = s => s[0].toUpperCase() + s.slice(1);
+  if (big[0] === big[1]) return [big, ' is a whole cake.'];
+  if (big[0] === small[0]) return [big[0] === 1 ? 'One slice each' : `${big[0]} slices each`, `, but ${SIZE[big[1]]} are bigger slices than ${SIZE[small[1]]}.`];
+  const h = [1, 2], cb = cmp(big, h), cs = cmp(small, h);
+  if (cb > 0 && cs < 0) return [big, ' is more than half. ', small, ' is less than half.'];
+  if (cs === 0) return [small, ' is exactly half. ', big, ' is more than half.'];
+  if (cb === 0) return [big, ' is exactly half. ', small, ' is less than half.'];
+  if (big[1] - big[0] === 1 && small[1] - small[0] === 1) return [`Each has 1 slice missing. ${cap(SIZE[big[1]])} are smaller slices, so `, big, ' has less missing.'];
+  const m = big[1] * small[1] / gcd(big[1], small[1]), to = f => [f[0] * m / f[1], m];
+  const part = f => f[1] === m ? [f] : [f, ' = ', to(f)];
+  return [`Cut both into ${m} slices: `, ...part(big), ' and ', ...part(small), '.'];
+}
+
+// Scores and stars. res holds 1 for right on the first try and 0 for right after a retry.
+const bonusOf = (left, total) => total > 0 && left > 0 ? Math.min(BONUS_MAX, Math.floor(BONUS_MAX * left / total)) : 0;
+const scoreOf = (res, bonus = 0) => res.reduce((s, r) => s + (r ? FIRST : RETRY), 0) + bonus;
+const firsts = res => res.filter(Boolean).length;
+const starsOf = res => firsts(res) === ORDERS ? 3 : firsts(res) >= NEED ? 2 : 1;
+const isOpen = (lv, l) => l === 0 || lv[l - 1].stars >= 2;
+const rushOpen = (lv, l) => lv[l].stars >= 2;
+const totals = lv => ({stars:lv.reduce((s, x) => s + x.stars, 0), score:lv.reduce((s, x) => s + x.best, 0)});
+// Leaderboard: stars first, then score. Equal players share a place.
+const byRank = (a, b) => b.stars - a.stars || b.score - a.score;
+function ranking(list) {
+  const s = list.slice().sort(byRank);
+  s.forEach((p, i) => { p.place = i && !byRank(s[i - 1], p) ? s[i - 1].place : i + 1; });
+  return s;
+}
+// Most stars gained this week, then most points gained. Nobody, until someone improves.
+function mostImproved(list) {
+  const g = list.map(p => ({...p, stars:p.stars - p.week.stars, score:p.score - p.week.score})).filter(p => p.stars > 0 || p.score > 0).sort(byRank);
+  return g.filter(p => !byRank(g[0], p));
+}
+const weekKey = d => { const s = new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay()); return [s.getFullYear(), s.getMonth() + 1, s.getDate()].join('-'); };
+// One name for each fraction question, whichever way round it was shown
+const missKey = o => {
+  if (o.t === 'c') return ['c', ...[o.x, o.y].sort((p, q) => p[1] - q[1] || p[0] - q[0]).map(f => f.join('/'))].join('|');
+  const c = o.wash ? canCut([o.a, o.b], o.cut)[0] : o.b;
+  return ['s', `${o.a}/${o.b}`, `${o.a * c / o.b}/${c}`].join('|');
+};
+/* MATH-END */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const fr = f => `<span class="fr" role="img" aria-label="${f[0]}/${f[1]}"><i>${f[0]}</i><i>${f[1]}</i></span>`;
+// Keeps a full stop or question mark on the same line as the fraction before it
+const tidy = html => html.replace(/(<span class="fr"[^>]*><i>\d+<\/i><i>\d+<\/i><\/span>)([.?!,])/g, '<span class="nb">$1$2</span>');
+const words = parts => parts.map(p => Array.isArray(p) ? fr(p) : p).join('');
+const pick = list => list[Math.floor(Math.random() * list.length)];
+
+/* ---------- Saved progress ---------- */
+const KEY = 'fractionbakery.v1';
+let S = load(), saveFailed = false;
+function newPlayer(name, av) {
+  return {id:'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), name, av, coins:0, items:{}, lv:LEVELS.map(() => ({stars:0, best:0, plays:0, run:null})), miss:{}, week:{k:weekKey(new Date()), stars:0, score:0}};
+}
+function goodRun(r) {
+  return r && LEVELS[r.level] && Array.isArray(r.orders) && r.orders.length === ORDERS && Array.isArray(r.res) && r.res.length <= ORDERS
+    && r.orders.every(o => o && (o.t === 'c' ? o.x && o.y && o.sx && o.sy : o.t === 's' && Array.isArray(o.cut))) ? r : null;
+}
+function load() {
+  const s = {v:1, players:[], cur:null, set:{sound:true, board:true, wash:true}, chal:null, last:null};
+  let text = null;
+  try { text = localStorage.getItem(KEY); } catch (e) {}
+  if (!text) return s;
+  try {
+    const o = JSON.parse(text), num = n => Number.isFinite(n) && n >= 0 ? n : 0;
+    s.players = (o.players || []).filter(p => p && p.id && p.name).map(p => {
+      const n = newPlayer(String(p.name).slice(0, 14), num(p.av) % 10);
+      n.id = String(p.id).replace(/\W/g, ''); n.coins = num(p.coins); n.items = {...p.items}; n.miss = {...p.miss};
+      n.lv = n.lv.map((d, l) => { const q = p.lv?.[l] || {}; return {stars:Math.min(3, num(q.stars)), best:num(q.best), plays:num(q.plays), run:goodRun(q.run)}; });
+      if (p.week?.k) n.week = {k:p.week.k, stars:num(p.week.stars), score:num(p.week.score)};
+      return n;
+    });
+    const has = id => s.players.some(p => p.id === id);
+    s.cur = has(o.cur) ? o.cur : null;
+    for (const k in s.set) if (typeof o.set?.[k] === 'boolean') s.set[k] = o.set[k];
+    if (o.chal && goodRun(o.chal.run) && o.chal.ids.every(has)) s.chal = o.chal;
+    if (o.last && Array.isArray(o.last.orders) && Array.isArray(o.last.res)) s.last = o.last;
+  } catch (e) {
+    try { localStorage.setItem(KEY + '.unreadable', text); } catch (e2) {}   // keep a copy, never throw progress away
+  }
+  return s;
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); saveFailed = false; } catch (e) { saveFailed = true; } }
+const player = id => S.players.find(p => p.id === id);
+const me = () => player(S.cur);
+// On the first visit of a new week, remember where everyone started
+function rollWeek() {
+  const k = weekKey(new Date());
+  for (const p of S.players) if (p.week.k !== k) p.week = {k, ...totals(p.lv)};
+}
+
+/* ---------- Sounds: soft ones only, and never one for a miss ---------- */
+let AC = null;
+function tone(notes, gap = .09, len = .22, vol = .12) {
+  if (!S.set.sound) return;
+  try {
+    AC ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state !== 'running') AC.resume();
+    notes.forEach((f, i) => {
+      const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * gap;
+      o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(AC.destination);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+      o.start(t); o.stop(t + len + .02);
+    });
+  } catch (e) {}
+}
+
+/* ---------- Small pictures ---------- */
+const STAR = 'M12 1.800l3.100 6.500 7.100.9-5.200 4.900 1.300 7.100L12 17.800l-6.300 3.400 1.300-7.100L1.800 9.200l7.100-.9z';
+const star = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR}" fill="${on ? '#ffb703' : '#fff'}" stroke="${on ? '#b36b00' : '#b79eb0'}" stroke-width="1.400" stroke-linejoin="round"/></svg>`;
+const stars = n => `<span class="stars" role="img" aria-label="${n} of 3 stars">${[1,2,3].map(i => star(i <= n)).join('')}</span>`;
+const okMark = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500" fill="#bfeadb" stroke="#1d8a63" stroke-width="1.600"/><path d="M7.500 12.500l3 3 6-6.500" fill="none" stroke="#1d8a63" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const todo = now => `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="${now ? 8 : 5}" fill="${now ? '#c2255c' : '#fff'}" stroke="${now ? '#fff' : '#b79eb0'}" stroke-width="${now ? 3 : 1.5}"/></svg>`;
+const coin = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.500" fill="#ffc933" stroke="#b36b00" stroke-width="1.500"/><circle cx="12" cy="12" r="7" fill="none" stroke="#e09a00" stroke-width="1.500"/><path d="M9.500 14.500c0-4 5-4 5 0zM12 11.500V8.500" fill="#b36b00" stroke="#b36b00" stroke-width="1.200" stroke-linecap="round"/></svg>';
+const coins = n => `<span class="coins">${coin}<span aria-label="${n} coins">${n}</span></span>`;
+const clockArt = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="9" fill="#fff" stroke="#47203f" stroke-width="2"/><path d="M12 8v5l3 2M9.500 2h5" fill="none" stroke="#47203f" stroke-width="2" stroke-linecap="round"/></svg>';
+const lock = '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#47203f" stroke-width="2.600"/><rect x="4" y="10.500" width="16" height="11.500" rx="3.500" fill="#ffc933" stroke="#47203f" stroke-width="1.600"/><circle cx="12" cy="16" r="1.900" fill="#47203f"/></svg>';
+
+// Ten animal faces, used for customers and (with a baker's hat) for players
+const ANIMALS = ['Bear','Bunny','Cat','Fox','Panda','Mouse','Frog','Pig','Koala','Chick'];
+function animal(k, hat, mood = 'smile') {
+  const c = ['#b9825a','#fbe9ee','#f4b266','#f07f3c','#fff','#c3c7d6','#8fd07a','#ffb3c1','#a9b4c4','#ffdc5e'][k];
+  const ink = '#47203f', O = `stroke="${ink}" stroke-width="2.500" stroke-linejoin="round"`;
+  const both = f => f(1) + `<g transform="matrix(-1 0 0 1 100 0)">${f(1)}</g>`;
+  const ears = [
+    () => `<circle cx="24" cy="36" r="13" fill="${c}" ${O}/><circle cx="24" cy="36" r="6" fill="#e8bd9c"/>`,
+    () => `<ellipse cx="32" cy="20" rx="9" ry="22" fill="${c}" ${O}/><ellipse cx="32" cy="22" rx="4" ry="14" fill="#ff9fb6"/>`,
+    () => `<path d="M17 48L19 17L44 32Z" fill="${c}" ${O}/><path d="M23 38L24 26L34 32Z" fill="#ff9fb6"/>`,
+    () => `<path d="M15 48L14 14L44 32Z" fill="${c}" ${O}/><path d="M21 38L20 25L33 33Z" fill="${ink}"/>`,
+    () => `<circle cx="24" cy="35" r="12" fill="${ink}" ${O}/>`,
+    () => `<circle cx="21" cy="33" r="18" fill="${c}" ${O}/><circle cx="21" cy="33" r="10" fill="#ffb9c9"/>`,
+    () => `<circle cx="32" cy="31" r="13" fill="${c}" ${O}/>`,
+    () => `<path d="M18 46Q12 20 22 22L42 32Z" fill="${c}" ${O}/>`,
+    () => `<circle cx="17" cy="44" r="17" fill="${c}" ${O}/><circle cx="17" cy="45" r="9" fill="#f3dbe3"/>`,
+    () => ''][k];
+  const eye = k === 6 ? [32, 30] : [35, 56];
+  let s = both(ears) + `<ellipse cx="50" cy="61" rx="35" ry="32" fill="${c}" ${O}/>`;
+  if (k === 3) s += both(() => `<path d="M17 66Q34 60 50 74Q50 92 50 92Q24 91 17 66Z" fill="#fff"/>`);
+  if (k === 4) s += both(() => `<ellipse cx="34" cy="56" rx="9" ry="11" fill="${ink}" transform="rotate(20 34 56)"/>`);
+  if (k === 0) s += '<ellipse cx="50" cy="73" rx="15" ry="12" fill="#f0d3b8"/>';
+  if (k === 2) s += both(() => `<path d="M7 66L24 69M9 78L25 75" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>`);
+  s += both(() => `<circle cx="${eye[0]}" cy="${eye[1]}" r="${k === 6 ? 6.5 : 4.6}" fill="${k === 6 ? '#fff' : k === 4 ? '#fff' : ink}"/>${k === 6 || k === 4 ? `<circle cx="${eye[0]}" cy="${eye[1]}" r="${k === 6 ? 3.4 : 2.4}" fill="${ink}"/>` : `<circle cx="${eye[0] + 1.500}" cy="${eye[1] - 1.500}" r="1.500" fill="#fff"/>`}<circle cx="25" cy="70" r="5.500" fill="#ff8fab" opacity=".6"/>`);
+  s += k === 7 ? `<ellipse cx="50" cy="68" rx="11" ry="8" fill="#ff8fab" ${O}/><circle cx="46" cy="68" r="2" fill="${ink}"/><circle cx="54" cy="68" r="2" fill="${ink}"/>`
+    : k === 9 ? `<path d="M41 64H59L50 74Z" fill="#f77f00" ${O}/>`
+    : k === 8 ? `<ellipse cx="50" cy="65" rx="6.500" ry="9" fill="${ink}"/>`
+    : k === 6 ? '' : `<ellipse cx="50" cy="66" rx="4.600" ry="3.400" fill="${ink}"/>`;
+  const my = k === 7 || k === 8 || k === 9 ? 79 : 74;
+  s += mood === 'yum' ? `<path d="M40 ${my}H60Q58 ${my + 12} 50 ${my + 12}Q42 ${my + 12} 40 ${my}Z" fill="#a3204d" ${O}/>`
+    : mood === 'hmm' ? `<path d="M43 ${my + 4}Q50 ${my} 57 ${my + 4}" fill="none" ${O} stroke-linecap="round"/>`
+    : `<path d="M41 ${my}Q50 ${my + 9} 59 ${my}" fill="none" ${O} stroke-linecap="round"/>`;
+  if (hat) s += `<g ${k === 6 ? 'transform="translate(20 -1) scale(.6)"' : ''}><path d="M33 33L30 18Q18 12 28 4Q34-2 41 2Q50-6 59 2Q66-2 72 4Q82 12 70 18L67 33Q50 28 33 33Z" fill="#fff" ${O}/><path d="M32.500 29Q50 24 67.500 29" fill="none" ${O}/></g>`;
+  return `<svg viewBox="-3 -6 106 104" aria-hidden="true">${s}</svg>`;
+}
+
+/* ---------- Cakes ----------
+   Everything is drawn in a 200 by 200 box (round) or 200 by 150 (tray).
+   [deep, pale, edge] are the colors of served cake, waiting cake and crust. */
+const ROUND = [['strawberry cake','#f0588a','#fcd3e0','#a02050'],['lemon cake','#ffc22e','#fff0bf','#a86d00'],['blueberry cake','#7d7be0','#deddfb','#41409c'],['mint cake','#3fbf97','#cdf3e6','#1a7357']];
+const PIES = [['cherry pie','#d93a4e','#fbd9cf','#8c4a1c'],['apple pie','#efa63c','#fdecc6','#8c4a1c'],['blueberry pie','#6d6bd0','#dedcf5','#8c4a1c'],['peach pie','#ff8f5c','#ffe3d1','#8c4a1c']];
+const TRAYS = [['brownie tray','#8f5a3c','#ead3c3','#4f2c18'],['lemon bar tray','#ffc22e','#fff0bf','#a86d00'],['raspberry tray','#e0457b','#fbd3e1','#93204d'],['mint brownie tray','#38a583','#cdeee2','#175e49']];
+const cake = (o, l) => o.shape === 'tray' ? TRAYS[o.f] : (l === 2 ? PIES : ROUND)[o.f];
+const GRID = {1:[1,1], 2:[2,1], 3:[3,1], 4:[2,2], 5:[5,1], 6:[3,2], 8:[4,2], 9:[3,3], 10:[5,2], 12:[4,3]};
+const R = 90, box = shape => shape === 'round' ? '0 0 200 200' : '0 0 200 150';
+const at = (t, r) => { const a = t * 2 * Math.PI - Math.PI / 2; return `${(100 + r * Math.cos(a)).toFixed(2)} ${(100 + r * Math.sin(a)).toFixed(2)}`; };
+// The part of the cake between two amounts, starting from 12 o'clock (round) or the left edge (tray)
+function area(shape, from, to) {
+  if (shape === 'tray') return `M${6 + 188 * from} 6H${6 + 188 * to}V144H${6 + 188 * from}Z`;
+  if (to - from > .9999) return `M100 ${100 - R}A${R} ${R} 0 1 1 100 ${100 + R}A${R} ${R} 0 1 1 100 ${100 - R}Z`;
+  return `M100 100L${at(from, R)}A${R} ${R} 0 ${to - from > .5 ? 1 : 0} 1 ${at(to, R)}Z`;
+}
+// One slice. Trays are cut in a grid for tapping and in strips for lining up.
+function sliceShape(shape, d, i, strips) {
+  if (shape === 'round' || strips) return area(shape, i / d, (i + 1) / d);
+  const [c, r] = GRID[d], w = 188 / c, h = 138 / r, x = 6 + (i % c) * w, y = 6 + Math.floor(i / c) * h;
+  return `M${x} ${y}H${x + w}V${y + h}H${x}Z`;
+}
+function middle(shape, d, i) {
+  if (shape === 'round') return d === 1 ? [100, 100] : at((i + .5) / d, d < 4 ? 52 : 63).split(' ').map(Number);
+  const [c, r] = GRID[d]; return [6 + (i % c + .5) * 188 / c, 6 + (Math.floor(i / c) + .5) * 138 / r];
+}
+const plate = shape => shape === 'round' ? '<circle cx="100" cy="100" r="98" fill="#fff"/><circle cx="100" cy="100" r="94" fill="none" stroke="#e6cfdb" stroke-width="1.500"/>' : '<rect width="200" height="150" rx="8" fill="#fff"/><rect x="2.500" y="2.500" width="195" height="145" rx="6" fill="none" stroke="#e6cfdb" stroke-width="1.500"/>';
+const cherry = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><circle r="8" fill="#fff"/><circle r="6" fill="#d6133f"/><circle cx="-2" cy="-2" r="1.700" fill="#fff"/></g>`;
+// The cake on the counter. Slices on her plate slide out and get a cherry.
+function counterCake(o, l, d, on) {
+  const [, deep, pale, edge] = cake(o, l), sh = o.shape;
+  if (!d) return `<svg viewBox="${box(sh)}" role="img" aria-label="A whole ${cake(o, l)[0]}, not cut yet">${plate(sh)}<path d="${area(sh, 0, 1)}" fill="${pale}" stroke="${edge}" stroke-width="3"/>` +
+    [...Array(sh === 'round' ? 10 : 12)].map((_, i) => { const [x, y] = sh === 'round' ? at(i / 10, 70).split(' ') : [22 + (i % 6) * 31.200, i < 6 ? 24 : 126]; return `<circle cx="${x}" cy="${y}" r="8" fill="${deep}"/>`; }).join('') + '</svg>';
+  return `<svg viewBox="${box(sh)}" class="fresh" role="group" aria-label="Cake cut into ${d} equal slices">${plate(sh)}` + Array.from({length:d}, (_, i) => {
+    const [x, y] = middle(sh, d, i);
+    return `<g class="slice${on.has(i) ? ' on' : ''}" data-i="${i}" role="button" tabindex="0" aria-pressed="${on.has(i)}" aria-label="Slice ${i + 1}" style="animation-delay:${i * 25}ms"><path d="${sliceShape(sh, d, i)}" fill="${pale}" stroke="${edge}" stroke-width="2.500" stroke-linejoin="round"/><path class="pick" d="${sliceShape(sh, d, i)}" fill="${deep}" stroke="${edge}" stroke-width="2.500" stroke-linejoin="round"/><g class="pick">${cherry(x, y, d > 8 ? .9 : 1.300)}</g></g>`;
+  }).join('') + '</svg>';
+}
+// A finished picture: chosen slices in deep color, empty plate where the rest was
+function platePic(o, l, d, on, strips) {
+  const [, deep, , edge] = cake(o, l);
+  return `<svg viewBox="${box(o.shape)}" aria-hidden="true">${plate(o.shape)}` + Array.from({length:d}, (_, i) => [i, on.includes(i)]).sort((a, b) => a[1] - b[1]).map(([i, y]) =>
+    `<path d="${sliceShape(o.shape, d, i, strips)}" fill="${y ? deep : '#f7eef3'}" stroke="${y ? edge : '#cdb3c1'}" stroke-width="${y ? 2.200 : 1.200}" ${y ? '' : 'stroke-dasharray="4 3"'} stroke-linejoin="round"/>`).join('') + '</svg>';
+}
+const upto = n => Array.from({length:n}, (_, i) => i);
+// Two amounts on top of each other. The striped part is the difference; the dashed line is the second amount.
+function overlay(o, l, p, q) {
+  const [, deep, , edge] = cake(o, l), a = p[0] / p[1], b = q[0] / q[1], lo = Math.min(a, b), hi = Math.max(a, b), sh = o.shape;
+  return `<svg viewBox="${box(sh)}" role="img" aria-label="${a === b ? 'Both amounts match' : 'The striped part shows the difference'}">${plate(sh)}<path d="${area(sh, 0, 1)}" fill="#f7eef3" stroke="#cdb3c1"/>` +
+    `<path d="${area(sh, 0, lo)}" fill="${deep}" stroke="${edge}" stroke-width="2.500"/>` +
+    (cmp(p, q) ? `<path d="${area(sh, lo, hi)}" fill="url(#stripe)" stroke="${edge}" stroke-width="2.500"/>` : '') +
+    `<path d="${area(sh, 0, b)}" fill="none" stroke="#fff" stroke-width="4.500"/><path d="${area(sh, 0, b)}" fill="none" stroke="#47203f" stroke-width="2.800" stroke-dasharray="9 6"/></svg>`;
+}
+const look3 = (o, l, p, q, capP, capQ) => `<div class="look grow"><figure><div class="art">${platePic(o, l, p[1], upto(p[0]), true)}</div><figcaption>${capP}<br>${fr(p)}</figcaption></figure><figure><div class="art">${platePic(o, l, q[1], upto(q[0]), true)}</div><figcaption>${capQ}<br>${fr(q)}</figcaption></figure><figure class="big"><div class="art">${overlay(o, l, p, q)}</div></figure></div>`;
+
+/* ---------- The five bakeries, each fancier than the last ---------- */
+const INK = '#47203f';
+const awning = (x, y, w, h, n, c) => upto(n).map(i => { const s = w / n, a = x + i * s; return `<path d="M${a} ${y}h${s}v${h}a${s / 2} ${s / 2} 0 0 1-${s} 0z" fill="${i % 2 ? '#fff' : c}"/>`; }).join('') + `<path d="M${x} ${y}h${w}" stroke="${INK}" stroke-width="2.500"/>`;
+const pane = (x, y, w, h, f = '#fff3b8', e = '#fff') => `<path d="M${x} ${y + h}V${y + w / 2}a${w / 2} ${w / 2} 0 0 1 ${w} 0V${y + h}Z" fill="${f}" stroke="${e}" stroke-width="3"/>`;
+const cup = (x, y, c, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-8 0H8L6 10H-6Z" fill="#8a5a44"/><path d="M-10 0Q-12-8-4-9Q0-18 4-9Q12-8 10 0Z" fill="${c}"/><circle cy="-13" r="3" fill="#d6133f"/></g>`;
+const flowers = (x, y, w) => `<rect x="${x}" y="${y}" width="${w}" height="6" rx="2" fill="#8a5a44"/>` + upto(Math.round(w / 7)).map(i => `<circle cx="${x + 4 + i * 7}" cy="${y - 2}" r="4" fill="${['#f0588a','#ffc22e','#7d7be0'][i % 3]}"/>`).join('');
+const flag = (x, y, c) => `<path d="M${x} ${y}V${y - 18}l14 5-14 5" fill="${c}" stroke="${INK}" stroke-width="1.800" stroke-linejoin="round"/>`;
+const SHOPS = [
+  () => `<path d="M100 26V104" stroke="#8a5a44" stroke-width="6"/><path d="M36 66Q42 20 100 18Q158 20 164 66Z" fill="#fff"/><path d="M36 66Q42 20 100 18Q72 30 68 66ZM100 18Q89 34 89 66H111Q111 34 100 18ZM100 18Q128 30 132 66H164Q158 20 100 18Z" fill="#f0588a"/><rect x="42" y="106" width="116" height="38" rx="5" fill="#ffd9a8"/>${awning(42, 106, 116, 9, 8, '#3fbf97')}<rect x="36" y="100" width="128" height="8" rx="4" fill="#c98a55"/>${cup(62, 91, '#f9a8c4')}${cup(86, 91, '#ffe08a')}${cup(114, 91, '#a9e5d1')}${cup(138, 91, '#c9b8f7')}<g fill="#fff" stroke="#8a5a44" stroke-width="5"><circle cx="66" cy="149" r="12"/><circle cx="134" cy="149" r="12"/></g>`,
+  () => `<rect x="38" y="52" width="124" height="108" fill="#ffd0de"/><rect x="30" y="42" width="140" height="13" rx="4" fill="#c2255c"/><rect x="50" y="84" width="54" height="46" rx="4" fill="#fff3b8" stroke="#fff" stroke-width="4"/>${cup(66, 116, '#f9a8c4', 1.1)}${cup(89, 116, '#a9e5d1', 1.1)}${awning(44, 74, 66, 9, 6, '#c2255c')}${pane(118, 88, 32, 72, '#8a5a44')}<circle cx="143" cy="130" r="2.500" fill="#ffc933"/><circle cx="100" cy="30" r="20" fill="#fff" stroke="#c2255c" stroke-width="3"/>${cup(100, 32, '#f0588a', 1.2)}${flowers(48, 136, 58)}`,
+  () => `<rect x="130" y="16" width="15" height="40" fill="#b5654a"/><path d="M138 10q-8-6 0-10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="36" y="70" width="128" height="90" fill="#fff0c2"/><path d="M24 76L100 14L176 76Z" fill="#e07a3f"/><path d="M24 76L100 14L176 76" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>${pane(86, 38, 28, 30, '#cfe6ff')}<path d="M36 100H164" stroke="#e9a87c" stroke-width="4"/>${pane(48, 76, 20, 20, '#cfe6ff')}${pane(132, 76, 20, 20, '#cfe6ff')}<rect x="44" y="112" width="46" height="34" rx="3" fill="#cfe6ff" stroke="#fff" stroke-width="4"/><path d="M50 140h34l-4 6H54z" fill="#c98a55"/><path d="M50 140q17-18 34 0z" fill="#d93a4e"/>${awning(40, 104, 54, 8, 6, '#e07a3f')}${pane(104, 108, 30, 52, '#a8483a')}<g transform="translate(152 118)"><path d="M-10-14H12" stroke="${INK}" stroke-width="3"/><circle r="13" fill="#e9a35b" stroke="#8c4a1c" stroke-width="2.500"/><path d="M0 0V-13M0 0L11 7M0 0L-11 7" stroke="#8c4a1c" stroke-width="2"/></g>${flowers(44, 150, 48)}${flowers(46, 98, 24)}${flowers(130, 98, 24)}`,
+  () => `<rect x="16" y="78" width="168" height="82" fill="#e9e0ff"/><rect x="46" y="48" width="108" height="112" fill="#f6f1ff"/><path d="M38 50L52 20H148L162 50Z" fill="#7a68c9"/><path d="M10 80L20 62H46V80ZM190 80L180 62H154V80Z" fill="#7a68c9"/><path d="M38 50H162M10 80H46M154 80H190" stroke="#ffc933" stroke-width="4"/>${pane(66, 26, 16, 20)}${pane(92, 26, 16, 20)}${pane(118, 26, 16, 20)}${[56,80,104,128].map(x => pane(x, 58, 16, 26, '#cfe6ff')).join('')}${[22,164].map(x => pane(x, 90, 14, 24, '#cfe6ff')).join('')}<g fill="#fff" stroke="#c9b8f7" stroke-width="1.500">${[48,72,120,144].map(x => `<rect x="${x}" y="98" width="8" height="62"/>`).join('')}</g>${awning(46, 90, 108, 9, 10, '#f0588a')}${pane(84, 108, 32, 52, '#7a68c9')}<circle cx="110" cy="138" r="2.500" fill="#ffc933"/>${cup(28, 146, '#f9a8c4', 1.1)}${cup(172, 146, '#ffe08a', 1.1)}<path d="M80 20h40v-9H80zM87 11h26V3H87z" fill="#ffd0de" stroke="#c2255c" stroke-width="1.800"/><circle cx="100" cy="0" r="3.500" fill="#d6133f"/>${flowers(14, 156, 32)}${flowers(154, 156, 32)}`,
+  () => `<rect x="8" y="72" width="34" height="88" fill="#ffe3ec"/><rect x="158" y="72" width="34" height="88" fill="#ffe3ec"/><path d="M3 74L25 32L47 74ZM153 74L175 32L197 74Z" fill="#c2255c"/>${flag(25, 34, '#ffc933')}${flag(175, 34, '#ffc933')}<rect x="42" y="84" width="116" height="76" fill="#fff5f9"/><path d="M42 84v-9h12v9h10v-9h12v9h48v-9h12v9h10v-9h12v9" fill="#fff5f9" stroke="#ffc933" stroke-width="3"/><rect x="72" y="44" width="56" height="116" fill="#ffe9f1"/><path d="M64 46L100-2L136 46Z" fill="#7a68c9"/><path d="M64 46H136M3 74H47M153 74H197" stroke="#ffc933" stroke-width="5" stroke-linecap="round"/>${flag(100, 2, '#f0588a')}<path d="M86 34l4-14 6 7 4-10 4 10 6-7 4 14z" fill="#ffc933" stroke="#b36b00" stroke-width="1.500" stroke-linejoin="round"/>${pane(80, 54, 14, 24)}${pane(106, 54, 14, 24)}${[17,167].map(x => pane(x, 84, 16, 26) + pane(x, 122, 16, 26)).join('')}${[48,136].map(x => pane(x, 96, 16, 28)).join('')}<path d="M72 90H128" stroke="#ffc933" stroke-width="4"/>${pane(82, 104, 36, 56, '#c2255c', '#ffc933')}<path d="M100 108V160" stroke="#ffc933" stroke-width="2.500"/><path d="M76 160h48v5H76zM70 165h60v5H70z" fill="#ffc933"/>${flowers(44, 140, 26)}${flowers(131, 140, 26)}${cup(62, 156, '#a9e5d1')}${cup(139, 156, '#c9b8f7')}`
+];
+const shopArt = l => `<svg viewBox="0 -18 200 190" aria-hidden="true"><ellipse cx="100" cy="161" rx="96" ry="9" fill="#47203f22"/>${SHOPS[l]()}</svg>`;
+const WALLS = [['#bfeadb','#e9b98c'],['#ffd0de','#d98f8f'],['#ffe9ad','#c98a55'],['#dcd0fa','#8f7bd0'],['#cfe6ff','#e6b422']];
+
+/* ---------- The bakery window ---------- */
+const teddy = '<g transform="translate(334 208)"><circle cx="-13" cy="-44" r="7" fill="#b9825a"/><circle cx="13" cy="-44" r="7" fill="#b9825a"/><ellipse cy="-6" rx="20" ry="22" fill="#b9825a"/><ellipse cy="-4" rx="11" ry="13" fill="#e8c4a0"/><circle cy="-34" r="17" fill="#b9825a"/><ellipse cy="-29" rx="7" ry="5" fill="#e8c4a0"/><circle cx="-6" cy="-37" r="2" fill="#47203f"/><circle cx="6" cy="-37" r="2" fill="#47203f"/><circle cy="-31" r="2" fill="#47203f"/><path d="M-12-14L0-9L12-14V-5L0-9L-12-5Z" fill="#c2255c"/><ellipse cx="-13" cy="14" rx="9" ry="7" fill="#a06c46"/><ellipse cx="13" cy="14" rx="9" ry="7" fill="#a06c46"/></g>';
+const candle = (x, y) => `<rect x="${x - 2}" y="${y - 14}" width="4" height="14" fill="#7d7be0"/><path d="M${x} ${y - 24}q5 6 0 10q-5-4 0-10" fill="#ff922b"/>`;
+const ITEMS = [
+  {id:'sprinkles', name:'Sprinkles', cost:40, v:'184 98 52 42', art:() => upto(34).map(i => { const t = i % 3, w = [112, 82, 48][t], y = [178, 142, 108][t]; return `<rect x="${200 - w / 2 + (i * 43 % w)}" y="${y + i * 11 % 24}" width="7" height="3" rx="1.500" fill="${['#ffc22e','#3fbf97','#7d7be0','#fff'][i % 4]}" transform="rotate(${i * 47} ${200 - w / 2 + (i * 43 % w) + 3} ${y + i * 11 % 24})"/>`; }).join('')},
+  {id:'cherry', name:'Cherry on top', cost:50, v:'176 66 48 38', art:() => '<path d="M200 88q2-12 12-16" stroke="#3b7d2c" stroke-width="2.500" fill="none"/><circle cx="200" cy="93" r="9" fill="#d6133f"/><circle cx="197" cy="90" r="2.500" fill="#fff"/>'},
+  {id:'berries', name:'Strawberries', cost:70, v:'139 148 40 30', art:() => [150,167,233,250].map(x => `<path d="M${x - 7} 159q7-6 14 0q0 9-7 13q-7-4-7-13z" fill="#e8304f"/><path d="M${x - 6} 159q6 5 12 0" stroke="#3b7d2c" stroke-width="3" fill="none"/>`).join('')},
+  {id:'choc', name:'Chocolate drip', cost:80, v:'168 96 64 34', art:() => [[172,56,102],[155,90,136],[140,120,172]].map(([x, w, y]) => `<path d="M${x} ${y}h${w}v6${upto(5).map(i => `q-${w / 20} ${i % 2 ? 18 : 10} -${w / 10} 0t-${w / 10} 0`).join('')}z" fill="#5d3420"/>`).join('')},
+  {id:'bunting', name:'Party flags', cost:80, v:'34 28 130 66', art:() => `<path d="M34 34Q200 84 366 34" fill="none" stroke="#47203f" stroke-width="2"/>` + upto(9).map(i => { const x = 52 + i * 37, t = (x - 34) / 332, y = 34 + 100 * t * (1 - t); return `<path d="M${x - 11} ${y}h22l-11 20z" fill="${['#f0588a','#ffc22e','#3fbf97','#7d7be0'][i % 4]}"/>`; }).join('')},
+  {id:'flowers', name:'Flower box', cost:90, v:'26 218 100 50', art:() => `<rect x="30" y="246" width="340" height="18" rx="5" fill="#b5764a"/>` + upto(17).map(i => `<circle cx="${42 + i * 20}" cy="${242 - i % 2 * 6}" r="11" fill="#4c9a5b"/>`).join('') + upto(17).map(i => `<circle cx="${42 + i * 20}" cy="${238 - i % 2 * 7}" r="6.500" fill="${['#f0588a','#fff','#ffc22e'][i % 3]}"/>`).join('')},
+  {id:'candles', name:'Candles', cost:100, v:'150 74 46 64', art:() => candle(181, 103) + candle(219, 103) + candle(163, 135) + candle(237, 135)},
+  {id:'macarons', name:'Macaron tower', cost:120, v:'66 136 76 90', art:() => [[82,214],[104,214],[126,214],[93,200],[115,200],[104,186]].map(([x, y], i) => { const c = ['#f9a8c4','#a9e5d1','#c9b8f7','#ffe08a','#9ccbf5','#f0588a'][i]; return `<rect x="${x - 11}" y="${y - 6}" width="22" height="6" rx="3" fill="${c}"/><rect x="${x - 10}" y="${y}" width="20" height="3" fill="#fff"/><rect x="${x - 11}" y="${y + 3}" width="22" height="6" rx="3" fill="${c}"/>`; }).join('') + '<circle cx="104" cy="176" r="4" fill="#ffc933"/>'},
+  {id:'balloons', name:'Balloons', cost:130, v:'28 60 80 90', art:() => '<g stroke="#47203f" stroke-width="1.500" fill="none"><path d="M48 118Q56 170 54 222M74 108Q60 170 54 222M60 140Q52 180 54 222"/></g><ellipse cx="48" cy="98" rx="16" ry="20" fill="#f0588a"/><ellipse cx="76" cy="88" rx="16" ry="20" fill="#7d7be0"/><ellipse cx="62" cy="122" rx="15" ry="19" fill="#ffc22e"/>'},
+  {id:'cookies', name:'Cookie jar', cost:140, v:'266 160 46 66', art:() => '<rect x="272" y="178" width="34" height="44" rx="8" fill="#e4f3ff" stroke="#8fb8dc" stroke-width="2.500"/><g fill="#c98a55"><circle cx="282" cy="212" r="7"/><circle cx="296" cy="211" r="7"/><circle cx="288" cy="200" r="7"/><circle cx="298" cy="196" r="6"/></g><g fill="#5d3420"><circle cx="281" cy="211" r="1.500"/><circle cx="297" cy="213" r="1.500"/><circle cx="288" cy="199" r="1.500"/></g><rect x="275" y="169" width="28" height="10" rx="4" fill="#c2255c"/>'},
+  {id:'lights', name:'Fairy lights', cost:160, v:'20 14 128 48', art:() => `<path d="M30 24Q90 50 145 24Q200 50 255 24Q310 50 370 24" fill="none" stroke="#2f6b4c" stroke-width="2.500"/>` + upto(17).map(i => { const x = 38 + i * 20.500, y = 25 + 13 * Math.abs(Math.sin((x - 30) / 113 * Math.PI)); return `<circle cx="${x}" cy="${y + 4}" r="9" fill="#ffe89a" opacity=".55"/><circle cx="${x}" cy="${y + 4}" r="4.500" fill="${['#ffc22e','#f0588a','#5cc9f5'][i % 3]}"/>`; }).join('')},
+  {id:'teddy', name:'Teddy baker', cost:180, v:'300 146 68 82', art:() => teddy},
+  {id:'sign', name:'Open sign', cost:200, v:'272 66 96 66', art:() => '<path d="M290 88L320 70L350 88" fill="none" stroke="#47203f" stroke-width="2.500"/><rect x="278" y="86" width="84" height="38" rx="12" fill="#c2255c" stroke="#ffc933" stroke-width="4"/><text x="320" y="113" text-anchor="middle" font-size="23" font-weight="800" fill="#fff" font-family="ui-rounded,system-ui">OPEN</text>'},
+  {id:'gold', name:'Gold stars', cost:300, v:'142 74 56 56', art:() => [[132,150],[268,150],[146,112],[254,112],[164,84],[236,84]].map(([x, y], i) => `<path d="${STAR}" transform="translate(${x - 11} ${y - 11}) scale(.92)" fill="#ffc933" stroke="#b36b00" stroke-width="1.500" stroke-linejoin="round"/>`).join('')}
+];
+function windowArt(p) {
+  const on = k => p.items[k] === 1 ? ITEMS.find(i => i.id === k).art() : '';
+  return `<svg viewBox="0 0 400 272" role="img" aria-label="${esc(p.name)}'s bakery window"><rect width="400" height="272" rx="16" fill="#c2255c"/><rect x="18" y="14" width="364" height="222" rx="8" fill="#e3f4ff"/><path d="M60 14L18 90V60L42 14ZM382 120L300 236H340L382 176Z" fill="#fff" opacity=".6"/><rect x="18" y="222" width="364" height="16" fill="#c98a55"/>` +
+    on('lights') + on('bunting') + on('balloons') + on('sign') +
+    `<path d="M176 222L184 212H216L224 222Z" fill="#fff" stroke="#c9b8f7" stroke-width="2"/><rect x="128" y="206" width="144" height="7" rx="3.500" fill="#fff" stroke="#c9b8f7" stroke-width="2"/><g stroke="#c2255c" stroke-width="2"><rect x="140" y="171" width="120" height="35" rx="6" fill="#f9a8c4"/><rect x="155" y="135" width="90" height="36" rx="6" fill="#fff"/><rect x="172" y="101" width="56" height="34" rx="6" fill="#f9a8c4"/></g>` +
+    ['choc','sprinkles','berries','candles','cherry','gold','macarons','cookies','teddy','flowers'].map(on).join('') + '</svg>';
+}
+
+/* ---------- Moving between screens ---------- */
+let screen = 'who', G = null;     // G is what is happening on the counter right now
+function show(name, html, keep) {
+  screen = name;
+  $('app').innerHTML = html;
+  if (!keep) scrollTo(0, 0);
+}
+function openCard(html) { $('card').innerHTML = html; $('veil').hidden = false; $('veil').style.display = ''; $('card').scrollTop = 0; const h = $('card').querySelector('h2'); if (h) $('card').setAttribute('aria-label', h.textContent); $('app').inert = true; }
+function closeCard() { $('veil').hidden = true; $('veil').style.display = 'none'; $('card').innerHTML = ''; $('app').inert = false; }
+const btn = (cls, act, text, arg = '', more = '') => `<button class="${cls}" data-a="${act}" data-v="${arg}" ${more}>${text}</button>`;
+const toggle = (key, on, title, note, more = '') => `<button class="sw" role="switch" aria-checked="${on}" data-a="toggle" data-v="${key}" ${more}><span>${title}<small>${note}</small></span><i></i></button>`;
+const back = title => `<div class="bar">${btn('soft', 'map', 'Map')}<h2>${title}</h2>`;
+
+function who() {
+  show('who', `<main id="who" class="page"><div class="wrap"><h1 class="logo" data-hold>Fraction Bakery</h1><p style="font-size:22px;font-weight:700">${S.players.length ? 'Who is baking today?' : 'Welcome! Add your first baker.'}</p>
+    <div class="people">${S.players.map(p => btn('', 'play-as', animal(p.av, true) + esc(p.name), p.id)).join('')}${S.players.length < 8 ? btn('', 'add', `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="#ffc9dc"/><path d="M50 32V68M32 50H68" stroke="#c2255c" stroke-width="9" stroke-linecap="round"/></svg>Add a baker`) : ''}</div>
+    ${wayOut('btn')}</div><div class="parade">${[1,0,3,2].map(shopArt).join('')}</div></main>`);
+}
+const inFrame = (() => { try { return self !== top; } catch (e) { return true; } })();
+const wayOut = cls => navigator.onLine && !inFrame ? `<a class="${cls}" href="../index.html">All games</a>` : '';
+
+function map() {
+  const p = me(); if (!p) return who();
+  rollWeek(); save();
+  const wide = innerWidth / innerHeight > 1.1;
+  const pts = wide ? 'M10 62C18 84 22 88 30 76S42 50 50 62S62 90 70 76S82 50 90 62' : 'M25 8C40 20 75 14 75 30S25 34 25 50S75 54 75 70S25 74 25 90';
+  show('map', `<main id="map" class="page"><div class="top">${btn('me', 'who', animal(p.av, true), '', `aria-label="${esc(p.name)}. Change baker"`)}<h1 class="logo" data-hold>Fraction Bakery</h1>${coins(p.coins)}</div>
+    <div class="nav">${btn('soft', 'window', 'My window')}${S.set.board ? btn('soft', 'board', 'Leaderboard') : ''}${btn('soft', 'chal', 'Family challenge')}${btn('soft', 'settings', 'Settings')}${wayOut('btn')}</div>
+    <div class="street"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${pts}" fill="none" stroke="#f3dcb8" stroke-width="34" vector-effect="non-scaling-stroke" stroke-linecap="round"/><path d="${pts}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="14 14" vector-effect="non-scaling-stroke"/></svg>
+    ${LEVELS.map((L, l) => { const ok = isOpen(p.lv, l), v = p.lv[l];
+      return `<button class="shop${ok ? '' : ' no'}" data-a="sheet" data-v="${l}">${shopArt(l)}${ok ? '' : lock}<span class="sign">${L.name}${ok ? `<br>${stars(v.stars)}<small>${v.best ? 'Best score ' + v.best : 'New!'}</small>` : '<small>Locked</small>'}</span></button>`; }).join('')}
+    </div></main>`);
+}
+function sheet(l, rush = false) {
+  const p = me(), L = LEVELS[l], v = p.lv[l], close = btn('soft', 'close', 'Close');
+  if (!isOpen(p.lv, l)) return openCard(`<div class="art">${shopArt(l)}</div><h2>${L.name}</h2><p>${L.about}</p><p style="margin-top:12px">To open this bakery, get ${NEED} of ${ORDERS} orders right on the first try at ${LEVELS[l - 1].name}.</p><div class="row">${close}</div>`);
+  const free = rushOpen(p.lv, l), r = v.run;
+  openCard(`<div class="art">${shopArt(l)}</div><h2>${L.name}</h2><p>${L.about}</p><p style="margin-top:8px;font-size:22px">${stars(v.stars)} ${v.best ? `<b>Best score ${v.best}</b>` : ''}</p>
+    ${toggle('rush:' + l, rush, 'Rush Hour', free ? `Adds a clock and up to ${BONUS_MAX} bonus points. Being right still matters most.` : 'Earn 2 stars here to unlock it.', free ? '' : 'disabled')}
+    <div class="row">${r ? btn('go', 'resume', `Keep going: order ${Math.min(ORDERS, r.res.length + 1)} of ${ORDERS}`, l) : ''}${btn(r ? 'soft' : 'go', rush ? 'start-rush' : 'start', r ? 'Start over' : 'Start baking', l)}${close}</div>`);
+}
+
+/* ---------- Baking ---------- */
+const newRun = (level, rush, orders) => ({level, rush, orders, res:[], bad:0, left:LEVELS[level].secs});
+function bake(run, p, chal) {
+  G = {run, p, chal, phase:'ask', d:0, on:new Set(), last:null};
+  if (run.res.length >= ORDERS) return finish();
+  play();
+}
+const order = () => G.run.orders[G.phase === 'yay' ? G.run.res.length - 1 : G.run.res.length];
+const clockText = s => { s = Math.ceil(s); return s > 0 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : 'No hurry'; };
+function play() {
+  const {run, p, phase} = G, o = order(), l = run.level, n = run.res.length, name = cake(o, l)[0];
+  let say, small = '', stage, ctl;
+  if (o.t === 's') {
+    const want = [o.a, o.b];
+    if (phase === 'ask') {
+      say = `I'd like ${fr(want)} of the ${name}, please.`;
+      if (run.bad > 1) small = `Hint: try cutting it into ${canCut(want, o.cut)[0]}.`;
+      stage = counterCake(o, l, G.d, G.on);
+      ctl = G.d ? `<div>${btn('soft', 'uncut', 'Cut again')}${btn('go', 'serve', '', '', 'id="serve"')}</div>`
+        : `<p>${o.wash ? `No ${o.b}-slice cutter! It's in the wash.` : 'How many equal slices?'}</p><div>` + o.cut.map(c => btn('cut', 'cut', `<svg viewBox="0 0 200 200" aria-hidden="true">${upto(c).map(i => `<path d="${area('round', i / c, (i + 1) / c)}" fill="#ffd9e5" stroke="#8c1640" stroke-width="9"/>`).join('')}</svg>${c}`, c, `aria-label="Cut into ${c} equal slices"`)).join('') + '</div>';
+    } else {
+      const got = G.last, s = cmp(got, want), same = got[1] === want[1];
+      if (phase === 'yay') {
+        say = same ? pick([`Just right! That's ${fr(want)}. Thank you!`, `Yum! ${fr(want)} exactly. Thank you!`]) : `${fr(got)} is the same as ${fr(want)}! Thank you!`;
+        if (!same) small = words(whySame(got, want));
+        stage = same ? `<div class="happy grow">${platePic(o, l, got[1], [...G.on])}</div>` : look3(o, l, got, want, 'You served', 'The order');
+      } else {
+        say = s > 0 ? `Oh, that's a bit too much. ${fr(got)} is more than ${fr(want)}.` : `Could I have a bit more? ${fr(got)} is less than ${fr(want)}.`;
+        small = s > 0 ? 'The striped part is extra.' : 'The striped part is still missing.';
+        stage = look3(o, l, got, want, 'You served', 'The order');
+      }
+    }
+  } else {
+    if (phase === 'ask') {
+      say = `Which is bigger, ${fr(o.x)} or ${fr(o.y)}?`; small = 'Tap the bigger one.';
+      const side = (k, f, on) => btn('', 'choose', `<div class="art">${platePic(o, l, f[1], on, true)}</div>${fr(f)}`, k, `aria-label="${f[0]}/${f[1]}"`);
+      stage = `<div class="two">${side('x', o.x, o.sx)}${side('y', o.y, o.sy)}</div>`;
+      ctl = `<div>${btn('go', 'choose', 'The same', 'same')}</div>`;
+    } else {
+      const s = cmp(o.x, o.y), [big, sm] = s < 0 ? [o.y, o.x] : [o.x, o.y];
+      const fact = s ? `${fr(big)} is bigger than ${fr(sm)}.` : `${fr(o.x)} is the same as ${fr(o.y)}!`;
+      say = phase === 'yay' ? `${pick(['Yes!', 'You got it!', 'Good eye!'])} ${fact}` : `Good try! Let's stack them. ${s ? 'See the striped part?' : 'They match!'}`;
+      small = words(s ? whyBigger(o.x, o.y) : whySame(o.x, o.y));
+      stage = look3(o, l, big, sm, s ? 'Bigger' : 'This one', s ? 'Smaller' : 'This one');
+    }
+  }
+  if (phase === 'oops') ctl = `<div>${btn('go', 'again', 'Try again')}</div>`;
+  if (phase === 'yay') ctl = `<p>${G.was ? 'First try!' : 'You got there!'} +${G.was ? FIRST : RETRY} points, +${G.was ? COIN_FIRST : COIN_RETRY} coins</p><div>${btn('go', 'next', n >= ORDERS ? 'See my stars' : 'Next order')}</div>`;
+  const [wall, counter] = WALLS[l], now = phase === 'yay' ? n - 1 : n;
+  show('play', `<main id="play" style="--wall:${wall};--counter:${counter}"><div id="ptop">${btn('soft', 'leave', 'Map')}<div class="dots" role="img" aria-label="Order ${now + 1} of ${ORDERS}">${upto(ORDERS).map(i => i < n ? (run.res[i] ? star(true) : okMark) : todo(i === n && phase !== 'yay')).join('')}</div>${run.rush ? `<span class="clock">${clockArt}<span id="clock">${clockText(run.left)}</span></span>` : coins(p.coins)}</div>
+    <div id="ask">${animal(o.who, false, {ask:'smile', oops:'hmm', yay:'yum'}[phase])}<div class="say" aria-live="polite">${tidy(say)}${small ? `<small${phase === 'ask' && o.t === 'c' ? ' class="tip"' : ''}>${tidy(small)}</small>` : ''}</div></div>
+    <div id="stage">${stage}</div><div id="ctl">${ctl}</div></main>`, true);
+  serveLabel();
+  if (keys) $('ctl').querySelector('button')?.focus();
+}
+function serveLabel() { const b = $('serve'); if (b) { b.disabled = !G.on.size; b.innerHTML = G.on.size ? `Serve ${fr([G.on.size, G.d])}` : 'Tap slices to serve'; } }
+function tapSlice(i) {
+  G.on.has(i) ? G.on.delete(i) : G.on.add(i);
+  const g = document.querySelector(`.slice[data-i="${i}"]`), on = G.on.has(i);
+  g.classList.toggle('on', on); g.setAttribute('aria-pressed', on);
+  tone([on ? 620 : 480], 0, .1, .07);
+  serveLabel();
+}
+// Finds the slice under a finger. Round cakes go by angle, so a tap beside a thin slice still counts.
+function sliceAt(svg, e) {
+  if (!G.d) return -1;
+  const b = svg.getBoundingClientRect(), h = order().shape === 'round' ? 200 : 150, k = Math.min(b.width / 200, b.height / h), d = G.d;
+  const p = {x:(e.clientX - b.left - b.width / 2) / k + 100, y:(e.clientY - b.top - b.height / 2) / k + h / 2};
+  if (order().shape === 'round') {
+    if (Math.hypot(p.x - 100, p.y - 100) > 135) return -1;
+    const t = Math.atan2(p.y - 100, p.x - 100) / (2 * Math.PI) + .25;
+    return Math.min(d - 1, Math.floor((t - Math.floor(t)) * d));
+  }
+  if (p.x < -15 || p.x > 215 || p.y < -15 || p.y > 165) return -1;
+  const [c, r] = GRID[d], cl = (v, n) => Math.max(0, Math.min(n - 1, Math.floor(v)));
+  return cl((p.y - 6) / 138 * r, r) * c + cl((p.x - 6) / 188 * c, c);
+}
+// Counts each order once, by its first answer, for the parent view
+function note(o, ok, text) {
+  const m = G.p.miss[missKey(o)] ||= {seen:0, miss:0, last:''};
+  if (!G.run.bad) { m.seen++; if (!ok) m.miss++; }
+  if (!ok) m.last = text;
+}
+function answer(ok, text) {
+  const run = G.run;
+  note(order(), ok, text);
+  if (ok) {
+    G.was = !run.bad; run.res.push(G.was ? 1 : 0); run.bad = 0; G.phase = 'yay';
+    G.p.coins += G.was ? COIN_FIRST : COIN_RETRY;
+    tone([523, 659, 784]);
+  } else { run.bad++; G.phase = 'oops'; }
+  save(); play();
+}
+function finish() {
+  const {run, p, chal} = G, l = run.level;
+  if (chal) return chalTurn();
+  const v = p.lv[l], bonus = run.rush ? bonusOf(run.left, LEVELS[l].secs) : 0, score = scoreOf(run.res, bonus), st = starsOf(run.res), n = firsts(run.res);
+  rollWeek();
+  const beat = v.plays > 0 && (score > v.best || st > v.stars), opened = l + 1 < LEVELS.length && v.stars < 2 && st >= 2, rushNew = v.stars < 2 && st >= 2;
+  v.stars = Math.max(v.stars, st); v.best = Math.max(v.best, score); v.plays++; v.run = null; G = null; save();
+  tone([523, 659, 784, 1047], .13, .35);
+  const news = [];
+  if (opened) news.push(`<p><b>${LEVELS[l + 1].name} is open!</b></p>`);
+  if (rushNew) news.push(`<p>Rush Hour is unlocked at ${LEVELS[l].name}.</p>`);
+  if (st < 2 && v.stars < 2) news.push(`<p>Every order went out right! Get ${NEED} on the first try ${l + 1 < LEVELS.length ? `to open ${LEVELS[l + 1].name}` : 'for 2 stars'}.</p>`);
+  if (st === 2) news.push('<p>So close to 3 stars! That takes all 8 on the first try.</p>');
+  show('result', `<main class="page" style="background:${WALLS[l][0]}"><div class="done"><div>${stars(st)}</div><h2>${st === 3 ? 'Perfect baking!' : st === 2 ? 'Wonderful baking!' : 'All 8 orders served!'}</h2>${beat ? '<div class="best">New personal best!</div>' : ''}
+    <div class="score">${score} points</div><p>${n} of ${ORDERS} right on the first try${run.rush ? `. Time bonus: ${bonus}` : ''}</p>${news.length ? `<div class="card">${news.join('')}</div>` : ''}
+    <div class="row mid">${btn('go', 'map', 'Back to the map')}${btn('soft', 'sheet-map', 'Bake here again', l)}</div></div></main>`);
+}
+
+/* ---------- Window, leaderboard ---------- */
+function windowShop(keep) {
+  const p = me();
+  show('window', `<main id="window" class="page"><div class="wrap">${back('My window')}${coins(p.coins)}</div><div class="pane">${windowArt(p)}</div><p style="margin-top:12px;font-weight:700">Buy treats for your window. Tap one you own to put it away or bring it back.</p>
+    <div class="goods">${ITEMS.map(i => { const own = i.id in p.items, out = p.items[i.id] === 1, dear = !own && p.coins < i.cost;
+      return `<button class="${out ? 'out' : dear ? 'dear' : ''}" data-a="item" data-v="${i.id}"><svg class="it" viewBox="${i.v}" aria-hidden="true">${i.art()}</svg>${i.name}${own ? `<span>${out ? 'In the window' : 'Put away'}</span>` : coins(i.cost)}</button>`; }).join('')}</div></div></main>`, keep);
+}
+const boardList = () => S.players.map(p => ({id:p.id, name:p.name, av:p.av, week:p.week, ...totals(p.lv)}));
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+function board() {
+  rollWeek(); save();
+  const list = ranking(boardList()), tops = list.filter(p => p.place === 1 && p.score), up = mostImproved(boardList());
+  const names = a => a.map(p => esc(p.name)).join(' and ');
+  show('board', `<main id="board" class="page"><div class="wrap">${back('Leaderboard')}</div><div class="spots">
+    <div class="spot">${animal(tops[0]?.av ?? 0, true, 'yum')}<div><h3>Top baker</h3>${tops.length ? `<b>${names(tops)}</b>${plural(tops[0].stars, 'star')}, ${tops[0].score} points` : 'Finish a bakery to take this spot.'}</div></div>
+    <div class="spot">${animal(up[0]?.av ?? 9, true, 'yum')}<div><h3>Most improved this week</h3>${up.length ? `<b>${names(up)}</b>${up[0].stars ? 'Up ' + plural(up[0].stars, 'star') + ' and ' : 'Up '}${up[0].score} points` : 'Beat one of your bests to take this spot.'}</div></div></div>
+    <ol class="ranks">${list.map(p => `<li>${p.place}<div>${animal(p.av, true)}</div><span>${esc(p.name)}<small>${p.score} points</small></span><span class="coins">${star(true)}${p.stars}</span></li>`).join('')}</ol>
+    <p style="margin-top:14px">Stars count first, then score.</p>${S.players.length < 2 ? `<div class="row">${btn('go', 'add', 'Add another baker')}</div>` : ''}</div></main>`);
+}
+
+/* ---------- Family challenge: the same eight orders for everyone ---------- */
+let C = {ids:[], l:0};
+const chalMax = ids => ids.length ? Math.min(...ids.map(id => LEVELS.filter((_, l) => isOpen(player(id).lv, l)).length)) - 1 : 0;
+function challenge(keep) {
+  C.ids = C.ids.filter(player);
+  if (!keep) { C.ids = S.players.length === 2 ? S.players.map(p => p.id) : C.ids; C.l = chalMax(C.ids); }
+  C.l = Math.min(C.l, chalMax(C.ids));
+  const few = S.players.length < 2;
+  show('chal', `<main id="chal" class="page"><div class="wrap">${back('Family challenge')}</div>
+    ${S.chal ? `<div class="card" style="margin:0 0 16px"><p><b>A challenge is still going.</b></p><div class="row">${btn('go', 'chal-go', 'Keep going')}${btn('soft', 'chal-drop', 'Stop it')}</div></div>` : ''}
+    <p style="font-size:20px">Everyone gets the same 8 orders. Take turns, then see your results side by side.</p>
+    ${few ? `<div class="row">${btn('go', 'add', 'Add another baker')}</div>` : `<h3 style="margin-top:16px">Who is playing?</h3><div class="people" style="margin:10px 0;justify-content:start">${S.players.map(p => btn(C.ids.includes(p.id) ? 'on' : '', 'chal-who', animal(p.av, true) + esc(p.name), p.id, `aria-pressed="${C.ids.includes(p.id)}"`)).join('')}</div>
+    <h3>Which bakery?</h3><div class="lvpick">${LEVELS.map((L, l) => l <= chalMax(C.ids) ? btn(C.l === l ? 'on' : '', 'chal-lv', L.name, l, `aria-pressed="${C.l === l}"`) : '').join('')}</div>
+    <p style="margin-top:8px;font-size:16px">You can pick any bakery that is open for everyone playing.</p>
+    <div class="row">${btn('go', 'chal-start', 'Start the challenge', '', C.ids.length < 2 ? 'disabled' : '')}${S.last ? btn('soft', 'chal-last', 'Last results') : ''}</div>`}</div></main>`, keep);
+}
+function pass() {
+  const p = player(S.chal.ids[S.chal.turn]);
+  show('chal', `<main id="chal" class="page"><div class="done"><div style="width:min(200px,50vw);margin:20px auto 0">${animal(p.av, true, 'yum')}</div><h2>${esc(p.name)}, it's your turn!</h2><p style="font-size:20px">${S.chal.turn ? 'Everyone else, no peeking!' : 'Everyone else, look away!'}</p><div class="row mid">${btn('go', 'chal-play', `I'm ready`)}${btn('soft', 'map', 'Later')}</div></div></main>`);
+}
+function chalTurn() {
+  const c = S.chal; c.done.push(c.run.res); c.turn++; G = null;
+  if (c.turn < c.ids.length) { c.run = newRun(c.level, false, c.run.orders); save(); return pass(); }
+  S.last = {level:c.level, orders:c.run.orders, res:c.done, who:c.ids.map(id => ({name:player(id).name, av:player(id).av}))};
+  S.chal = null; save(); tone([523, 659, 784, 1047], .13, .35); chalResult();
+}
+function chalResult() {
+  const c = S.last, sc = c.res.map(r => scoreOf(r)), top = Math.max(...sc), win = c.who.filter((_, i) => sc[i] === top), all = c.res.reduce((s, r) => s + firsts(r), 0);
+  const q = o => o.t === 's' ? `Serve ${fr([o.a, o.b])}` : `${fr(o.x)} or ${fr(o.y)}`;
+  show('chal', `<main id="chal" class="page"><div class="wrap">${back('Challenge results')}</div><div class="card" style="margin:0"><h2>${win.length > 1 ? "It's a tie!" : `${esc(win[0].name)} wins this one!`}</h2><p>${LEVELS[c.level].name}. Together you got ${all} orders right on the first try.</p>
+    <table class="vs" style="margin-top:10px"><thead><tr><th></th>${c.who.map(w => `<th>${animal(w.av, true)}${esc(w.name)}</th>`).join('')}</tr></thead><tbody><tr><th>Points</th>${sc.map(s => `<td class="big">${s}</td>`).join('')}</tr>
+    ${c.orders.map((o, i) => `<tr><td>${q(o)}</td>${c.res.map(r => `<td><span role="img" aria-label="${r[i] ? 'First try' : 'After a retry'}">${r[i] ? star(true) : okMark}</span></td>`).join('')}</tr>`).join('')}</tbody></table>
+    <div class="key"><span>${star(true)} Right on the first try</span><span>${okMark} Right after a retry</span></div></div>
+    <div class="row">${btn('go', 'chal', 'Play another')}${btn('soft', 'map', 'Back to the map')}</div></div></main>`);
+}
+
+/* ---------- Pop-up cards ---------- */
+let F = null;    // the baker being added or changed
+function form(p) {
+  F = p ? {id:p.id, name:p.name, av:p.av} : {name:'', av:S.players.length * 3 % 10, from:screen};
+  const old = !!p;
+  openCard(`<h2>${old ? 'Change baker' : 'New baker'}</h2><p style="margin:10px 0 6px"><label for="nm">First name or nickname</label></p><input id="nm" maxlength="14" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" value="${esc(F.name)}"><p id="nmsay" role="status" style="min-height:1.35em;font-size:16px;margin-top:4px"></p><p>Pick a face</p>
+    <div class="faces">${ANIMALS.map((a, k) => btn(k === F.av ? 'on' : '', 'face', animal(k, true), k, `aria-label="${a}" aria-pressed="${k === F.av}"`)).join('')}</div><div class="row">${btn('go', 'form-ok', old ? 'Save' : 'Start baking')}${btn('soft', old ? 'parent' : 'close', 'Cancel')}</div>`);
+}
+function settings() {
+  openCard(`<h2>Settings</h2>${toggle('sound', S.set.sound, 'Sounds', 'Little chimes and pops')}${toggle('board', S.set.board, 'Leaderboard', 'Show the Leaderboard button on the map')}<p style="margin-top:14px;font-size:16px">Grown-ups: press and hold the Fraction Bakery title for the parent view.</p><div class="row">${btn('go', 'close', 'Done')}</div>`);
+}
+const ANS = {same:'the same'};
+function missText(k, m) {
+  const [t, a, b] = k.split('|'), f = s => fr(s.split('/').map(Number)), last = m.last ? (m.last.includes('/') ? f(m.last) : ANS[m.last] || '') : '';
+  return `${t === 'c' ? `Comparing ${f(a)} and ${f(b)}` : a === b ? `Serving ${f(a)}` : `Serving ${f(a)} as ${f(b)}`}<small>Missed ${m.miss} out of ${m.seen}. Last wrong answer: ${last}</small>`;
+}
+function parentView() {
+  openCard(`<h2>Parent view</h2>${saveFailed ? '<p style="margin-top:8px"><b>This browser is not saving progress. Check that Private Browsing is off.</b></p>' : ''}
+    ${toggle('wash', S.set.wash, 'Cutters in the wash', 'Hides the matching cutter on some orders, so the player has to find an equal fraction. Starts with the next new level.')}
+    ${S.players.map(p => { const t = totals(p.lv), bad = Object.entries(p.miss).filter(([, m]) => m.miss > 0).sort((a, b) => b[1].miss - a[1].miss || b[1].miss / b[1].seen - a[1].miss / a[1].seen).slice(0, 8);
+      return `<h3 style="font-size:24px;border-top:3px solid var(--pink);padding-top:16px">${esc(p.name)}</h3><p>${plural(t.stars, 'star')}, ${t.score} points, ${plural(p.coins, 'coin')}</p>
+      <table style="margin-top:8px"><thead><tr><th>Bakery</th><th>Stars</th><th>Best</th></tr></thead><tbody>${LEVELS.map((L, l) => `<tr><td>${L.name}</td><td>${p.lv[l].plays ? stars(p.lv[l].stars) : '–'}</td><td>${p.lv[l].best || '–'}</td></tr>`).join('')}</tbody></table>
+      <h3>Missed most</h3>${bad.length ? `<ul class="miss">${bad.map(([k, m]) => `<li>${missText(k, m)}</li>`).join('')}</ul>` : `<p>Nothing missed yet.</p>`}
+      <div class="row">${btn('soft', 'edit', 'Change name or face', p.id)}${btn('soft', 'remove', 'Remove', p.id)}</div>`; }).join('')}
+    <div class="row" style="border-top:3px solid var(--pink);padding-top:16px">${btn('go', 'parent-close', 'Done')}</div>`);
+}
+
+/* ---------- What each button does ---------- */
+const ACT = {
+  map() { closeCard(); G = null; map(); },
+  who() { who(); }, window() { windowShop(); }, board() { board(); }, chal() { challenge(); }, settings() { settings(); }, close() { closeCard(); }, parent() { parentView(); },
+  'parent-close'() { closeCard(); me() && screen === 'map' ? map() : who(); },
+  'play-as'(id) { S.cur = id; save(); map(); },
+  add() { form(); },
+  edit(id) { form(player(id)); },
+  face(k) { F.av = +k; $('card').querySelectorAll('.faces button').forEach((b, i) => { b.classList.toggle('on', i === F.av); b.setAttribute('aria-pressed', i === F.av); }); },
+  'form-ok'() {
+    const name = $('nm').value.trim().slice(0, 14);
+    if (!name) { $('nmsay').textContent = 'Type a name first.'; return; }
+    if (S.players.some(p => p.id !== F.id && p.name.toLowerCase() === name.toLowerCase())) { $('nmsay').textContent = 'That name is taken. Try another.'; return; }
+    if (F.id) { const p = player(F.id); p.name = name; p.av = F.av; save(); return parentView(); }
+    const p = newPlayer(name, F.av); S.players.push(p);
+    if (F.from !== 'board' && F.from !== 'chal') S.cur = p.id;
+    save(); closeCard();
+    F.from === 'board' ? board() : F.from === 'chal' ? challenge() : map();
+  },
+  remove(id) { const p = player(id); openCard(`<h2>Remove ${esc(p.name)}?</h2><p style="margin-top:10px">This erases ${esc(p.name)}'s stars, scores, coins and window from this device. It can't be undone.</p><div class="row">${btn('go', 'parent', `Keep ${esc(p.name)}`)}${btn('soft', 'remove-yes', 'Remove', id)}</div>`); },
+  'remove-yes'(id) { S.players = S.players.filter(p => p.id !== id); if (S.cur === id) S.cur = null; if (S.chal?.ids.includes(id)) S.chal = null; S.last = null; save(); parentView(); },
+  toggle(k) {
+    const [key, l] = k.split(':');
+    if (key === 'rush') { const at = $('card').scrollTop; sheet(+l, $('card').querySelector('[role=switch]').getAttribute('aria-checked') !== 'true'); $('card').scrollTop = at; return; }
+    S.set[key] = !S.set[key]; save();
+    $('card').querySelector(`[data-v="${key}"]`).setAttribute('aria-checked', S.set[key]);
+    if (key === 'board') map();
+    if (key === 'sound') tone([523, 659]);
+  },
+  sheet(l) { sheet(+l); }, 'sheet-map'(l) { map(); sheet(+l); },
+  start(l, rush) { closeCard(); const p = me(), run = newRun(+l, !!rush && rushOpen(p.lv, +l), makeOrders(+l, Math.random, S.set.wash)); p.lv[l].run = run; save(); bake(run, p); },
+  'start-rush'(l) { ACT.start(l, true); },
+  resume(l) { closeCard(); bake(me().lv[l].run, me()); },
+  leave() { save(); const c = G.chal; G = null; c ? challenge() : map(); },
+  cut(c) { G.d = +c; G.on = new Set(); tone([392, 330], .06, .12, .08); play(); },
+  uncut() { G.d = 0; G.on = new Set(); play(); },
+  serve() { if (G.phase !== 'ask' || !G.on.size) return; G.last = [G.on.size, G.d]; answer(rightServe(order(), G.on.size, G.d), G.last.join('/')); },
+  choose(k) { if (G.phase !== 'ask') return; const o = order(); answer(k === rightCompare(o), k === 'same' ? 'same' : o[k].join('/')); },
+  again() { G.phase = 'ask'; play(); },
+  next() { if (G.phase !== 'yay') return; if (G.run.res.length >= ORDERS) return finish(); Object.assign(G, {phase:'ask', d:0, on:new Set(), last:null}); play(); },
+  item(id) {
+    const p = me(), it = ITEMS.find(i => i.id === id);
+    if (id in p.items) p.items[id] = p.items[id] ? 0 : 1;
+    else if (p.coins >= it.cost) { p.coins -= it.cost; p.items[id] = 1; tone([659, 784, 988]); }
+    else return openCard(`<h2>${it.name}</h2><p style="margin-top:10px">You need ${plural(it.cost - p.coins, 'more coin')}. Serve some orders to earn them!</p><div class="row">${btn('go', 'close', 'OK')}</div>`);
+    save(); windowShop(true);
+  },
+  'chal-who'(id) { C.ids = C.ids.includes(id) ? C.ids.filter(x => x !== id) : [...C.ids, id].slice(-4); challenge(true); },
+  'chal-lv'(l) { C.l = +l; challenge(true); },
+  'chal-start'() { S.chal = {level:C.l, ids:S.players.map(p => p.id).filter(id => C.ids.includes(id)), turn:0, done:[], run:newRun(C.l, false, makeOrders(C.l, Math.random, S.set.wash))}; save(); pass(); },
+  'chal-go'() { pass(); }, 'chal-last'() { chalResult(); }, 'chal-drop'() { S.chal = null; save(); challenge(); },
+  'chal-play'() { bake(S.chal.run, player(S.chal.ids[S.chal.turn]), true); }
+};
+let keys = false;   // true while a keyboard is being used
+document.addEventListener('click', e => {
+  if (G && G.phase === 'ask' && G.d) { const svg = e.target.closest('#stage > svg'); if (svg) { const i = sliceAt(svg, e); if (i >= 0) tapSlice(i); return; } }
+  const b = e.target.closest('[data-a]');
+  if (b && !b.disabled) ACT[b.dataset.a](b.dataset.v);
+});
+document.addEventListener('keydown', e => {
+  keys = true;
+  const s = e.target.closest?.('.slice');
+  if (s && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tapSlice(+s.dataset.i); }
+  if (e.target.id === 'nm' && e.key === 'Enter') ACT['form-ok']();
+});
+// Press and hold the title for the parent view
+let hold = null;
+document.addEventListener('pointerdown', e => { keys = false; clearTimeout(hold); if (e.target.closest('[data-hold]')) hold = setTimeout(parentView, 900); });
+for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, () => clearTimeout(hold));
+document.addEventListener('contextmenu', e => { if (!e.target.closest('input')) e.preventDefault(); });
+document.addEventListener('touchstart', () => {}, {passive:true});   // lets buttons look pressed on iPhone and iPad
+
+// Rush Hour clock. It stops while she reads an explanation, or when the game is out of sight.
+let tick = Date.now();
+setInterval(() => {
+  const now = Date.now(), dt = Math.min(1, (now - tick) / 1000); tick = now;
+  if (screen !== 'play' || !G || !G.run.rush || G.phase !== 'ask' || document.hidden) return;
+  G.run.left = Math.max(0, G.run.left - dt);
+  const t = clockText(G.run.left), c = $('clock'); if (c && c.textContent !== t) c.textContent = t;
+}, 200);
+addEventListener('pagehide', () => { if (G) save(); });
+let wasWide = innerWidth / innerHeight > 1.1;
+addEventListener('resize', () => { const w = innerWidth / innerHeight > 1.1; if (w !== wasWide) { wasWide = w; if (screen === 'map' && $('veil').hidden) map(); } });
+for (const n of ['online', 'offline']) addEventListener(n, () => { if ($('veil').hidden) { if (screen === 'map') map(); if (screen === 'who') who(); } });
+
+rollWeek();
+S.players.length === 1 ? (S.cur = S.players[0].id, map()) : who();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
+</script>
+</body>
+</html>
