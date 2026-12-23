@@ -4,6 +4,8 @@ A math adventure for grades 4–8. The Rainbow Crown has shattered, and its seve
 
 ## How to play
 
+These steps are also in the game: tap **How to play** on the first screen.
+
 1. Tap **➕ New Player**, choose a name, a picture and your grade, then tap **Start my quest! ✨**
 2. Tap a world on the map, then tap a mission.
 3. New to the topic? Take the **📖 Lesson** first. It shows you how, step by step.

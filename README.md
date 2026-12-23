@@ -2,7 +2,7 @@
 
 A collection of browser-based learning games. Each game lives in its own folder and runs by opening its `index.html`. The `index.html` in this folder is the front page, with a button for every game.
 
-**Not sure how to play?** Tap a game's name below. Its page starts with short **How to play** steps and tips for getting unstuck.
+**Not sure how to play?** Tap a game's name below. Its page starts with short **How to play** steps and tips for getting unstuck. The same help is inside each game, under the **How to play** button.
 
 | Game | Subject | Grades |
 |---|---|---|

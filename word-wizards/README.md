@@ -4,6 +4,8 @@ A weekly spelling practice app with the same worlds and themes as [Math Quest](.
 
 ## How to play
 
+These steps are also in the game: tap **How to play** on the first screen.
+
 1. Tap your player, or **➕ New Player**. Then pick a world.
 2. Tap **✏️ Add this week's words** and type your spelling list, one word on each line. A grown-up can help.
 3. Tap **✨ Look up words**, check the meanings, then tap **💾 Save**. Looking up words needs the internet.

@@ -4,6 +4,8 @@ Decimals to the hundredths place, using money: adding prices and making change. 
 
 ## How to play
 
+These steps are also in the game: tap **How to play** on the first screen.
+
 1. Tap **Open the shop**.
 2. Add up the prices of the customer's items.
 3. Drag bills and coins onto the counter to show the total, then tap **Check**. You can tap the money instead of dragging it.

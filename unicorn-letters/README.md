@@ -4,6 +4,8 @@ A rainbow-and-unicorn letter game for preschoolers, made for iPad (works in any 
 
 ## How to play
 
+These steps are also in the game: tap **How to play** on the first screen.
+
 This part is for the grown-up, since the players are too young to read it.
 
 1. Turn the volume up. The game talks and tells your child what to do.

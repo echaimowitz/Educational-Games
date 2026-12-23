@@ -4,6 +4,8 @@ One skill: solving equations by doing the same thing to both sides. For grades 6
 
 ## How to play
 
+These steps are also in the game: tap **How to play** on the first screen.
+
 1. Tap **Start**. Each box on the scale hides the same secret number, called *x*. Your job is to find it.
 2. Choose a move, such as **Take away weight** or **Split into groups**.
 3. Type how much for the left side and how much for the right side. Then tap **Do it**.

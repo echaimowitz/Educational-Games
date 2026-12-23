@@ -143,13 +143,15 @@ tr.new td{animation:fade 1s}
 #card h2{margin:0 0 6px;font-size:26px}#card h3{margin:16px 0 4px;font-size:19px}
 #card ol{padding-left:26px;margin:0 0 16px}#card li{margin:0 0 10px}#card small{display:block;font-size:16px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+/* How to play card */
+#card .how ol,#card .how ul{margin:0 0 14px;padding-left:26px}#card .how ol{list-style:decimal}#card .how ul{list-style:disc}#card .how li{border:0;margin:0;padding:5px 0;font-size:18px;line-height:1.4}#card .how h3{margin:12px 0 4px;font-size:20px}
 </style>
 </head>
 <body>
 <main id="home">
   <h1 id="title">Potion Ratios</h1>
   <div id="homeArt"></div>
-  <div id="goRow"><button class="go" id="goBtn"></button><a class="soft" id="allGames" href="../index.html">All games</a></div>
+  <div id="goRow"><button class="go" id="goBtn"></button><button class="soft" id="howBtn">How to play</button><a class="soft" id="allGames" href="../index.html">All games</a></div>
   <div id="levels"></div>
 </main>
 <main id="play" hidden>
@@ -541,6 +543,25 @@ addEventListener('keydown', e => {
   else if (e.key === 'Enter' && !document.activeElement?.matches?.('button:focus-visible')) { e.preventDefault(); press('ok'); }
 });
 
+/* ---------- How to play. The same steps are in README.md ---------- */
+function howTo() {
+  $('card').innerHTML = `<h2>How to play</h2><div class="how"><ol>
+    <li>Tap the big button to start.</li>
+    <li>Read the recipe, such as 2 scoops of scales for every 3 scoops of moon drops.</li>
+    <li>Tap <b>+</b> and <b>−</b> to put scoops in the cauldron. Keep the recipe’s balance, and fill to the line.</li>
+    <li>Tap <b>Stir the potion</b> and look at the color. Gold means the balance is right.</li>
+    <li>Not gold? Change the scoops and stir again.</li>
+    <li>When the potion glows gold and is full, the next one opens. Getting it on the first try earns a star.</li></ol>
+  <h3>If you get stuck</h3><ul>
+    <li>Red means too many scales. Blue means too many drops. Green means too many ferns.</li>
+    <li>Start small: make one batch of the recipe and stir it. Then add another batch, and another.</li>
+    <li>Look at the ratio table. It shows amounts that work.</li>
+    <li>In the shop puzzles, find the price of one ounce at each shop first.</li>
+    <li>Take your time. There is no clock.</li></ul></div>
+  <button class="go" id="closeCard">Let’s go</button>`;
+  $('card').setAttribute('aria-label', 'How to play'); $('veil').hidden = false; $('card').scrollTop = 0; $('closeCard').focus({preventScroll:true});
+}
+$('howBtn').onclick = howTo;
 /* ---------- Parent view: press and hold the title ---------- */
 function parentView() {
   const rows = LEVELS.map((L, l) => { const p = [S.p[l * 2], S.p[l * 2 + 1]];
@@ -550,7 +571,7 @@ function parentView() {
   $('card').innerHTML = `<h2>For parents</h2><p>${S.p.filter(p => p.done).length} of 12 potions finished, ${n(S.p.filter(p => p.star).length, 'star')} for getting it in one try.</p>
   <h3>Levels retried most</h3>${rows.length ? '<ol>' + rows.map(r => `<li><b>Level ${r.l + 1}: ${r.name}</b><small>${n(r.extra, 'extra attempt')}${r.extra ? ` (potion ${r.l * 2 + 1}: ${r.each[0]}, potion ${r.l * 2 + 2}: ${r.each[1]})` : ''}${r.again ? `. Started again ${n(r.again, 'time')}` : ''}.</small></li>`).join('') + '</ol>' : '<p>No retries so far.</p>'}
   <button class="go" id="closeCard">Close</button>`;
-  $('veil').hidden = false; $('card').scrollTop = 0; $('closeCard').focus({preventScroll:true});
+  $('card').setAttribute('aria-label', 'For parents'); $('veil').hidden = false; $('card').scrollTop = 0; $('closeCard').focus({preventScroll:true});
 }
 const hold = {t:0, just:false, x:0, y:0};
 $('title').addEventListener('pointerdown', e => { hold.x = e.clientX; hold.y = e.clientY; clearTimeout(hold.t); hold.t = setTimeout(() => { hold.just = true; parentView(); }, 900); });

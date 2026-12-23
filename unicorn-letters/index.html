@@ -298,8 +298,11 @@ h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spaci
 .cele-btns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 
 /* ---------- parent ---------- */
-#parent{background:#f7f3ff}
-#parent .pwrap{max-width:760px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px;padding-bottom:30px;font-size:18px;line-height:1.45;-webkit-user-select:text;user-select:text}
+#parent,#howto{background:#f7f3ff}
+.how-btn{left:auto;right:calc(14px + env(safe-area-inset-right))}
+.psec ol,.psec ul{margin:0;padding-left:26px;list-style:revert}
+.psec li{margin:6px 0}
+#parent .pwrap,#howto .pwrap{max-width:760px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px;padding-bottom:30px;font-size:18px;line-height:1.45;-webkit-user-select:text;user-select:text}
 .psec{background:#fff;border-radius:24px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 4px 0 var(--card-edge)}
 .psec h3{font-size:22px}
 .psec p{margin:0;color:var(--ink-soft);max-width:65ch}
@@ -330,7 +333,7 @@ h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spaci
 }
 /* small phones: make room for the All games button */
 #home .topbar{position:relative;z-index:2}
-@media (max-width:600px),(max-height:500px){.all-games{display:none}}
+@media (max-width:600px),(max-height:500px){.all-games:not(.how-btn){display:none}.how-btn{top:calc(6px + env(safe-area-inset-top));min-height:48px;padding:0 16px;font-size:17px}}
 @media (max-width:480px){
   #home .topbar{gap:8px}
   #home .save-btn{padding:10px 14px}
@@ -350,6 +353,7 @@ h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spaci
 <!-- SPLASH -->
 <section class="screen" id="splash">
   <a class="all-games" href="../index.html"><span aria-hidden="true">🎮</span> All games</a>
+  <button class="all-games how-btn" data-go="howto"><span aria-hidden="true">❓</span> How to play</button>
   <div class="logo"><span class="l1">Unicorn</span><br><span class="rb">Letter</span> <span class="l2">Land</span></div>
   <div class="splash-uni float" id="splashUni"></div>
   <div class="name-box" id="nameBox" hidden>
@@ -445,6 +449,33 @@ h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spaci
   </div>
   <div class="stk-count" id="stkCount"></div>
   <div class="book" id="book"></div>
+</section>
+
+<!-- HOW TO PLAY, for grown-ups. The same steps are in README.md -->
+<section class="screen" id="howto" hidden>
+  <div class="topbar">
+    <button class="round-btn" data-go="splash" aria-label="Back">⬅️</button>
+    <h1 class="screen-title" style="flex:1">How to play</h1>
+  </div>
+  <div class="pwrap">
+    <div class="psec">
+      <h3>For the grown-up</h3>
+      <ol>
+        <li>Turn the volume up. The game talks and tells your child what to do.</li>
+        <li>Tap <b>🌈 Tap to Play!</b>, then <b>🗺️ Play</b>.</li>
+        <li>Pick a land, then pick a game.</li>
+        <li>Your child listens, then taps the answer. In the tracing game, they draw over the letter with one finger.</li>
+        <li>Each answer that is right the first time adds a color to the rainbow. A full rainbow earns stars.</li>
+        <li>Stars open new lands and new outfits in <b>🦄 My Unicorn</b>.</li></ol>
+    </div>
+    <div class="psec">
+      <h3>If you get stuck</h3><ul>
+        <li>Tap <b>🔊</b> at the top of a game to hear the question again.</li>
+        <li>Buttons not working for a moment? That is a short pause after a wrong tap. Wait and try again.</li>
+        <li>Tap <b>⬅️</b> to leave a game and choose another.</li>
+        <li>Too hard or too easy? Press and hold <b>⚙️</b> on the home screen for the grown-up settings.</li></ul>
+    </div>
+  </div>
 </section>
 
 <!-- PARENT -->
