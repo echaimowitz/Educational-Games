@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Four-Quadrant Treasure Map</title>
+<meta name="claude:search" content="Four-Quadrant Treasure Map is a coordinate plane puzzle game for grade 6. The player reads logic clues about landmarks on an island grid from -10 to 10, digs at a point, sees which clues are true or false, and answers a distance question to build a bridge to the next island. It also has a map maker. Practices negative numbers, reflections and absolute value.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Treasure Map">
+<meta name="theme-color" content="#137a8c">
+<style>
+:root{
+  color-scheme:light;
+  --sea:#137a8c; --deep:#0c4f60; --sand:#f7e0a3; --ink:#2b2013; --paper:#fffaec; --red:#bf2f1d; --gold:#ffc83a; --yes:#1d6b3a; --no:#a63a00;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+  --sl:env(safe-area-inset-left,0px); --sr:env(safe-area-inset-right,0px);
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--sea);color:var(--ink);
+  font:18px/1.35 ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;overflow-x:hidden}
+[hidden]{display:none!important}
+button,select{font:inherit;color:inherit;border:0;min-width:64px;min-height:64px;border-radius:18px;touch-action:manipulation}
+button{cursor:pointer}
+button:active:not(:disabled){transform:translateY(2px)}
+:focus-visible{outline:4px solid #1b4fa8;outline-offset:2px}
+.go{background:var(--red);color:#fff;font-weight:700;font-size:21px;padding:0 24px;box-shadow:0 4px 0 #7d1a0e}
+.go:disabled{background:#8d8577;box-shadow:none;cursor:default}
+.soft{background:var(--paper);font-weight:700;padding:0 18px;box-shadow:0 3px 0 #0003}
+a.soft{display:grid;place-items:center;min-height:64px;border-radius:18px;color:inherit;text-decoration:none}
+svg{display:block}
+.pt{white-space:nowrap}
+
+/* Home */
+#scene{background:#bfe6ea;padding-top:var(--st)}
+#title{margin:0;padding:18px 16px 4px;min-height:76px;text-align:center;font-size:clamp(33px,7vw,54px);line-height:1.05;font-weight:800;color:var(--deep);text-wrap:balance}
+#goRow{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;padding:18px 16px 6px}
+#levels{max-width:1100px;margin:auto;display:grid;gap:16px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));
+  padding:14px calc(16px + var(--sr)) calc(28px + var(--sb)) calc(16px + var(--sl))}
+.level{background:var(--paper);border-radius:24px;padding:16px}
+.level h2{margin:0;font-size:22px;line-height:1.2}
+.level p{margin:4px 0 12px;font-size:16px}
+.isles{display:flex;align-items:center;flex-wrap:wrap;row-gap:10px}
+.isles i{flex:1 1 0;max-width:34px;height:12px;background:#d9cfb6}
+.isles i.on{background:repeating-linear-gradient(90deg,#8b5a2b 0 5px,#c98f52 5px 7px)}
+.isles button{flex:none;width:64px;height:68px;padding:0;border-radius:26px 30px 24px 32px;background:var(--sand);box-shadow:inset 0 0 0 3px #d9ad55;font-weight:800;font-size:22px;line-height:1}
+.isles button svg{margin:3px auto 0}
+.isles .now{box-shadow:inset 0 0 0 5px var(--red)}
+.isles button:disabled{background:#e4dcc8;box-shadow:none;color:#6d6452;cursor:default}
+@media(max-width:420px){#levels{padding-left:12px;padding-right:12px}.level{padding:14px 12px}}
+@media(max-width:367px){.isles{gap:8px}.isles i{display:none}}
+.mapRow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.mapRow button{box-shadow:inset 0 0 0 2px #d9ad55;background:var(--sand);font-weight:700;padding:0 14px}
+.mapRow button:first-child{flex:1 1 170px;text-align:left}
+
+/* Island and map maker share one layout: map, then a panel */
+.board{position:fixed;inset:0;display:flex;flex-direction:column;gap:8px;
+  padding:calc(8px + var(--st)) calc(8px + var(--sr)) calc(8px + var(--sb)) calc(8px + var(--sl))}
+.box{flex:none;align-self:center;touch-action:none;cursor:crosshair;
+  width:min(100%,100vh - 326px);width:min(100%,100dvh - 326px);aspect-ratio:1}
+.side{flex:1;min-height:0;width:100%;max-width:680px;align-self:center;display:flex;flex-direction:column;gap:8px}
+.bar{display:flex;gap:8px;align-items:center;color:#fff}
+.bar b{flex:1;text-align:center;font-size:19px;line-height:1.15}
+.bar button{color:var(--ink);padding:0 12px;font-size:16px;line-height:1.1}
+.bar button[aria-pressed=true]{background:var(--gold)}
+.scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--paper);border-radius:18px;padding:10px 12px}
+.say{margin:0 0 6px;font-weight:700;font-size:17px;line-height:1.3}
+.clues{margin:0;padding:0;list-style:none}
+.clues li{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #2b201330;font-size:16px;line-height:1.3}
+.clues li>span{flex:1}
+.mark{flex:none;width:62px;border-radius:10px;padding:5px 0;text-align:center;font-weight:800;font-size:14px;background:#ece2c6}
+.mark.t{background:var(--yes);color:#fff}.mark.f{background:#ffd9b8;color:var(--no);box-shadow:inset 0 0 0 2px var(--no)}
+.pads{display:flex;flex-wrap:wrap;gap:6px}
+.pads button{background:var(--paper);padding:0;flex:1 0 64px;display:grid;place-items:center}
+.pads .go{background:var(--red);flex:1.6 0 68px;font-size:22px}.pads .go:disabled{background:#8d8577}
+#num{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#num button{background:var(--paper);padding:0;font-size:26px;font-weight:700}
+#num .go{background:var(--red);font-size:19px}
+#ans{display:inline-block;color:var(--ink);min-width:66px;padding:2px 10px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 3px var(--red);font-size:26px;font-weight:800;text-align:center;min-height:39px;vertical-align:middle}
+.asking .box{width:min(100%,100vh - 480px);width:min(100%,100dvh - 480px);min-width:180px}
+.asking .scroll p:not(.say){margin:0 0 8px;font-size:17px}
+@media(max-height:600px) and (max-aspect-ratio:11/10){.box{width:min(100%,100vh - 290px);width:min(100%,100dvh - 290px)}.asking .box{min-width:110px}}
+@media(min-width:700px) and (min-height:700px){
+  .box{width:min(100%,100vh - 470px);width:min(100%,100dvh - 470px)}
+  .asking .box{width:min(100%,100vh - 520px);width:min(100%,100dvh - 520px)}
+  .clues li{font-size:20px;padding:11px 0}.say{font-size:20px}.mark{width:74px;font-size:16px}.bar b{font-size:24px}
+  .asking .scroll p:not(.say){font-size:21px}
+}
+@media(min-aspect-ratio:11/10){
+  .board{flex-direction:row;justify-content:center}
+  .box,.asking .box{align-self:center;min-width:0;
+    width:min(100vh - 16px,56vw);width:min(100dvh - 16px - var(--st) - var(--sb),100vw - 352px - var(--sl) - var(--sr))}
+  .side{flex:1 1 0;max-width:460px;height:100%}
+}
+@media(min-aspect-ratio:11/10) and (max-height:520px){
+  .asking .box{width:min(100dvh - 16px,100vw - 440px - var(--sl) - var(--sr))}
+  .asking #num{grid-template-columns:repeat(6,1fr)}
+  .scroll{padding:6px 10px}
+}
+/* Map maker */
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin:4px 0 10px}
+.chips button{background:var(--sand);padding:4px 0;font-size:13px;font-weight:700;line-height:1.1}
+.chips svg{margin:auto}
+.chips .on{box-shadow:inset 0 0 0 4px #2f7f91;background:#fff}
+.chips .sel{box-shadow:inset 0 0 0 5px var(--red);background:#fff}
+#form{display:grid;gap:8px;margin-top:8px;border-top:3px solid #d9ad55;padding-top:10px}
+#form select{width:100%;padding:0 12px;background:#fff;box-shadow:inset 0 0 0 2px #b98d3a;font-size:17px;-webkit-appearance:none;appearance:none}
+#form p{margin:0}
+#form output{font-weight:700}
+
+/* Pop-up cards */
+#veil{position:fixed;inset:0;background:#0b2f3ac8;z-index:9;display:grid;place-items:center;padding:calc(12px + var(--st)) 12px calc(12px + var(--sb))}
+#card{background:var(--paper);border-radius:26px;padding:22px;width:100%;max-width:600px;max-height:100%;overflow:auto}
+#card h2{margin:0 0 8px;font-size:26px;line-height:1.15}
+#card h3{margin:18px 0 6px;font-size:19px}
+#card p{margin:0 0 12px}
+#card ul{margin:0;padding:0;list-style:none}
+#card li{padding:8px 0;border-top:1px solid #2b201330;font-size:17px}
+#card small{display:block;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.pop{animation:pop .5s backwards}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+
+<main id="home">
+  <div id="scene"><h1 id="title">Four-Quadrant Treasure Map</h1><div id="art"></div></div>
+  <div id="goRow"><button class="go" id="goBtn"></button><button class="soft" id="howBtn">How to play</button><a class="soft" id="allGames" href="../index.html">All games</a></div>
+  <div id="levels"></div>
+</main>
+
+<main id="play" class="board" hidden>
+  <div class="box" id="map"></div>
+  <div class="side">
+    <div class="bar"><button class="soft" id="homeBtn">Home</button><b id="where"></b><button class="soft" id="ptsBtn">Show<br>points</button></div>
+    <div class="scroll" id="panel" aria-live="polite"></div>
+    <div class="pads" id="digPad"></div>
+    <div id="num" hidden></div>
+    <div class="pads" id="after" hidden><button class="go" id="nextBtn"></button></div>
+  </div>
+</main>
+
+<main id="make" class="board" hidden>
+  <div class="box" id="mkMap"></div>
+  <div class="side">
+    <div class="bar"><button class="soft" id="mkHome">Home</button><button class="soft" id="tab0" style="flex:1">1. Place</button><button class="soft" id="tab1" style="flex:1">2. Clues</button></div>
+    <div class="scroll" id="mkPanel"></div>
+    <div class="pads" id="mkPad"></div>
+    <div class="pads" id="mkSaveRow" hidden><button class="go" id="mkSave">Save my map</button></div>
+  </div>
+</main>
+
+<div id="veil" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
+
+<script>
+'use strict';
+/* MATH-START: clues, islands and bridges. tests/check.js reads everything up to MATH-END. */
+const LEVELS = [
+  {name:'First quadrant warm-up', tip:'Every x and y here is positive.'},
+  {name:'All four quadrants', tip:'Watch for steps that cross zero.'},
+  {name:'Mirror points', tip:'Reflect across an axis. One coordinate changes sign, the other stays the same.'},
+  {name:'How far from zero?', tip:'Distance is never negative: |−6| = 6.'},
+  {name:'Two-step clues', tip:'Each big clue needs two moves of thinking.'},
+];
+const PER_LEVEL = 5, SIZE = 10;
+const MARKS = ['well', 'palm tree', 'hut', 'cave', 'ship', 'campfire', 'tower', 'flag'];
+const KINDS = {
+  side:'Which side of an axis',
+  quad:'Quadrants',
+  shift:'Moving left, right, up or down from a landmark',
+  mirror:'Reflections across an axis',
+  far:'Distance from an axis (absolute value)',
+  dist:'Distance between points that share an x or y',
+  two:'Clues that need two steps',
+  bridge:'Bridge questions (distance between points)',
+};
+const ROMAN = ['', 'I', 'II', 'III', 'IV'];
+const num = n => n < 0 ? '−' + -n : '' + n;
+const pt = p => `(${num(p.x)}, ${num(p.y)})`;
+const units = n => n + (n === 1 ? ' unit' : ' units');
+const other = a => a === 'x' ? 'y' : 'x';
+const dirAxis = d => d === 'left' || d === 'right' ? 'x' : 'y';
+const dirSign = d => d === 'left' || d === 'down' ? -1 : 1;
+const SIDES = {left:'left of the y-axis', right:'right of the y-axis', up:'above the x-axis', down:'below the x-axis'};
+const THAN = {left:'farther left than', right:'farther right than', up:'higher than', down:'lower than'};
+// "axis" is the axis a distance is measured from. Distance from the x-axis is |y|.
+const away = (p, axis) => Math.abs(p[other(axis)]);
+const quadOf = p => p.x > 0 ? (p.y > 0 ? 1 : p.y < 0 ? 4 : 0) : p.x < 0 ? (p.y > 0 ? 2 : p.y < 0 ? 3 : 0) : 0;
+const kindOf = c => ({line:'shift', abs:'far', mirshift:'two', near:'two', times:'two', gap:'two'})[c.t] || c.t;
+
+function textOf(c, marks) {
+  const m = 'the ' + (marks[c.m] || {}).n;
+  switch (c.t) {
+    case 'side': return `The treasure is ${SIDES[c.d]}.`;
+    case 'quad': return `The treasure is in Quadrant ${ROMAN[c.q]}.`;
+    case 'shift': return `The treasure is ${units(c.n)} ${THAN[c.d]} ${m}.`;
+    case 'line': return `The treasure has the same ${c.a}-coordinate as ${m}.`;
+    case 'mirror': return `Reflect ${m} across the ${c.axis}-axis. The treasure has the same ${c.a}-coordinate as that mirror point.`;
+    case 'far': return c.d ? `The treasure is ${SIDES[c.d]}, as far from it as ${m} is.` : `The treasure is as far from the ${c.axis}-axis as ${m} is.`;
+    case 'abs': return `The treasure is |${num(c.v)}| units from the ${c.axis}-axis.`;
+    case 'dist': return `The treasure has the same ${c.a}-coordinate as ${m}, and is ${units(c.n)} away from it.`;
+    case 'mirshift': return `Reflect ${m} across the ${other(dirAxis(c.d))}-axis, then move ${units(c.n)} ${c.d}. The treasure has the same ${dirAxis(c.d)}-coordinate as the point where you land.`;
+    case 'near': return `The treasure is ${units(Math.abs(c.n))} ${c.n < 0 ? 'closer to' : 'farther from'} the ${c.axis}-axis than ${m} is.`;
+    case 'times': return `The treasure is ${c.half ? 'half' : 'twice'} as far from the ${c.axis}-axis as ${m} is.`;
+    case 'gap': return `Find the distance between ${m} and the ${marks[c.m2].n}. The treasure is that far from the ${c.axis}-axis.`;
+  }
+}
+function holds(c, marks, p) {
+  const m = marks[c.m];
+  switch (c.t) {
+    case 'side': return p[dirAxis(c.d)] * dirSign(c.d) > 0;
+    case 'quad': return quadOf(p) === c.q;
+    case 'shift': return p[dirAxis(c.d)] === m[dirAxis(c.d)] + dirSign(c.d) * c.n;
+    case 'line': return p[c.a] === m[c.a];
+    case 'mirror': return p[c.a] === (c.axis === c.a ? m[c.a] : -m[c.a]);
+    case 'far': return away(p, c.axis) === away(m, c.axis) && (!c.d || p[dirAxis(c.d)] * dirSign(c.d) > 0);
+    case 'abs': return away(p, c.axis) === Math.abs(c.v);
+    case 'dist': return p[c.a] === m[c.a] && Math.abs(p[other(c.a)] - m[other(c.a)]) === c.n;
+    case 'mirshift': { const a = dirAxis(c.d); return p[a] === -m[a] + dirSign(c.d) * c.n; }
+    case 'near': return away(p, c.axis) === away(m, c.axis) + c.n;
+    case 'times': return c.half ? 2 * away(p, c.axis) === away(m, c.axis) : away(p, c.axis) === 2 * away(m, c.axis);
+    case 'gap': { const k = marks[c.m2]; return away(p, c.axis) === Math.abs(m.x - k.x) + Math.abs(m.y - k.y); }
+  }
+}
+function fits(marks, clues) {
+  const out = [];
+  for (let y = -SIZE; y <= SIZE; y++) for (let x = -SIZE; x <= SIZE; x++) if (clues.every(c => holds(c, marks, {x, y}))) out.push({x, y});
+  return out;
+}
+const same = (a, b) => a.x === b.x && a.y === b.y;
+const apart = (a, b) => Math.abs(a.x - b.x) >= 5 || Math.abs(a.y - b.y) >= 4;   // room for pictures and names
+const starsFor = digs => digs <= 1 ? 3 : digs <= 3 ? 2 : 1;
+// Islands open one at a time: each bridge leads to the next one.
+const isOpen = (slots, l, i) => (l === 0 && i === 0) || slots[l][i] > 0 || (i ? slots[l][i - 1] : slots[l - 1][PER_LEVEL - 1]) > 0;
+
+const pickFrom = (list, rnd) => list[Math.floor(rnd() * list.length)];
+function shuffle(list, rnd) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+const spot = (l, rnd) => { const n = 1 + Math.floor(rnd() * SIZE); return l === 0 || rnd() < .5 ? n : -n; };
+
+// Every true thing the clue wordings can say about treasure T
+function trueClues(marks, T, rnd) {
+  const out = [{t:'quad', q:quadOf(T)}, {t:'side', d:T.x > 0 ? 'right' : 'left'}, {t:'side', d:T.y > 0 ? 'up' : 'down'}];
+  for (const axis of ['x', 'y']) out.push({t:'abs', axis, v:away(T, axis) * (rnd() < .7 ? -1 : 1)});
+  marks.forEach((M, m) => {
+    for (const a of ['x', 'y']) {
+      const axis = other(a), plus = a === 'x' ? 'right' : 'up', minus = a === 'x' ? 'left' : 'down', d = T[a] > 0 ? plus : minus;
+      const step = T[a] - M[a], back = T[a] + M[a], more = Math.abs(T[a]) - Math.abs(M[a]);
+      if (!step) out.push({t:'line', m, a}); else if (Math.abs(step) <= 12) out.push({t:'shift', m, d:step > 0 ? plus : minus, n:Math.abs(step)});
+      if (!step && M[axis] !== T[axis]) out.push({t:'dist', m, a, n:Math.abs(M[axis] - T[axis])});
+      if (M[a]) {
+        if (!back) out.push({t:'mirror', m, axis, a});
+        if (!step) out.push({t:'mirror', m, axis:a, a});
+        if (!more) out.push({t:'far', m, axis}, {t:'far', m, axis, d});
+        if (back && Math.abs(back) <= 9) out.push({t:'mirshift', m, d:back > 0 ? plus : minus, n:Math.abs(back)});
+        if (more && Math.abs(more) <= 6) out.push({t:'near', m, axis, n:more});
+        if (Math.abs(T[a]) === 2 * Math.abs(M[a])) out.push({t:'times', m, axis});
+        if (2 * Math.abs(T[a]) === Math.abs(M[a])) out.push({t:'times', m, axis, half:true});
+      }
+      marks.forEach((K, m2) => {
+        if (m2 > m && (K.x === M.x || K.y === M.y) && Math.abs(K.x - M.x) + Math.abs(K.y - M.y) === Math.abs(T[a])) out.push({t:'gap', m, m2, axis});
+      });
+    }
+  });
+  return out;
+}
+// The coordinate a clue tells about: 'x', 'y' or 'xy'
+const about = c => c.t === 'quad' || c.t === 'dist' ? 'xy' : c.d ? dirAxis(c.d) : c.a || other(c.axis);
+
+function chooseClues(l, i, all, marks, T, rnd) {
+  const got = [], used = new Set();
+  const take = f => {
+    const c = pickFrom(all.filter(c => f(c) && !got.includes(c) && !(c.m != null && used.has(c.m))), rnd);
+    if (!c) return false;
+    got.push(c); if (c.m != null) used.add(c.m);
+    return true;
+  };
+  const t = (...names) => c => names.includes(c.t), on = (a, f) => c => about(c) === a && f(c);
+  const step = t('shift', 'shift', 'line'), coin = rnd() < .5, [a, b] = coin ? ['x', 'y'] : ['y', 'x'];
+  const needSide = c => fits(marks, [c]).some(p => p[about(c)] !== T[about(c)]);
+  let ok = true;
+  if (l === 0) {
+    ok = take(on('x', step)) && take(on('y', step)) && take(t('dist', 'shift')) && (i < 3 || take(t('shift', 'dist')));
+  } else if (l === 1) {
+    ok = take(on(a, c => c.t === 'shift' && marks[c.m][a] * T[a] < 0)) && take(on(b, step)) && take(i < 2 ? t('quad') : t('quad', 'side')) && (i < 3 || take(t('shift', 'dist')));
+  } else if (l === 2) {
+    ok = take(on(a, c => c.t === 'mirror' && c.axis === b)) && take(on(b, i === 0 ? step : t('mirror'))) && take(t('quad', 'side', 'shift')) && (i < 3 || take(t('dist', 'shift')));
+  } else if (l === 3) {
+    if (i === 1 || i === 3) {
+      ok = take(c => c.t === 'dist' && fits(marks, [c]).length === 2) && take(t('side')) && take(c => (c.t === 'far' && !c.d) || c.t === 'abs');
+    } else {
+      ok = take(on(a, c => c.t === 'far' && (i > 0 || !c.d))) && take(on(b, c => c.t === 'abs' || (c.t === 'far' && !c.d)));
+      if (ok) ok = got[0].d ? take(on(b, t('side'))) : i > 1 ? take(on(a, t('side'))) && take(on(b, t('side'))) : take(t('quad'));
+    }
+  } else {
+    const big = c => kindOf(c) === 'two';
+    ok = take(on(a, big)) && take(on(b, c => big(c) && c.t !== got[0].t));
+    if (ok) {
+      const need = got.filter(needSide);
+      if (!need.length) return null;
+      if (need.length === 2 && i < 2) ok = take(t('quad'));
+      else ok = need.every(c => take(on(about(c), t('side'))));
+      if (ok && i > 2) ok = take(c => c.t === 'abs' || (c.t === 'far' && !c.d));
+    }
+  }
+  return ok && got.length >= 3 ? got : null;
+}
+function fair(l, i, marks, clues) {
+  if (fits(marks, clues).length !== 1) return false;
+  const sets = clues.map(c => fits(marks, [c]).map(pt).join());
+  if (new Set(sets).size !== sets.length) return false;                 // two clues that say the same thing
+  if (clues.some(c => fits(marks, [c]).length < 2)) return false;       // one clue must never be enough
+  if (l === 4 || (l === 3 && i !== 1 && i !== 3))                       // later on, two are not enough either
+    for (let j = 0; j < clues.length; j++) for (let k = 0; k < j; k++) if (fits(marks, [clues[j], clues[k]]).length < 2) return false;
+  return true;
+}
+function makePuzzle(l, i, rnd = Math.random) {
+  for (;;) {
+    const names = shuffle(MARKS, rnd), marks = [], count = 4;
+    for (let tries = 0; marks.length < count && tries < 200; tries++) {
+      const m = {n:names[marks.length], x:spot(l, rnd), y:spot(l, rnd)};
+      if (l === 1 && rnd() < .15) m[rnd() < .5 ? 'x' : 'y'] = 0;
+      if (l === 4 && marks.length === 1 && rnd() < .6) { const a = rnd() < .5 ? 'x' : 'y'; m[a] = marks[0][a]; }
+      if (marks.every(k => apart(k, m))) marks.push(m);
+    }
+    if (marks.length < count) continue;
+    const T = {x:spot(l, rnd), y:spot(l, rnd)}, flip = () => l > 1 && rnd() < .7 ? -1 : 1;
+    if (l === 2 || l === 3) { const [p, q] = shuffle(marks, rnd); T.x = p.x * flip(); T.y = q.y * flip(); }
+    else if (l < 2 && rnd() < .5) { const a = rnd() < .5 ? 'x' : 'y'; T[a] = pickFrom(marks, rnd)[a]; }
+    if (l === 3 && (i === 1 || i === 3)) { const p = pickFrom(marks, rnd); T.x = p.x; if (rnd() < .5) { T.x = spot(l, rnd); T.y = p.y; } }
+    if (!T.x || !T.y || marks.some(m => same(m, T))) continue;
+    const clues = chooseClues(l, i, trueClues(marks, T, rnd), marks, T, rnd);
+    if (clues && fair(l, i, marks, clues)) return {l, i, marks, T, clues:shuffle(clues, rnd), path:makePath(l, T, marks, rnd)};
+  }
+}
+// The bridge: straight parts only, so each pair of ends shares an x or a y
+function makePath(l, T, marks, rnd = Math.random) {
+  for (;;) {
+    const path = [T];
+    let a = rnd() < .5 ? 'x' : 'y';
+    for (let leg = 0; leg < (l === 4 ? 2 : 1); leg++, a = other(a)) {
+      const from = path[leg], v = spot(l, rnd), across = leg === 0 ? l > 0 && rnd() < .85 : rnd() < .5;
+      if (Math.abs(v - from[a]) < 3 || (across && v * from[a] > 0)) break;
+      path.push({...from, [a]:v});
+    }
+    if (path.length === (l === 4 ? 3 : 2) && path.slice(1).every(p => marks.every(m => !same(m, p)))) return path;
+  }
+}
+const legs = path => path.slice(1).map((p, i) => Math.abs(p.x - path[i].x) + Math.abs(p.y - path[i].y));
+const pathLength = path => legs(path).reduce((s, n) => s + n, 0);
+// How to work out one straight part, in words
+function legHelp(p, q) {
+  const a = p.x === q.x ? 'y' : 'x', u = Math.abs(p[a]), v = Math.abs(q[a]), axis = other(a);
+  const start = `${pt(p)} is ${units(u)} from the ${axis}-axis and ${pt(q)} is ${units(v)} from it.`;
+  if (!u || !v) return start + ' One point is right on the axis, so the other distance is the whole length.';
+  return p[a] * q[a] < 0 ? `${start} They are on opposite sides, so add: ${u} + ${v}.` : `${start} They are on the same side, so subtract: ${Math.max(u, v)} − ${Math.min(u, v)}.`;
+}
+const int = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
+const onGrid = p => !!p && int(p.x, -SIZE, SIZE) && int(p.y, -SIZE, SIZE);
+// Can this saved puzzle or home-made map be played?
+function playable(z) {
+  try {
+    return onGrid(z.T) && z.marks.length > 0 && z.marks.every(m => onGrid(m) && MARKS.includes(m.n) && !same(m, z.T)) &&
+      new Set(z.marks.map(m => m.n)).size === z.marks.length && int(z.clues.length, 3, 5) &&
+      z.clues.every(c => textOf(c, z.marks) && holds(c, z.marks, z.T)) && fits(z.marks, z.clues).length === 1;
+  } catch (e) { return false; }
+}
+/* MATH-END */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const cap = s => s[0].toUpperCase() + s.slice(1);
+// Points, |numbers| and words like x-axis never split across two lines
+const keep = s => s.replace(/\([^()]*\)|\|−?\d+\||\b[xy]-(axis|coordinate)/g, m => `<span class="pt">${m}</span>`);
+
+/* ---------- Pictures. Each stands on the point (20, 38). ---------- */
+const ART = {
+  'well':'<path d="M9 20V8M31 20V8" stroke="#6b4429" stroke-width="3"/><path d="M4 11L20 1L36 11Z" fill="#b5432c"/><path d="M20 1L36 11H20Z" fill="#8f2f1c"/><path d="M20 10V22" stroke="#3b2a18" stroke-width="1.500"/><path d="M6 21H34V34Q20 41 6 34Z" fill="#8f98a3"/><path d="M22 21H34V34Q28 37 22 37.500Z" fill="#6f7884"/><ellipse cx="20" cy="21" rx="14" ry="4" fill="#c3cad2"/><ellipse cx="20" cy="21" rx="10" ry="2.500" fill="#1f5d78"/>',
+  'palm tree':'<path d="M18 38Q22 26 17 13L21 12Q27 26 23 38Z" fill="#8b5a2b"/><path d="M19 13Q8 2 1 14Q10 10 19 13Q6 14 6 25Q12 17 19 13Q21 -2 33 5Q23 6 19 13Q35 7 38 19Q29 12 19 13Q31 16 30 27Q26 17 19 13" fill="#2c8a45"/><circle cx="17" cy="15" r="2.500" fill="#5d3a1c"/><circle cx="22" cy="16" r="2.500" fill="#5d3a1c"/>',
+  'hut':'<path d="M7 18H33V38H7Z" fill="#d8a45c"/><path d="M22 18H33V38H22Z" fill="#bb8440"/><path d="M2 20L20 3L38 20Z" fill="#8a6a2c"/><path d="M20 3L38 20H22Z" fill="#6d5220"/><path d="M16 38V27a4 4 0 0 1 8 0V38Z" fill="#4a2f18"/>',
+  'cave':'<path d="M2 38Q2 12 14 8Q22 2 29 11Q39 18 38 38Z" fill="#7d7488"/><path d="M29 11Q39 18 38 38H29Q33 24 24 6Z" fill="#5f576a"/><path d="M11 38Q10 19 20 19Q30 19 29 38Z" fill="#231c2c"/>',
+  'ship':'<path d="M19 3H21.500V28H19Z" fill="#5d3a1c"/><path d="M22 5Q36 12 34 25H22Z" fill="#fff"/><path d="M18 8Q6 14 7 25H18Z" fill="#e3ded0"/><path d="M2 27H38Q35 38 28 38H11Q5 37 2 27Z" fill="#9a5a2c"/><path d="M22 27H38Q35 38 28 38H22Z" fill="#7a431d"/>',
+  'campfire':'<path d="M20 4Q34 17 30 28Q27 35 20 35Q12 35 10 27Q9 20 15 15Q15 20 18 20Q22 14 20 4Z" fill="#e8501f"/><path d="M20 17Q27 25 24 31Q20 35 16 31Q14 26 18 24Q20 22 20 17Z" fill="#ffc83a"/><path d="M6 33L33 38M34 33L7 38" stroke="#6b4429" stroke-width="4" stroke-linecap="round"/>',
+  'tower':'<path d="M13 14H27L31 38H9Z" fill="#fff"/><path d="M21 14H27L31 38H22Z" fill="#dcd6cc"/><path d="M12.200 19H27.800L28.700 25H11.200ZM10.200 31H29.800L30.700 36.500H9.300Z" fill="#cc3b2a"/><path d="M14 7H26V14H14Z" fill="#ffd85a"/><path d="M12 7L20 1L28 7Z" fill="#8f2f1c"/>',
+  'flag':'<path d="M18.500 3H21.500V38H18.500Z" fill="#5d4a36"/><path d="M21 4Q29 0 38 6Q30 10 37 19Q28 14 21 19Z" fill="#7a3fb0"/><path d="M12 38Q20 31 28 38Z" fill="#b98d3a"/>',
+  'treasure':'<path d="M4 18Q4 7 12 7H28Q36 7 36 18Z" fill="#a8642c"/><path d="M8 17L12 11L20 13L28 11L32 17Z" fill="#ffd85a"/><path d="M4 18H36V37H4Z" fill="#8b4c1e"/><path d="M24 18H36V37H24Z" fill="#70390f"/><path d="M4 18H36V22H4ZM8 18H11V37H8ZM29 18H32V37H29Z" fill="#ffc83a"/><rect x="16.500" y="18" width="7" height="9" rx="2" fill="#ffe9a0"/>',
+};
+$('defs').innerHTML = Object.keys(ART).map(k => `<symbol id="a-${k.replace(' ', '-')}" viewBox="0 0 40 40">${ART[k]}</symbol>`).join('') +
+  '<symbol id="star" viewBox="0 0 24 24"><path d="M12 1.500L15.200 8.600 23 9.400 17.200 14.600 18.900 22.300 12 18.300 5.100 22.300 6.800 14.600 1 9.400 8.800 8.600Z"/></symbol>';
+const art = (n, s) => `<svg width="${s}" height="${s}" aria-hidden="true"><use href="#a-${n.replace(' ', '-')}"/></svg>`;
+const starRow = (n, s) => `<svg width="${s * 3}" height="${s}" aria-hidden="true">${[0, 1, 2].map(i => `<use href="#star" x="${i * s}" width="${s}" height="${s}" fill="${i < n ? '#e08a00' : '#d3c6a0'}"/>`).join('')}</svg>`;
+const arrow = d => `<svg width="34" height="34" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-9 0H7M1-7L8 0L1 7" transform="rotate(${{right:0, down:90, left:180, up:270}[d]})" fill="none" stroke="#2b2013" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+/* ---------- The map ---------- */
+function drawMap(box, o) {
+  const w = box.clientWidth, u = w / 22, X = x => (x + 11) * u, Y = y => (11 - y) * u;
+  if (!w) return;
+  const f = Math.max(11, u * .42), seed = o.seed || 0, step = u >= 24 ? 1 : u >= 12 ? 2 : 5, name = Math.max(13, Math.min(18, u * .5));
+  const coast = [];
+  for (let k = 0; k < 90; k++) {
+    const t = k / 90 * 2 * Math.PI, c = Math.cos(t), s = Math.sin(t), r = 10.72 / Math.pow(Math.abs(c) ** 14 + Math.abs(s) ** 14, 1 / 14) + .22 * Math.sin(k * .8 + seed) * Math.sin(k * .35 + seed * 2);
+    coast.push(`${(X(r * c)).toFixed(1)} ${(Y(r * s)).toFixed(1)}`);
+  }
+  const halo = 'paint-order="stroke" stroke="#f7e0a3" stroke-width="4" stroke-linejoin="round"';
+  let h = `<path d="M${coast.join('L')}Z" fill="#f7e0a3" stroke="#8fd0d3" stroke-width="${(u * .5).toFixed(1)}" stroke-linejoin="round" paint-order="stroke"/>`;
+  if (o.quads) h += [[1, 5.5, 5.5], [2, -5.5, 5.5], [3, -5.5, -5.5], [4, 5.5, -5.5]].map(([q, x, y]) => `<text x="${X(x)}" y="${Y(y) + u * 1.5}" font-size="${u * 4}" fill="#e6c678" text-anchor="middle" font-weight="800">${ROMAN[q]}</text>`).join('');
+  let lines = '';
+  for (let n = -10; n <= 10; n++) if (n) lines += `M${X(n)} ${Y(10)}V${Y(-10)}M${X(-10)} ${Y(n)}H${X(10)}`;
+  h += `<path d="${lines}" stroke="#b98d3a" stroke-opacity=".5"/><path d="M${X(0)} ${Y(10.6)}V${Y(-10.6)}M${X(-10.6)} ${Y(0)}H${X(10.6)}" stroke="#2b2013" stroke-width="2.500"/>`;
+  for (let n = -10; n <= 10; n++) if (n && n % step === 0) h += `<text x="${X(n)}" y="${Y(0) + f * 1.15}" text-anchor="middle" font-size="${f}" ${halo}>${num(n)}</text><text x="${X(0) - 4}" y="${Y(n) + f * .36}" text-anchor="end" font-size="${f}" ${halo}>${num(n)}</text>`;
+  h += `<text x="${X(10.4)}" y="${Y(0) - 6}" text-anchor="middle" font-size="${f * 1.25}" font-weight="800" ${halo}>x</text><text x="${X(0) + 7}" y="${Y(10.1)}" font-size="${f * 1.25}" font-weight="800" ${halo}>y</text>`;
+  for (const p of o.dots || []) h += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${u * .22}" fill="#fff" stroke="#137a8c" stroke-width="2.500"/>`;
+  if (o.path) {
+    const d = 'M' + o.path.map(p => `${X(p.x)} ${Y(p.y)}`).join('L');
+    h += o.built ? `<path d="${d}" stroke="#6b3f17" stroke-width="${u * .75}" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" stroke="#d9a15f" stroke-width="${u * .55}" fill="none" stroke-dasharray="${u * .2} ${u * .08}"/>`
+      : `<path d="${d}" stroke="#bf2f1d" stroke-width="3" fill="none" stroke-dasharray="7 6"/>`;
+    const e = o.path[o.path.length - 1];
+    h += `<circle cx="${X(e.x)}" cy="${Y(e.y)}" r="${u * .45}" fill="#6b3f17" stroke="#fff" stroke-width="2"/>`;
+  }
+  const label = (p, y, t, extra = '') => {
+    const half = t.length * name * .29, x = Math.max(half + 2, Math.min(w - half - 2, X(p.x)));
+    return `<text x="${x}" y="${y}" text-anchor="middle" font-size="${name}" font-weight="700" ${halo} ${extra}>${t}</text>`;
+  };
+  for (const m of o.marks) {
+    const s = Math.max(26, u * 1.6), x = X(m.x), y = Y(m.y), low = m.y < -8, t = [cap(m.n)].concat(o.coords ? pt(m) : []);
+    h += `<use href="#a-${m.n.replace(' ', '-')}" x="${x - s / 2}" y="${y - s * .95}" width="${s}" height="${s}"/><circle cx="${x}" cy="${y}" r="${Math.max(3, u * .16)}" fill="#2b2013" stroke="#fff" stroke-width="1.500"/>`;
+    t.forEach((s2, k) => { h += label(m, low ? y - s - 3 - (t.length - 1 - k) * name : y + name * (1.1 + k), s2); });
+  }
+  (o.digs || []).forEach(([x, y]) => { const r = u * .24; h += `<path d="M${X(x) - r} ${Y(y) - r}l${2 * r} ${2 * r}m0 ${-2 * r}l${-2 * r} ${2 * r}" stroke="#7a5a2a" stroke-width="3" stroke-linecap="round"/>`; });
+  if (o.chest) { const s = Math.max(30, u * 1.9), x = X(o.chest.x), y = Y(o.chest.y); h += `<g transform="translate(${x} ${y})"><g class="${o.pop ? 'pop' : ''}"><use href="#a-treasure" x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}"/></g></g>`; }
+  if (o.pin) {
+    const x = X(o.pin.x), y = Y(o.pin.y);
+    h += `<path d="M${x} ${y}V${Y(0)}M${x} ${y}H${X(0)}" stroke="#bf2f1d" stroke-width="2.500" stroke-dasharray="6 5"/><circle cx="${x}" cy="${y}" r="${Math.max(11, u * .55)}" fill="#bf2f1d" fill-opacity=".18" stroke="#bf2f1d" stroke-width="3"/><circle cx="${x}" cy="${y}" r="3.500" fill="#bf2f1d"/>`;
+    if (o.tag) {
+      const t = pt(o.pin), tw = t.length * name * .56 + 14, th = name * 1.6, tx = Math.max(2, Math.min(w - tw - 2, x - tw / 2)), ty = o.pin.y > 7 ? y + u * .8 : y - u * .8 - th;
+      h += `<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="8" fill="#bf2f1d"/><text x="${tx + tw / 2}" y="${ty + th * .7}" text-anchor="middle" font-size="${name}" font-weight="800" fill="#fff">${t}</text>`;
+    }
+  }
+  box.innerHTML = `<svg width="${w}" height="${w}" viewBox="0 0 ${w} ${w}" role="img" aria-label="Island map from −10 to 10. ${o.marks.map(m => `${cap(m.n)} at ${pt(m)}`).join('. ')}" font-family="inherit">${h}</svg>`;
+}
+function onMap(box, fn) {
+  let down = null;
+  const at = e => {
+    const r = box.getBoundingClientRect(), u = r.width / 22, lim = v => Math.max(-SIZE, Math.min(SIZE, Math.round(v))) || 0;   // || 0 turns -0 into 0
+    fn({x:lim((e.clientX - r.left) / u - 11), y:lim(11 - (e.clientY - r.top) / u)});
+  };
+  box.addEventListener('pointerdown', e => { down = e.pointerId; try { box.setPointerCapture(down); } catch (x) {} at(e); });
+  box.addEventListener('pointermove', e => { if (e.pointerId === down) at(e); });
+  for (const n of ['pointerup', 'pointercancel']) box.addEventListener(n, () => { down = null; });
+}
+const step = (p, d) => { const a = dirAxis(d), q = {...p}; q[a] = Math.max(-SIZE, Math.min(SIZE, q[a] + dirSign(d))); return q; };
+const arrows = ['left', 'up', 'down', 'right'].map(d => `<button data-d="${d}" aria-label="Move ${d}">${arrow(d)}</button>`).join('');
+
+/* ---------- Saved progress ---------- */
+const KEY = 'treasuremap.v1';
+const freshDraft = () => ({marks:[], T:null, clues:[], id:null});
+let S = load();
+function load() {
+  const s = {v:1, slots:LEVELS.map(() => Array(PER_LEVEL).fill(0)), open:{}, stats:{}, log:[], maps:[], draft:freshDraft(), nextId:1};
+  let text = null;
+  try { text = localStorage.getItem(KEY); } catch (e) {}
+  if (!text) return s;
+  try {
+    const o = JSON.parse(text);
+    s.slots = s.slots.map((r, l) => r.map((_, i) => int(o.slots?.[l]?.[i], 1, 3) ? o.slots[l][i] : 0));
+    for (const k in KINDS) { const t = o.stats?.[k]; if (t) s.stats[k] = {tried:+t.tried || 0, missed:+t.missed || 0}; }
+    s.log = (o.log || []).filter(x => x && x.clue).slice(0, 30);
+    s.maps = (o.maps || []).filter(m => m && int(m.id, 1, 1e9) && playable(m));
+    s.nextId = Math.max(0, ...s.maps.map(m => m.id)) + 1;
+    for (const k in o.open || {}) {
+      const g = o.open[k];
+      if (playable(g) && Array.isArray(g.digs) && Array.isArray(g.miss) && (!g.pin || onGrid(g.pin)) && g.path?.length > 1 && g.path.every(onGrid) && ['dig', 'bridge'].includes(g.phase)) s.open[k] = g;
+    }
+    const d = o.draft;
+    if (d && Array.isArray(d.marks) && d.marks.every(m => onGrid(m) && MARKS.includes(m.n)) && (!d.T || onGrid(d.T)) && Array.isArray(d.clues) && d.clues.every(c => c && (c.m == null || d.marks[c.m]))) s.draft = {...freshDraft(), ...d};
+  } catch (e) {
+    try { localStorage.setItem(KEY + '.unreadable', text); } catch (e2) {}   // keep a copy, never throw progress away
+  }
+  return s;
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+// Home-made maps are for sharing, so they never count in the parent view.
+function tally(kind, missed) { const t = S.stats[kind] ||= {tried:0, missed:0}; if (missed) t.missed++; else t.tried++; }
+
+/* ---------- Home ---------- */
+let G = null, showPts = false;
+function show(id) {
+  for (const s of ['home', 'play', 'make']) $(s).hidden = s !== id;
+  scrollTo(0, 0);
+  if (id === 'home') drawHome();
+}
+function nextUp() {
+  for (let l = 0; l < LEVELS.length; l++) for (let i = 0; i < PER_LEVEL; i++) if (!S.slots[l][i]) return [l, i];
+  for (const want of [1, 2]) for (let l = 0; l < LEVELS.length; l++) { const i = S.slots[l].indexOf(want); if (i >= 0) return [l, i]; }
+  return [4, Math.floor(Math.random() * PER_LEVEL)];
+}
+function drawHome() {
+  const w = Math.max(320, innerWidth), c = w / 2;
+  const put = (n, x, y, s) => `<use href="#a-${n.replace(' ', '-')}" x="${x - s / 2}" y="${y - s}" width="${s}" height="${s}"/>`;
+  $('art').innerHTML = `<svg width="100%" height="170" viewBox="0 0 ${w} 170" aria-hidden="true"><rect y="96" width="${w}" height="74" fill="#137a8c"/><path d="M0 112Q${w * .25} 104 ${w * .5} 112T${w} 112" stroke="#4fb0bd" stroke-width="3" fill="none"/>
+    <path d="M${c - 158} 140Q${c - 120} 92 ${c - 40} 96Q${c + 40} 74 ${c + 96} 100Q${c + 150} 108 ${c + 160} 140Q${c} 166 ${c - 158} 140Z" fill="#f7e0a3" stroke="#8fd0d3" stroke-width="6" paint-order="stroke"/><path d="M${c - 158} 140Q${c} 166 ${c + 160} 140Q${c + 156} 126 ${c + 140} 118Q${c + 60} 146 ${c - 158} 140Z" fill="#e6c678"/>
+    <path d="M${c - 84} 124Q${c - 30} 142 ${c + 2} 122T${c + 58} 126" stroke="#bf2f1d" stroke-width="4" stroke-dasharray="9 8" fill="none"/><path d="M${c + 68} 118l16 14m0-14l-16 14" stroke="#bf2f1d" stroke-width="6" stroke-linecap="round"/>
+    ${put('palm tree', c - 100, 122, 92)}${put('well', c - 28, 116, 48)}${put('tower', c + 112, 122, 84)}${w > 600 ? put('ship', c - 250, 130, 76) + put('ship', c + 262, 122, 54) : ''}</svg>`;
+  const [nl, ni] = nextUp(), any = S.slots.flat().some(Boolean);
+  $('goBtn').textContent = S.open[`${nl}.${ni}`] || any ? 'Keep exploring' : 'Start exploring';
+  $('levels').innerHTML = LEVELS.map((L, l) => `<section class="level"><h2>Level ${l + 1}: ${L.name}</h2><p>${isOpen(S.slots, l, 0) ? L.tip : `Opens when you cross the last bridge in Level ${l}.`}</p><div class="isles">` +
+    S.slots[l].map((st, i) => {
+      const open = isOpen(S.slots, l, i);
+      return (i ? `<i class="${S.slots[l][i - 1] ? 'on' : ''}"></i>` : '') + `<button data-l="${l}" data-i="${i}" ${open ? '' : 'disabled'} class="${l === nl && i === ni ? 'now' : ''}" aria-label="Level ${l + 1}, island ${i + 1}, ${st ? `${st} of 3 stars` : open ? 'ready' : 'locked'}">${i + 1}${st ? starRow(st, 16) : ''}</button>`;
+    }).join('') + '</div></section>').join('') +
+    `<section class="level"><h2>Level 6: Make your own map</h2><p>Hide a treasure and write true clues for someone else to solve.</p>` +
+    S.maps.map(m => `<div class="mapRow"><button data-play="${m.id}">Play Map ${m.id}</button><button data-edit="${m.id}">Change</button><button data-del="${m.id}">Delete</button></div>`).join('') +
+    `<button class="go" id="mkBtn">${S.draft.marks.length || S.draft.T ? 'Keep making my map' : 'Make a map'}</button></section>`;
+}
+$('levels').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const map = k => S.maps.find(m => m.id === +b.dataset[k]);
+  if (b.dataset.l) start(+b.dataset.l, +b.dataset.i);
+  else if (b.dataset.play) startMap(map('play'));
+  else if (b.dataset.edit) {
+    const m = map('edit'), go = () => { S.draft = JSON.parse(JSON.stringify({id:m.id, marks:m.marks, T:m.T, clues:m.clues})); save(); openMaker(); };
+    if (S.draft.id !== m.id && (S.draft.marks.length || S.draft.T)) ask('You have a map you haven’t saved', `Changing Map ${m.id} will throw away the unsaved one.`, 'Throw it away', go); else if (S.draft.id === m.id) openMaker(); else go();
+  } else if (b.dataset.del) {
+    const m = map('del');
+    ask(`Delete Map ${m.id}?`, 'It can’t be brought back.', 'Delete it', () => { S.maps = S.maps.filter(x => x !== m); delete S.open['m' + m.id]; if (S.draft.id === m.id) S.draft = freshDraft(); save(); drawHome(); });
+  } else if (b.id === 'mkBtn') openMaker();
+});
+
+/* ---------- Playing an island ---------- */
+function start(l, i) { begin(`${l}.${i}`, () => makePuzzle(l, i), l === 0); }
+function startMap(m) { begin('m' + m.id, () => ({...JSON.parse(JSON.stringify({marks:m.marks, T:m.T, clues:m.clues})), id:m.id, path:makePath(1, m.T, m.marks)}), false); }
+function begin(key, make, pts) {
+  G = S.open[key] || (S.open[key] = {...make(), pin:null, digs:[], miss:[], phase:'dig', tries:0});
+  G.key = key; G.typed = ''; G.note = ''; showPts = pts; save();
+  show('play'); draw();
+  if (!S.slots[0][0] && !G.digs.length && key === '0.0') howTo();
+}
+const mine = () => G.l != null;
+const last = () => { const d = G.digs[G.digs.length - 1]; return d && {x:d[0], y:d[1]}; };
+function draw(pop) {
+  const dig = G.phase === 'dig', L = last(), here = L && G.pin && same(L, G.pin);
+  $('play').classList.toggle('asking', !dig);
+  $('where').innerHTML = G.phase === 'bridge' ? `<span id="ans" aria-label="Your answer">${G.typed}</span> units` : mine() ? `Level ${G.l + 1}<br>Island ${G.i + 1}` : `Map ${G.id}`;
+  $('ptsBtn').innerHTML = (showPts ? 'Hide' : 'Show') + '<br>points'; $('ptsBtn').setAttribute('aria-pressed', showPts);
+  $('ptsBtn').style.visibility = dig || $('map').clientWidth > 300 ? '' : 'hidden';
+  drawMap($('map'), {marks:G.marks, coords:showPts && (dig || $('map').clientWidth > 300), quads:G.l === 0 || G.l === 1, seed:mine() ? G.l * 5 + G.i : G.id + 40,
+    digs:G.digs.filter(([x, y]) => dig ? !here || x !== L.x || y !== L.y : x !== G.T.x || y !== G.T.y), pin:dig && G.pin, tag:here,
+    chest:!dig && G.T, pop, path:(G.phase === 'done' || (G.phase === 'bridge' && G.tries > 0)) && G.path, built:G.phase === 'done'});
+  $('digPad').hidden = !dig; $('num').hidden = G.phase !== 'bridge'; $('after').hidden = G.phase !== 'done';
+  $('digBtn').disabled = !G.pin;
+  if (dig) {
+    let say = 'Read the clues, then tap the map where you think the treasure is.';
+    if (L) { const n = G.clues.filter(c => holds(c, G.marks, L)).length; say = `You dug at ${pt(L)}. ${n === 0 ? 'No clue is true there yet, and that helps too: every clue is telling you to move.' : `${n} of ${G.clues.length} clues ${n === 1 ? 'is' : 'are'} true there.`}`; }
+    if (G.note) say = G.note;
+    const top = $('panel').scrollTop;
+    $('panel').innerHTML = `<p class="say">${keep(say)}</p><ul class="clues">` + G.clues.map(c => {
+      const ok = L && holds(c, G.marks, L);
+      return `<li><b class="mark ${L ? ok ? 't' : 'f' : ''}">${L ? ok ? '✓ True' : '✗ False' : 'Clue'}</b><span>${keep(textOf(c, G.marks))}</span></li>`;
+    }).join('') + '</ul>';
+    $('panel').scrollTop = top;
+  } else {
+    const n = G.digs.length, st = starsFor(n), end = G.path[G.path.length - 1];
+    const q = G.path.length > 2 ? `The bridge goes from the treasure at ${pt(G.T)} to ${pt(G.path[1])}, then turns and ends at the dock at ${pt(end)}. How many units long is the whole bridge?`
+      : `The bridge goes from the treasure at ${pt(G.T)} to the dock at ${pt(end)}. How many units long is it?`;
+    $('panel').innerHTML = `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">${starRow(st, 28)}<p class="say" style="margin:0">Treasure found in ${n} ${n === 1 ? 'dig' : 'digs'}!</p></div>` +
+      (G.phase === 'done' ? `<p style="margin-top:8px">${keep(`${G.path.length > 2 ? legs(G.path).join(' + ') + ' = ' : ''}${units(pathLength(G.path))}. The bridge is built!`)}</p>`
+        : `<p style="margin-top:8px">${keep(q)}</p>${G.note ? `<p class="say">${keep(G.note)}</p>` : ''}`);
+    $('panel').scrollTop = G.note ? 9999 : 0;
+    $('nextBtn').textContent = !mine() ? 'Back to the maps' : G.l === 4 && G.i === 4 ? 'See all my islands' : 'Cross the bridge';
+  }
+}
+function movePin(p) {
+  if (G.phase !== 'dig' || (G.pin && same(G.pin, p))) return;
+  G.pin = p; G.note = ''; save(); draw();
+}
+function dig() {
+  const p = G.pin; if (!p) return;
+  if (G.digs.some(([x, y]) => x === p.x && y === p.y)) { G.note = `You already dug at ${pt(p)}. That one didn’t count again.`; return draw(); }
+  const first = !G.digs.length;
+  G.digs.push([p.x, p.y]); G.note = '';
+  G.clues.forEach((c, k) => {
+    if (!mine()) return;
+    if (first) tally(kindOf(c));
+    if (!holds(c, G.marks, p) && !G.miss[k]) {
+      G.miss[k] = true; tally(kindOf(c), true);
+      S.log.unshift({l:G.l, kind:kindOf(c), clue:textOf(c, G.marks), marks:[c.m, c.m2].filter(m => m != null).map(m => `${G.marks[m].n} ${pt(G.marks[m])}`).join(', '), at:pt(p)});
+    }
+  });
+  S.log.length = Math.min(S.log.length, 30);
+  const won = same(p, G.T);
+  if (won) G.phase = 'bridge';
+  save(); draw(won);
+  $('panel').scrollTop = 0;
+}
+function type(k) {
+  if (k === 'del') G.typed = G.typed.slice(0, -1);
+  else if (k !== 'ok') { if (G.typed.length < 2) G.typed = (G.typed === '0' ? '' : G.typed) + k; }
+  else if (G.typed) {
+    if (mine() && !G.tries) tally('bridge');
+    if (+G.typed === pathLength(G.path)) {
+      G.phase = 'done'; G.note = '';
+      if (mine()) S.slots[G.l][G.i] = Math.max(S.slots[G.l][G.i], starsFor(G.digs.length));
+      delete S.open[G.key];
+    } else {
+      if (mine() && !G.tries) {
+        tally('bridge', true);
+        S.log.unshift({l:G.l, kind:'bridge', clue:`How long is the bridge ${G.path.map(pt).join(' to ')}? (${pathLength(G.path)})`, marks:'', at:G.typed});
+      }
+      const p = G.path, [a, b] = p, s = a.x === b.x ? 'x' : 'y', bent = p.length > 2, t = G.typed;
+      G.tries++;
+      if (G.tries === 1) G.note = `Not ${t}. ${bent ? 'Find the length of each straight part, then add them.' : `Both ends have ${s} = ${num(a[s])}, so only ${other(s)} changes. How far is each end from the ${s}-axis?`} The dashed line may help.`;
+      else G.note = `Not ${t}. ` + (bent ? `First part: ${legHelp(a, b)} Second part: ${legHelp(b, p[2])} Then add the two parts.` : legHelp(a, b));
+      G.typed = '';
+    }
+    save();
+  }
+  draw();
+}
+$('digPad').innerHTML = arrows + '<button class="go" id="digBtn">Dig!</button>';
+$('digPad').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'digBtn') dig(); else movePin(step(G.pin || {x:0, y:0}, b.dataset.d));
+});
+$('num').innerHTML = ['1','2','3','4','5','6','7','8','9','0'].map(k => `<button data-k="${k}">${k}</button>`).join('') + '<button data-k="del" aria-label="Erase">⌫</button><button class="go" data-k="ok">Check</button>';
+$('num').addEventListener('click', e => { const b = e.target.closest('button'); if (b) type(b.dataset.k); });
+onMap($('map'), movePin);
+$('ptsBtn').onclick = () => { showPts = !showPts; draw(); };
+$('homeBtn').onclick = () => show('home');
+$('goBtn').onclick = () => start(...nextUp());
+$('nextBtn').onclick = () => {
+  if (!mine() || (G.l === 4 && G.i === 4)) return show('home');
+  G.i < PER_LEVEL - 1 ? start(G.l, G.i + 1) : start(G.l + 1, 0);
+};
+
+/* ---------- Making a map ---------- */
+let tool = 'well', tab = 0, mkNote = '', F = {t:'shift', m:0, d:'left', n:1, a:'x', axis:'x', q:1};
+const D = () => S.draft;
+function openMaker() { tab = 0; mkNote = ''; tool = D().marks[0]?.n || 'well'; show('make'); drawMaker(); }
+const toolAt = () => tool === 'treasure' ? D().T : D().marks.find(m => m.n === tool);
+// The form keeps every blank; a clue only needs the ones its wording uses
+const FORM = {
+  shift:['How far from a landmark', 'n', 'd', 'm'], line:['Lines up with a landmark', 'a', 'm'], side:['Side of an axis', 'd'], quad:['Quadrant', 'q'],
+  mirror:['Mirror point', 'm', 'axis', 'a'], far:['Same distance from an axis', 'axis', 'm'], dist:['Lines up, and this far away', 'a', 'm', 'n'],
+};
+const toClue = () => Object.fromEntries([['t', F.t], ...FORM[F.t].slice(1).map(k => [k, F[k]])]);
+function put(p) {
+  const d = D(), rest = d.marks.filter(m => m.n !== tool);
+  if (tool === 'treasure') {
+    if (d.marks.some(m => same(m, p))) { mkNote = 'A landmark is standing there. Hide the treasure at a different point.'; return drawMaker(); }
+    d.T = p;
+  } else {
+    const near = rest.find(m => !apart(m, p));
+    if (near) { mkNote = `That is a bit close to the ${near.n}. Give it more room so both names can be read.`; return drawMaker(); }
+    if (d.T && same(d.T, p)) { mkNote = 'Your treasure is hidden there. Pick a different point.'; return drawMaker(); }
+    const old = toolAt();
+    if (old) Object.assign(old, p);
+    else if (d.marks.length >= 5) { mkNote = 'Five landmarks is the most a map can hold. Take one off first.'; return drawMaker(); }
+    else d.marks.push({n:tool, ...p});
+  }
+  mkNote = ''; save(); drawMaker();
+}
+function removeTool() {
+  const d = D(), k = d.marks.findIndex(m => m.n === tool);
+  if (tool === 'treasure') d.T = null;
+  else if (k >= 0) {
+    const gone = d.clues.length;
+    d.marks.splice(k, 1);
+    d.clues = d.clues.filter(c => c.m !== k).map(c => c.m > k ? {...c, m:c.m - 1} : c);
+    if (d.clues.length < gone) mkNote = `Clues about the ${tool} were taken off too.`;
+  }
+  F.m = 0; save(); drawMaker();
+}
+function drawMaker() {
+  const d = D(), at = toolAt(), spots = d.clues.length ? fits(d.marks, d.clues) : [];
+  const wrong = d.T ? d.clues.filter(c => !holds(c, d.marks, d.T)).length : 0;
+  drawMap($('mkMap'), {marks:d.marks, coords:false, seed:(d.id || S.nextId) + 40, chest:d.T, dots:tab && spots, pin:!tab && at, tag:true});
+  $('tab0').setAttribute('aria-pressed', !tab); $('tab1').setAttribute('aria-pressed', !!tab);
+  $('mkPad').hidden = !!tab; $('mkSaveRow').hidden = !tab;
+  const ready = playable(d);
+  $('mkSave').disabled = !ready;
+  const top = $('mkPanel').scrollTop;
+  if (!tab) {
+    $('mkPanel').innerHTML = `<p class="say">${keep(mkNote || (at ? `${tool === 'treasure' ? 'Treasure' : cap(tool)}: ${pt(at)}` : `Tap the map to place the ${tool}.`))}</p><div class="chips">` +
+      ['treasure', ...MARKS].map(n => `<button data-tool="${n}" class="${n === tool ? 'sel' : (n === 'treasure' ? d.T : d.marks.some(m => m.n === n)) ? 'on' : ''}">${art(n, 38)}${cap(n)}</button>`).join('') + '</div>' +
+      `<div class="row" style="margin:0">${at ? `<button class="soft" id="mkRemove">Take off the ${tool}</button>` : ''}${d.marks.length || d.T ? '<button class="soft" id="mkClear">Start over</button>' : ''}</div>`;
+  } else if (!d.T || !d.marks.length) {
+    $('mkPanel').innerHTML = '<p class="say">First place the treasure and at least one landmark. Tap “1. Place”.</p>';
+  } else {
+    let say = mkNote;
+    if (!say) say = wrong ? `${wrong === 1 ? 'One clue is' : wrong + ' clues are'} not true any more. Take ${wrong === 1 ? 'it' : 'them'} off, or move things back.`
+      : !d.clues.length ? `Your treasure is at ${pt(d.T)}. Write 3 to 5 true clues.`
+      : spots.length > 1 ? `${spots.length} points fit your clues (the white dots). Add clues until only one fits.`
+      : ready ? 'Only one point fits. Your map is ready to save!' : `Only one point fits. Add ${3 - d.clues.length === 1 ? '1 more clue' : `${3 - d.clues.length} more clues`} so it can be checked.`;
+    const opts = (k, list) => `<select data-f="${k}" id="f-${k}" aria-label="${{t:'Kind of clue', n:'Number of units', d:'Direction', m:'Landmark', a:'Coordinate', q:'Quadrant', axis:'Axis'}[k]}">${list.map(([v, t]) => `<option value="${v}" ${String(F[k]) === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+    const blanks = {
+      n:() => Array.from({length:20}, (_, k) => [k + 1, units(k + 1)]), d:() => Object.entries(F.t === 'side' ? SIDES : THAN), m:() => d.marks.map((m, k) => [k, 'the ' + m.n]),
+      a:() => [['x', 'same x-coordinate'], ['y', 'same y-coordinate']], q:() => [1, 2, 3, 4].map(q => [q, 'Quadrant ' + ROMAN[q]]), axis:() => [['x', 'x-axis'], ['y', 'y-axis']],
+    };
+    $('mkPanel').innerHTML = `<p class="say">${keep(say)}</p><ul class="clues">` + d.clues.map((c, k) => { const ok = holds(c, d.marks, d.T); return `<li><b class="mark ${ok ? 't' : 'f'}">${ok ? '✓ True' : '✗ False'}</b><span>${keep(textOf(c, d.marks))}</span><button class="soft" data-off="${k}" aria-label="Take off this clue">✕</button></li>`; }).join('') + '</ul>' +
+      (d.clues.length < 5 ? `<div id="form">${opts('t', Object.entries(FORM).map(([k, v]) => [k, v[0]]))}${FORM[F.t].slice(1).map(k => opts(k, blanks[k]())).join('')}<output>${keep(textOf(toClue(), d.marks))}</output><button class="go" id="mkAdd">Add this clue</button></div>` : '');
+  }
+  $('mkPanel').scrollTop = top;
+}
+$('mkPad').innerHTML = arrows;
+$('mkPad').addEventListener('click', e => { const b = e.target.closest('button'); if (b) put(step(toolAt() || {x:0, y:0}, b.dataset.d)); });
+onMap($('mkMap'), p => { if (!tab) { const at = toolAt(); if (!at || !same(at, p)) put(p); } });
+$('mkPanel').addEventListener('change', e => { const k = e.target.dataset.f; if (!k) return; F[k] = ['n', 'm', 'q'].includes(k) ? +e.target.value : e.target.value; mkNote = ''; drawMaker(); });
+$('mkPanel').addEventListener('click', e => {
+  const b = e.target.closest('button'), d = D(); if (!b) return;
+  if (b.dataset.tool) { tool = b.dataset.tool; mkNote = ''; drawMaker(); }
+  else if (b.id === 'mkRemove') removeTool();
+  else if (b.id === 'mkClear') ask('Start this map over?', 'Everything on it will be cleared. Saved maps stay.', 'Start over', () => { S.draft = freshDraft(); tool = 'well'; mkNote = ''; save(); drawMaker(); });
+  else if (b.dataset.off) { d.clues.splice(+b.dataset.off, 1); mkNote = ''; save(); drawMaker(); }
+  else if (b.id === 'mkAdd') {
+    const c = toClue(), text = textOf(c, d.marks);
+    if (d.clues.some(k => textOf(k, d.marks) === text)) mkNote = 'You already have that clue.';
+    else if (!holds(c, d.marks, d.T)) mkNote = `That clue isn’t true for a treasure at ${pt(d.T)} yet.${c.m != null ? ` The ${d.marks[c.m].n} is at ${pt(d.marks[c.m])}.` : ''} What could you change?`;
+    else { d.clues.push(c); mkNote = ''; save(); }
+    drawMaker(); $('mkPanel').scrollTop = 0;
+  }
+});
+$('tab0').onclick = () => { tab = 0; mkNote = ''; drawMaker(); };
+$('tab1').onclick = () => { tab = 1; mkNote = ''; F.m = Math.min(F.m, Math.max(0, D().marks.length - 1)); drawMaker(); };
+$('mkHome').onclick = () => show('home');
+$('mkSave').onclick = () => {
+  const d = D(); if (!playable(d)) return;
+  const m = {id:d.id || S.nextId++, marks:d.marks, T:d.T, clues:d.clues}, k = S.maps.findIndex(x => x.id === m.id);
+  if (k >= 0) S.maps[k] = m; else S.maps.push(m);
+  delete S.open['m' + m.id]; S.draft = freshDraft(); save(); show('home');
+  card(`<h2>Map ${m.id} is ready!</h2><p>Hand over the iPad and let someone hunt for your treasure. It is in the Level 6 box.</p><div class="row"><button class="go" data-close>Done</button></div>`);
+};
+
+/* ---------- Cards and the parent view ---------- */
+let onYes = null;
+function card(html) { $('card').innerHTML = html; $('veil').hidden = false; $('card').scrollTop = 0; }
+function closeCard() { $('veil').hidden = true; onYes = null; }
+function ask(title, text, yes, fn) { card(`<h2>${title}</h2><p>${text}</p><div class="row"><button class="go" data-close>Keep it</button><button class="soft" data-yes>${yes}</button></div>`); onYes = fn; }
+const shield = {until:0};
+$('veil').addEventListener('click', e => {
+  if (Date.now() < shield.until) return;   // the finger lifting after a long press
+  if (e.target.closest('[data-yes]')) { const f = onYes; closeCard(); f(); }
+  else if (e.target === $('veil') || e.target.closest('[data-close]')) closeCard();
+});
+function howTo() {
+  card(`<h2>How to play</h2><p>Every clue is true for just one point: the treasure.</p><ul>
+    <li><b>Left and right</b> clues are only about x. <b>Higher and lower</b> clues are only about y.</li>
+    <li>The black dot under each landmark is its exact point.</li>
+    <li>Tap the map or use the arrows to aim. Then tap <b>Dig!</b></li>
+    <li>You will see your point and which clues are true there. Use the false ones to work out where to go next.</li>
+    <li>1 dig earns 3 stars, 2 or 3 digs earn 2, and more digs earn 1. Take all the time you want.</li></ul>
+    <div class="row"><button class="go" data-close>Let’s go</button></div>`);
+}
+$('howBtn').onclick = howTo;
+function parentView() {
+  const rows = Object.keys(KINDS).filter(k => S.stats[k]?.tried).sort((a, b) => S.stats[b].missed / S.stats[b].tried - S.stats[a].missed / S.stats[a].tried);
+  const missed = rows.filter(k => S.stats[k].missed), fine = rows.filter(k => !S.stats[k].missed);
+  card(`<h2>For parents</h2><p>${S.slots.flat().filter(Boolean).length} of ${LEVELS.length * PER_LEVEL} islands crossed, ${S.slots.flat().reduce((a, b) => a + b, 0)} stars. Maps made in Level 6 are not counted here.</p>
+    <h3>Clue types missed</h3>${missed.length ? `<ul>${missed.map(k => `<li><b>${KINDS[k]}</b><small>Missed ${S.stats[k].missed} of ${S.stats[k].tried}</small></li>`).join('')}</ul><p><small>A clue counts as missed once if any dig made it false. One dig in the wrong place can miss several clues, so look for the types that keep coming up.</small></p>` : `<p>${rows.length ? 'None so far.' : 'Nothing yet. This fills in as islands are played.'}</p>`}
+    ${fine.length ? `<h3>No mistakes yet</h3><p>${fine.map(k => KINDS[k]).join('; ')}.</p>` : ''}
+    ${S.log.length ? `<h3>Latest misses</h3><ul>${S.log.slice(0, 12).map(x => `<li>${esc(x.clue)}<small>Level ${x.l + 1}. ${x.marks ? esc(cap(x.marks)) + '. ' : ''}${x.kind === 'bridge' ? 'Answered' : 'Dug at'} ${esc(x.at)}</small></li>`).join('')}</ul>` : ''}
+    <div class="row"><button class="go" data-close>Close</button></div>`);
+}
+const hold = {};
+$('title').addEventListener('pointerdown', e => { hold.x = e.clientX; hold.y = e.clientY; clearTimeout(hold.t); hold.t = setTimeout(() => { shield.until = Date.now() + 1e9; parentView(); }, 900); });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { clearTimeout(hold.t); if (shield.until > Date.now() + 1e6) shield.until = Date.now() + 400; });
+addEventListener('pointermove', e => { if (Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 12) clearTimeout(hold.t); });
+addEventListener('contextmenu', e => e.preventDefault());
+
+const redraw = () => { if (!$('home').hidden) drawHome(); else if (!$('play').hidden) draw(); else drawMaker(); };
+addEventListener('resize', redraw);
+const wayOut = () => { $('allGames').hidden = !navigator.onLine; };
+addEventListener('online', wayOut); addEventListener('offline', wayOut); wayOut();
+show('home');
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
+</script>
+</body>
+</html>
