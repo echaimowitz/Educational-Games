@@ -10,5 +10,6 @@ A collection of browser-based learning games. Each game lives in its own folder 
 | [🧪 Potion Ratios](potion-ratios/) | Ratios, unit rates and scaling | 6 |
 | [🐹 Pet Shop Change](pet-shop-change/) | Decimals to hundredths (money and change) | 4–5 |
 | [⚖️ Balance Lab](balance-lab/) | Solving equations (two-step, and x on both sides) | 6–8 |
+| [🗺️ Four-Quadrant Treasure Map](treasure-map/) | Coordinate plane, negative numbers, absolute value | 6 |
 | [🧙‍♀️ Word Wizards](word-wizards/) | Spelling (weekly lists) | 2–8 |
 | [🦄 Unicorn Letter Land](unicorn-letters/) | Letters and letter sounds | Preschool |

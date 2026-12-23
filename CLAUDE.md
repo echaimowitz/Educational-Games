@@ -27,6 +27,7 @@ One folder per game, each with its own `index.html` and `README.md`:
 - `potion-ratios/`: Potion Ratios, ratios, unit rates and scaling for grade 6, one self-contained file plus a small offline helper (`sw.js`)
 - `pet-shop-change/`: Pet Shop Change, decimals to the hundredths place with money (totals and change) for grades 4 to 5, one self-contained file plus a small offline helper (`sw.js`)
 - `balance-lab/`: Balance Lab, solving equations on a balance scale for grades 6 to 8, one self-contained file plus a small offline helper (`sw.js`)
+- `treasure-map/`: Four-Quadrant Treasure Map, negative numbers on the coordinate plane for grade 6, one self-contained file plus a small offline helper (`sw.js`)
 
 The root `index.html` is the front page, with a button for every game, and the root `README.md` has a table of them. Add the new game to both when adding a game.
 
@@ -71,6 +72,10 @@ node pet-shop-change/tests/check.js
 
 ```bash
 node balance-lab/tests/check.js
+```
+
+```bash
+node treasure-map/tests/check.js
 ```
 
 The Unicorn Letter Land test covers only the Level 2 rules. Also open it in a browser, play one round of the game you changed, and confirm there are no console errors.
