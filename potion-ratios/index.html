@@ -67,7 +67,7 @@ table{width:100%;border-collapse:collapse;text-align:center;font-weight:700;font
 caption{font-size:15px;font-weight:800;padding:0 0 2px}
 th{font-size:13px;font-weight:700;padding:2px 1px}
 td{border-top:2px solid var(--line);padding:4px 1px}
-tr.live td{background:#e6dcf5}tr.win td{background:var(--gold)}
+td .of{white-space:nowrap}tr.live td{background:#e6dcf5}tr.win td{background:var(--gold)}
 tr.new td{animation:fade 1s}
 @keyframes fade{from{background:var(--gold)}}
 #msg{grid-area:msg;color:#fff;font-size:17px;line-height:1.3;min-height:46px;display:grid;align-content:center;padding:0 4px}
@@ -118,15 +118,24 @@ tr.new td{animation:fade 1s}
 }
 /* Phones held sideways: the recipe sits beside Home */
 @media (max-height:480px) and (orientation:landscape){
-  #play{gap:6px 12px;grid-template:"top order msg" auto "top order ctrl" auto "stage stage ctrl" 1fr / auto minmax(0,1fr) minmax(0,1.15fr)}
+  #play{gap:6px 12px;grid-template:"top order ctrl" auto "msg msg ctrl" auto "stage stage ctrl" 1fr / auto minmax(0,1fr) minmax(332px,1.15fr)}
+  #play[data-kind=mix]{grid-template:"top order ctrl" auto "stage stage ctrl" auto "stage stage msg" 1fr / auto minmax(0,1fr) minmax(332px,1.15fr)}#play[data-kind=mix] #msg{align-content:start}
+  #play[data-kind=shop]{grid-template:"top msg ctrl" auto "stage stage ctrl" 1fr / auto minmax(0,1fr) minmax(332px,1.15fr)}#play[data-kind=shop] #order{display:none}
   #top{align-items:start}#top div{display:none}#msg{font-size:15px;line-height:1.2}
   #order{padding:6px 10px}#order p{font-size:15px;line-height:1.2;margin:2px 0}.recipe{font-size:17px;gap:0 7px}.recipe small{font-size:13px}
-  #stage{grid-template-columns:minmax(0,2fr) minmax(0,3.8fr);gap:8px;align-items:start}#pot svg{max-height:150px}
+  #stage{grid-template-columns:minmax(0,1.5fr) minmax(0,3.8fr);gap:8px;align-items:start}#pot svg{max-height:150px}
   #table{padding:4px}table{font-size:15px}caption{display:none}th{font-size:11.5px}td{padding:2px 0}
   .shop{padding:3px;border-top-width:6px;font-size:14px}.shop b{font-size:17px}#pot .shops{gap:6px}
-  #ctrl{gap:4px}.row{padding:2px 4px}
+  #ctrl{gap:4px}.row{padding:1px 3px;gap:4px}
 }
-@media (max-width:559px) and (max-height:600px) and (orientation:portrait){#ctrl{gap:4px}.row{padding:1px 4px}#play{gap:6px}}
+@media (max-width:700px) and (max-height:480px) and (orientation:landscape){td .of{display:none}}
+/* Small phones held upright. In the shops the message already asks each question, so the introduction makes room. */
+@media (max-width:559px) and (max-height:600px) and (orientation:portrait){
+  #play{gap:4px;padding-top:calc(4px + var(--st))}#ctrl{gap:3px;padding-top:3px}.row{padding:0 4px}
+  #msg{font-size:15px;line-height:1.18}#order{padding:5px 12px}#order p{font-size:15px;line-height:1.18;margin:0}
+  td .of{display:none}#table{padding:2px 4px}td{padding:1px 0}th{padding:0 1px}#pad{gap:4px}
+  #play[data-kind=shop] #order{display:none}
+}
 
 /* Pop-up */
 #veil{position:fixed;inset:0;background:#160d26cc;z-index:9;display:grid;place-items:center;padding:calc(12px + var(--st)) 12px calc(12px + var(--sb))}
@@ -276,7 +285,7 @@ function cauldron({level, color, gold, line, bits = []}) {
   return `<svg viewBox="0 0 240 230" role="img" aria-label="Cauldron">
   <defs><radialGradient id="halo${id}"><stop offset=".3" stop-color="#ffe48a"/><stop offset="1" stop-color="#ffc83d" stop-opacity="0"/></radialGradient>
   <clipPath id="in${id}"><path d="M40 40H200Q226 180 120 184Q14 180 40 40Z"/></clipPath></defs>
-  ${gold ? '<circle class="glow" cx="120" cy="105" r="118" fill="url(#halo${id})"/>' : ''}
+  ${gold ? `<circle class="glow" cx="120" cy="105" r="118" fill="url(#halo${id})"/>` : ''}
   <path d="M64 176L46 216M176 176L194 216" stroke="#17101f" stroke-width="16" stroke-linecap="round"/>
   <path d="M28 36H212Q246 196 120 200Q-6 196 28 36Z" fill="#17101f"/><path d="M40 40H200Q226 180 120 184Q14 180 40 40Z" fill="#564a66"/>
   <g clip-path="url(#in${id})">${level > 0 ? `<rect y="${y}" width="240" height="200" fill="${color}"/><ellipse cx="120" cy="${y}" rx="110" ry="7" fill="#fff" opacity=".35"/>` : ''}
@@ -325,6 +334,7 @@ const plus = a => a.map(num).join(' + ');
 const to = a => a.map(num).join(' to ');
 function setup() {
   const {P, s, i} = G, names = r => r.map((x, n) => `<span>${icon(n)} ${num(x)} <small>${r.length > 2 ? ING[n].short : ING[n].name}</small></span>`).join('<span>to</span>');
+  $('play').dataset.kind = P.kind;
   $('where').textContent = `Level ${levelOf(i) + 1}: ${LEVELS[levelOf(i)].name}`;
   $('what').textContent = `Potion ${i + 1} of 12`;
   let h = '';
@@ -380,7 +390,7 @@ function draw(fresh) {
     if (G.won) { ks.push(T.k, ...helpRows(T.k)); if (Number.isInteger(T.k) && T.k < 4) ks.push(T.k + 1); }
     ks = ks.sort((x, y) => x - y).filter((x, n, a) => !n || x - a[n - 1] > 1e-6);
     rows = ks.map(k => row('×' + num(k), times(T.r, k), num(sum(T.r) * k), G.won && Math.abs(k - T.k) < 1e-6 ? 'win' : fresh === k ? 'new' : ''));
-    if (!G.won) rows.push(row('In pot', G.a, P.kind === 'fill' ? `${num(t)} of ${num(s.size)}` : num(t), 'live'));
+    if (!G.won) rows.push(row('In pot', G.a, P.kind === 'fill' ? `${num(t)} <span class="of">of ${num(s.size)}</span>` : num(t), 'live'));
   }
   $('table').innerHTML = `<table><caption>Ratio table</caption><thead><tr><th>${P.kind === 'mix' ? 'Potion' : 'Batches'}</th>${heads(T.r.length)}<th>all<br>scoops</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
