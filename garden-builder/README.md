@@ -21,7 +21,8 @@ There is no timer and no speed score. The plot is widened where needed so small 
 | 4 | Three digits by two digits (grade 5 stretch) |
 
 - Each level has six gardens. The next level opens after five are grown without a hint. Wrong answers do not count against this.
-- The first two gardens in a level use digits up to 5; the rest use digits up to 9. No number contains a zero.
+- The first two gardens in a level use digits up to 5; the rest use digits up to 9.
+- In Levels 3 and 4, the last two gardens have a zero in the middle of the three-digit number, such as 305 × 4. It splits into just 300 and 5, and the game explains that the 0 means there are no tens. No other garden uses a zero.
 - Any garden can be grown again with new numbers. Growing a sprout (a garden that used a hint) again without the hint turns it into a flower.
 - **Hint** shows where the first line goes. It asks first, because that garden will not count toward the five.
 
