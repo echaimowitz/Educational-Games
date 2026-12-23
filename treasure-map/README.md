@@ -57,6 +57,16 @@ Place the treasure and up to five landmarks, then write 3 to 5 clues. The game o
 
 Press and hold the title on the home screen for about one second. It lists the clue types missed, how often, and the latest misses with the point that was dug. Maps made in Level 6 are not counted.
 
+## Players and the Save button
+
+- Up to 8 players can share the game, and each has their own progress. The button with the player's name at the top of the home screen changes player. With two or more players, the game asks who is playing at the start of a visit.
+- The list of names is shared by Garden Builder, Potion Ratios, Pet Shop Change, Balance Lab, Treasure Map and Unicorn Letter Land. A name typed in one is there in the others. Names stay on the device.
+- **Save** saves right away. The game also saves by itself.
+- Progress from before there were players is kept. The game asks once whose it is.
+- **Change players** can change a name or face, or remove a player. Removing only hides them: their progress is kept, and **Bring back** returns it.
+- In the browser, the names are under `edugames.players`. The first player here uses `treasuremap.v1`. Other players use `treasuremap.v1.p.` and their id.
+- Maps made in Level 6 belong to the player who made them. To let someone else solve one, hand over the iPad without changing player.
+
 ## Files and saving
 
 - `index.html` is the whole game. It uses nothing from the internet.

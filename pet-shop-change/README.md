@@ -65,6 +65,15 @@ Press and hold the shop sign on the home screen for about one second. It lists h
 
 It also shows days finished and the ten latest wrong amounts.
 
+## Players and the Save button
+
+- Up to 8 players can share the game, and each has their own progress. The button with the player's name at the top of the home screen changes player. With two or more players, the game asks who is playing at the start of a visit.
+- The list of names is shared by Garden Builder, Potion Ratios, Pet Shop Change, Balance Lab, Treasure Map and Unicorn Letter Land. A name typed in one is there in the others. Names stay on the device.
+- **Save** saves right away. The game also saves by itself.
+- Progress from before there were players is kept. The game asks once whose it is.
+- **Change players** can change a name or face, or remove a player. Removing only hides them: their progress is kept, and **Bring back** returns it.
+- In the browser, the names are under `edugames.players`. The first player here uses `petshopchange.v1`. Other players use `petshopchange.v1.p.` and their id.
+
 ## Files and saving
 
 - `index.html` is the whole game. It uses nothing from the internet.

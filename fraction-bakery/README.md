@@ -65,6 +65,7 @@ Press and hold the Fraction Bakery title for about one second. For each player i
 
 ## Files and saving
 
+- **Save** on the map and during orders saves right away. The game also saves by itself.
 - `index.html` is the whole game. It uses nothing from the internet.
 - `sw.js` is optional. When the game is on a website, it keeps a copy on the device so the game opens offline.
 - Progress is saved in the browser under `fractionbakery.v1`, separate from the other games. If a save cannot be read, a copy is kept under `fractionbakery.v1.unreadable`.

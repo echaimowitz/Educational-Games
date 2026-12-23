@@ -4,6 +4,8 @@ A collection of browser-based learning games. Each game lives in its own folder 
 
 **Not sure how to play?** Tap a game's name below. Its page starts with short **How to play** steps and tips for getting unstuck. The same help is inside each game, under the **How to play** button.
 
+**Sharing an iPad?** Every game has separate players, each with their own saved progress, and a **Save** button.
+
 | Game | Subject | Grades |
 |---|---|---|
 | [🌈 Math Quest: Rainbow Realms](math-quest/) | Math | 4–8 |

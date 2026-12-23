@@ -59,6 +59,7 @@ Typing games use the app's **own keyboard**, so the iPad's autocorrect and word 
 
 ## Saving
 
+- **💾 Save** at the top of the screen saves right away. The game also saves by itself.
 - **Each player's words are saved in her player profile**, together with her gems. They stay until someone taps **🗓️ Start a new week** (or deletes the player).
 - The editor **saves as you type**. Leaving it any way (Back, closing the app) keeps the changes, and a half-typed list is kept too.
 - Progress (test-ready stars, badges) is saved after every answer.

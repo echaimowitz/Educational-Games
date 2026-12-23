@@ -109,7 +109,7 @@
     return `<div class="topbar">
       <button class="btn ghost" data-act="${back || 'players'}">${back ? '⬅ Back' : '👥 Players'}</button>
       <div class="who"><span class="avatar sm">${p ? p.avatar : ''}</span> ${p ? esc(p.name) : ''}</div>
-      <div class="gems">💎 ${p ? p.gems : 0}</div>
+      <div class="topbar-right">${p ? '<button class="btn ghost save-btn" data-act="save-now" title="Save my progress">💾 Save</button>' : ''}<div class="gems">💎 ${p ? p.gems : 0}</div></div>
     </div>`;
   }
   function addGems(n) { if (n > 0) updateProfile(cur, (p) => { p.gems += n; p.lifetimeGems = (p.lifetimeGems || 0) + n; }); }
@@ -521,6 +521,11 @@
       case 'choose': cur = arg; reloadPlayer(); return me().wi == null ? renderThemes() : renderHome();
       case 'themes': return renderThemes();
       case 'set-theme': me().wi = +arg; save(); sfx.win(); return renderHome();
+      case 'save-now': {
+        if (edit) { clearTimeout(persistTimer); persistEdit(); }
+        save();
+        return toast(!saveFailed ? '💾 <b>Saved!</b><br>Your words and stars also save by themselves.' : '⚠️ <b>Could not save</b> in this browser.<br>Ask a grown-up to turn off Private Browsing.');
+      }
       case 'home': if (edit) { clearTimeout(persistTimer); persistEdit(); edit = null; } return renderHome();
       case 'edit': if (edit) { clearTimeout(persistTimer); persistEdit(); edit = null; } return renderEditList();
       case 'lookup': return lookupAll();
