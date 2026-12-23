@@ -4,6 +4,8 @@ Equivalent fractions and comparing fractions, for grades 4 to 5.
 
 ## How to play
 
+These steps are also in the game: tap **How to play** on the first screen and on the map.
+
 1. Tap **Add a baker** and choose a name and an animal.
 2. Tap a bakery on the street, then **Start baking**.
 3. Read what the customer wants, such as 2/4 of a cake.

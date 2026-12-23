@@ -180,8 +180,27 @@
       <h2 class="on-bg">Who's practicing?</h2>
       <div class="grid profiles">${ps.map((p) => { const n = (spellingOf(p).words || []).length; return `<button class="profile card" data-act="choose" data-arg="${p.id}"><span class="avatar">${p.avatar}</span><span class="pname">${esc(p.name)}</span><span class="pmeta">${n ? `📝 ${n} words this week` : 'No words yet'} · 💎 ${p.gems}</span></button>`; }).join('')}
         <button class="profile card new" data-act="new-player"><span class="avatar">➕</span><span class="pname">New Player</span></button></div>
-      <div class="center menu-row"><a class="btn ghost" href="../index.html">🎮 All games</a><button class="btn ghost" data-act="settings">⚙️ For Grown-ups</button><a class="btn ghost" href="../math-quest/index.html">🌈 Math Quest</a></div>`, 'theme-home');
+      <div class="center menu-row"><a class="btn ghost" href="../index.html">🎮 All games</a><button class="btn ghost" data-act="how">❓ How to play</button><button class="btn ghost" data-act="settings">⚙️ For Grown-ups</button><a class="btn ghost" href="../math-quest/index.html">🌈 Math Quest</a></div>`, 'theme-home');
   }
+  // ---------------- HOW TO PLAY (the same steps are in README.md) ----------------
+  function renderHowTo() {
+    screen = 'how';
+    show(`<div class="topbar"><button class="btn ghost" data-act="players">⬅ Back</button></div>
+      <div class="card how"><h2>How to play</h2><ol class="rules">
+        <li>Tap your player, or <b>➕ New Player</b>. Then pick a world.</li>
+        <li>Tap <b>✏️ Add this week’s words</b> and type your spelling list, one word on each line. A grown-up can help.</li>
+        <li>Tap <b>✨ Look up words</b>, check the meanings, then tap <b>💾 Save</b>. Looking up words needs the internet.</li>
+        <li>Pick a game. <b>👀 Look · Cover · Write · Check</b> and <b>🎧 Hear & Type</b> are good ones to start with.</li>
+        <li>Spell a word right 3 times in a row from memory and it is <b>test-ready</b> ⭐.</li>
+        <li>When most words are test-ready, try <b>📝 Test Day</b>.</li></ol>
+      <h3>If you get stuck</h3><ul class="rules">
+        <li>Tap <b>🔊 Say it</b> to hear the word again, or <b>🐢 Slowly</b> to hear it slower.</li>
+        <li>Tap <b>🗣️ In a sentence</b> or <b>📖 Meaning</b> for a clue. Test Day gives less help, just like a real test.</li>
+        <li>Tap <b>📚 My Words</b> to study the list before playing.</li>
+        <li>No sound? Turn up the volume on the iPad.</li></ul>
+      <div class="center"><button class="btn big primary" data-act="players">Let’s go!</button></div></div>`, 'theme-home');
+  }
+
   let draft = { name: '', avatar: '🦄', grade: 4 };
   function renderNewPlayer() {
     screen = 'new-player';
@@ -494,6 +513,7 @@
     if (WW.games && WW.games.route(act, arg, el)) return;
     switch (act) {
       case 'players': if (edit) { clearTimeout(persistTimer); persistEdit(); edit = null; } return renderPlayers();
+      case 'how': return renderHowTo();
       case 'new-player': draft = { name: '', avatar: '🦄', grade: 4 }; return renderNewPlayer();
       case 'draft-avatar': draft.avatar = arg; return renderNewPlayer();
       case 'draft-grade': draft.grade = +arg; return renderNewPlayer();

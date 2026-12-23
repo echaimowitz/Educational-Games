@@ -118,12 +118,14 @@ i.x{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:1.08
 #card li{padding:8px 0;border-top:1px solid #1c2b3a30}
 #card small{display:block;font-size:15px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important}}
+/* How to play card */
+#card .how ol,#card .how ul{margin:0 0 14px;padding-left:26px}#card .how ol{list-style:decimal}#card .how ul{list-style:disc}#card .how li{border:0;margin:0;padding:5px 0;font-size:18px;line-height:1.4}#card .how h3{margin:12px 0 4px;font-size:20px}
 </style>
 </head>
 <body>
 <main id="home">
   <h1 id="title">Balance Lab</h1>
-  <div id="goRow"><button class="go" id="goBtn"></button><a class="soft" id="allGames" href="../index.html">All games</a></div>
+  <div id="goRow"><button class="go" id="goBtn"></button><button class="soft" id="howBtn">How to play</button><a class="soft" id="allGames" href="../index.html">All games</a></div>
   <div id="levels"></div>
 </main>
 
@@ -582,6 +584,24 @@ function checkAnswer() {
   save(); draw(); $('stage').scrollTop = 0;
 }
 
+/* ---------- How to play. The same steps are in README.md ---------- */
+function howTo() {
+  card(`<h2>How to play</h2><div class="how"><ol>
+    <li>Tap the big button to start. Each box on the scale hides the same secret number, called <i>x</i>. Your job is to find it.</li>
+    <li>Choose a move, such as <b>Take away weight</b> or <b>Split into groups</b>.</li>
+    <li>Type how much for the left side and how much for the right side. Then tap <b>Do it</b>.</li>
+    <li>Do the same thing to both sides, or the scale will tip.</li>
+    <li>Keep going until one box is alone on one side. Then type what it weighs and tap <b>Check</b>.</li>
+    <li>Solve 5 puzzles to open the next level.</li></ol>
+  <h3>If you get stuck</h3><ul>
+    <li>Take away the plain number weights that sit with the boxes first. Then split into groups.</li>
+    <li>Boxes on both sides? Take away boxes until only one side has them.</li>
+    <li>A balloon pulls up. Add the same amount of weight to both sides to cancel it.</li>
+    <li>If the scale tips, nothing is lost. The move is undone and you can try again.</li>
+    <li>Tap <b>Start over</b> to begin the puzzle again. There is no clock.</li></ul></div>
+  <div class="row"><button class="go" data-close>Let’s go</button></div>`);
+}
+$('howBtn').onclick = howTo;
 /* ---------- Parent view ---------- */
 function card(h) { $('card').innerHTML = h; $('veil').hidden = false; $('card').scrollTop = 0; }
 function parentView() {

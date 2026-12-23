@@ -250,7 +250,25 @@
         <button class="card feature race" data-act="race-setup"><span class="fe">🏁</span><span><b>Race Mode</b>Take turns against the stopwatch. Fastest wins!</span></button>
         <button class="card feature daily" data-act="daily-board"><span class="fe">📅</span><span><b>Today's Scores</b>See who's winning the Daily Challenge</span></button>
       </div>
-      <div class="center menu-row"><a class="btn ghost" href="../index.html" style="text-decoration:none">🎮 All games</a><button class="btn ghost" data-act="settings">⚙️ For Grown-ups</button><a class="btn ghost" href="../word-wizards/index.html" style="text-decoration:none">🧙‍♀️ Word Wizards (spelling)</a></div>`);
+      <div class="center menu-row"><a class="btn ghost" href="../index.html" style="text-decoration:none">🎮 All games</a><button class="btn ghost" data-act="how">❓ How to play</button><button class="btn ghost" data-act="settings">⚙️ For Grown-ups</button><a class="btn ghost" href="../word-wizards/index.html" style="text-decoration:none">🧙‍♀️ Word Wizards (spelling)</a></div>`);
+  }
+
+  // ---------------- HOW TO PLAY (the same steps are in README.md) ----------------
+  function renderHowTo() {
+    screen = 'how';
+    show(`<div class="topbar"><button class="btn ghost" data-act="profiles">⬅ Back</button></div>
+      <div class="card how"><h2>How to play</h2><ol class="rules">
+        <li>Tap <b>➕ New Player</b>, choose a name, a picture and your grade, then tap <b>Start my quest! ✨</b></li>
+        <li>Tap a world on the map, then tap a mission.</li>
+        <li>New to the topic? Take the <b>📖 Lesson</b> first. It shows you how, step by step.</li>
+        <li>Answer 10 questions. Type your answer or tap the one you want. Six right earns a star.</li>
+        <li>Earn at least 1 star on every mission in a world to unlock its boss. Hit the boss 12 times with right answers to win back a color of the rainbow.</li></ol>
+      <h3>If you get stuck</h3><ul class="rules">
+        <li>Tap <b>💡 Hint</b> during a mission. It costs 2 gems 💎.</li>
+        <li>Read the steps shown after each answer, or go back to the <b>📖 Lesson</b>.</li>
+        <li>Timer too fast? A grown-up can slow it down or turn it off in <b>⚙️ For Grown-ups</b>.</li>
+        <li>Had to stop? Open the game again and tap <b>Continue ▶</b>.</li></ul>
+      <div class="center"><button class="btn big primary" data-act="profiles">Let’s go!</button></div></div>`, 'theme-home');
   }
 
   let draft = { name: '', avatar: '🦄', grade: 4 };
@@ -1152,6 +1170,7 @@
     switch (act) {
       case 'profiles': store.current = null; save(); return renderProfiles();
       case 'choose': store.current = arg; save(); return renderMap();
+      case 'how': return renderHowTo();
       case 'new-profile': draft = { name: '', avatar: '🦄', grade: 4 }; return renderNewProfile();
       case 'draft-avatar': draft.avatar = arg; return renderNewProfile();
       case 'draft-grade': draft.grade = +arg; return renderNewProfile();

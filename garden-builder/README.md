@@ -4,6 +4,8 @@ Multi-digit multiplication with the area model (partial products), for grades 4 
 
 ## How to play
 
+These steps are also in the game: tap **How to play** on the first screen.
+
 1. Tap **Plant my first garden**.
 2. Look at the two numbers on the sides of the garden, such as 23 and 14.
 3. Drag each dashed line to split a number into tens and ones: 23 becomes 20 and 3.

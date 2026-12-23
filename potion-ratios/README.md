@@ -4,6 +4,8 @@ Ratios and proportional reasoning for grade 6: equivalent ratios, unit rates and
 
 ## How to play
 
+These steps are also in the game: tap **How to play** on the first screen.
+
 1. Tap **Brew my first potion**.
 2. Read the recipe, such as 2 scoops of scales for every 3 scoops of moon drops.
 3. Tap **+** and **−** to put scoops in the cauldron. Keep the recipe's balance, and fill to the line.

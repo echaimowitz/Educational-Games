@@ -66,7 +66,7 @@ svg{display:block}
 .nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 6px}
 .nav>.soft,.nav>.btn{font-size:16px;padding:4px 6px}
 @media(min-width:620px){.nav{display:flex;justify-content:center;gap:12px}.nav>.soft,.nav>.btn{font-size:18px;padding:4px 18px}}
-@media(min-width:620px) and (max-width:760px){.nav{gap:8px}.nav>.soft,.nav>.btn{font-size:16px;padding:4px 9px}}
+@media(min-width:620px) and (max-width:880px){.nav{gap:6px}.nav>.soft,.nav>.btn{font-size:16px;padding:4px 8px;min-width:min-content}}
 .street{position:relative;display:grid;grid-template-columns:1fr 1fr;max-width:760px;margin:auto}
 .street>svg{position:absolute;inset:0;width:100%;height:100%}
 .shop{position:relative;background:none;padding:0 4px 14px;grid-column:1;border-radius:26px}
@@ -217,6 +217,8 @@ thead th{border:0}
 .miss{list-style:none;margin:0;padding:0}.miss li{padding:9px 0;border-top:1px solid #47203f26}
 .miss small{display:block;font-size:16px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* How to play card */
+#card .how ol,#card .how ul{margin:0 0 14px;padding-left:26px}#card .how ol{list-style:decimal}#card .how ul{list-style:disc}#card .how li{border:0;margin:0;padding:5px 0;font-size:18px;line-height:1.4}#card .how h3{margin:12px 0 4px;font-size:20px}
 </style>
 </head>
 <body>
@@ -594,7 +596,7 @@ const back = title => `<div class="bar">${btn('soft', 'map', 'Map')}<h2>${title}
 function who() {
   show('who', `<main id="who" class="page"><div class="wrap"><h1 class="logo" data-hold>Fraction Bakery</h1><p style="font-size:22px;font-weight:700">${S.players.length ? 'Who is baking today?' : 'Welcome! Add your first baker.'}</p>
     <div class="people">${S.players.map(p => btn('', 'play-as', animal(p.av, true) + esc(p.name), p.id)).join('')}${S.players.length < 8 ? btn('', 'add', `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="#ffc9dc"/><path d="M50 32V68M32 50H68" stroke="#c2255c" stroke-width="9" stroke-linecap="round"/></svg>Add a baker`) : ''}</div>
-    ${wayOut('btn')}</div><div class="parade">${[1,0,3,2].map(shopArt).join('')}</div></main>`);
+    <div class="row" style="justify-content:center">${btn('soft', 'how', 'How to play')}${wayOut('btn')}</div></div><div class="parade">${[1,0,3,2].map(shopArt).join('')}</div></main>`);
 }
 const inFrame = (() => { try { return self !== top; } catch (e) { return true; } })();
 const wayOut = cls => navigator.onLine && !inFrame ? `<a class="${cls}" href="../index.html">All games</a>` : '';
@@ -605,7 +607,7 @@ function map() {
   const wide = innerWidth / innerHeight > 1.1;
   const pts = wide ? 'M10 62C18 84 22 88 30 76S42 50 50 62S62 90 70 76S82 50 90 62' : 'M25 8C40 20 75 14 75 30S25 34 25 50S75 54 75 70S25 74 25 90';
   show('map', `<main id="map" class="page"><div class="top">${btn('me', 'who', animal(p.av, true), '', `aria-label="${esc(p.name)}. Change baker"`)}<h1 class="logo" data-hold>Fraction Bakery</h1>${coins(p.coins)}</div>
-    <div class="nav">${btn('soft', 'window', 'My window')}${S.set.board ? btn('soft', 'board', 'Leaderboard') : ''}${btn('soft', 'chal', 'Family challenge')}${btn('soft', 'settings', 'Settings')}${wayOut('btn')}</div>
+    <div class="nav">${btn('soft', 'window', 'My window')}${S.set.board ? btn('soft', 'board', 'Leaderboard') : ''}${btn('soft', 'chal', 'Family challenge')}${btn('soft', 'settings', 'Settings')}${btn('soft', 'how', 'How to play')}${wayOut('btn')}</div>
     <div class="street"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${pts}" fill="none" stroke="#f3dcb8" stroke-width="34" vector-effect="non-scaling-stroke" stroke-linecap="round"/><path d="${pts}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="14 14" vector-effect="non-scaling-stroke"/></svg>
     ${LEVELS.map((L, l) => { const ok = isOpen(p.lv, l), v = p.lv[l];
       return `<button class="shop${ok ? '' : ' no'}" data-a="sheet" data-v="${l}">${shopArt(l)}${ok ? '' : lock}<span class="sign">${L.name}${ok ? `<br>${stars(v.stars)}<small>${v.best ? 'Best score ' + v.best : 'New!'}</small>` : '<small>Locked</small>'}</span></button>`; }).join('')}
@@ -795,6 +797,22 @@ function form(p) {
   openCard(`<h2>${old ? 'Change baker' : 'New baker'}</h2><p style="margin:10px 0 6px"><label for="nm">First name or nickname</label></p><input id="nm" maxlength="14" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" value="${esc(F.name)}"><p id="nmsay" role="status" style="min-height:1.35em;font-size:16px;margin-top:4px"></p><p>Pick a face</p>
     <div class="faces">${ANIMALS.map((a, k) => btn(k === F.av ? 'on' : '', 'face', animal(k, true), k, `aria-label="${a}" aria-pressed="${k === F.av}"`)).join('')}</div><div class="row">${btn('go', 'form-ok', old ? 'Save' : 'Start baking')}${btn('soft', old ? 'parent' : 'close', 'Cancel')}</div>`);
 }
+/* The same steps are in README.md */
+function howTo() {
+  openCard(`<h2>How to play</h2><div class="how"><ol>
+    <li>Tap your baker, or <b>Add a baker</b> to choose a name and an animal.</li>
+    <li>Tap a bakery on the street, then <b>Start baking</b>.</li>
+    <li>Read what the customer wants, such as 2/4 of a cake.</li>
+    <li>Tap a cutter to choose how many equal slices to cut. Then tap the slices you want to give and tap <b>Serve</b>.</li>
+    <li>Sometimes a customer asks which fraction is bigger. Tap the bigger one, or <b>The same</b>.</li>
+    <li>Get 7 of the 8 orders right on the first try to open the next bakery.</li></ol>
+  <h3>If you get stuck</h3><ul>
+    <li>The cutter you want is in the wash? Use another one to make an equal amount. 1/2 of a cake is the same as 2/4.</li>
+    <li>Picked the wrong cutter? Tap <b>Cut again</b>. Tapped the wrong slice? Tap it once more.</li>
+    <li>After a miss, look at the striped part. It shows how much too big or too small your answer was.</li>
+    <li>After two misses on a cake order, the customer gives you a hint.</li></ul></div>
+  <div class="row">${btn('go', 'close', 'Let’s go')}</div>`);
+}
 function settings() {
   openCard(`<h2>Settings</h2>${toggle('sound', S.set.sound, 'Sounds', 'Little chimes and pops')}${toggle('board', S.set.board, 'Leaderboard', 'Show the Leaderboard button on the map')}<p style="margin-top:14px;font-size:16px">Grown-ups: press and hold the Fraction Bakery title for the parent view.</p><div class="row">${btn('go', 'close', 'Done')}</div>`);
 }
@@ -817,7 +835,7 @@ function parentView() {
 /* ---------- What each button does ---------- */
 const ACT = {
   map() { closeCard(); G = null; map(); },
-  who() { who(); }, window() { windowShop(); }, board() { board(); }, chal() { challenge(); }, settings() { settings(); }, close() { closeCard(); }, parent() { parentView(); },
+  who() { who(); }, window() { windowShop(); }, board() { board(); }, chal() { challenge(); }, settings() { settings(); }, how() { howTo(); }, close() { closeCard(); }, parent() { parentView(); },
   'parent-close'() { closeCard(); me() && screen === 'map' ? map() : who(); },
   'play-as'(id) { S.cur = id; save(); map(); },
   add() { form(); },
