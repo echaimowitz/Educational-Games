@@ -2,6 +2,23 @@
 
 Ratios and proportional reasoning for grade 6: equivalent ratios, unit rates and scaling.
 
+## How to play
+
+1. Tap **Brew my first potion**.
+2. Read the recipe, such as 2 scoops of scales for every 3 scoops of moon drops.
+3. Tap **+** and **−** to put scoops in the cauldron. Keep the recipe's balance, and fill to the line.
+4. Tap **Stir the potion** and look at the color. Gold means the balance is right.
+5. Not gold? Change the scoops and stir again.
+6. When the potion glows gold and is full, the next one opens. Getting it on the first try earns a star.
+
+**If you get stuck**
+
+- Red means too many scales. Blue means too many drops. Green means too many ferns.
+- Start small: make one batch of the recipe and stir it. Then add another batch, and another.
+- Look at the ratio table. It shows amounts that work.
+- In the shop puzzles, find the price of one ounce at each shop first.
+- Take your time. There is no clock.
+
 ## How a potion works
 
 1. The recipe is a ratio, such as 2 scoops of dragon scales to 3 scoops of moon drops. The cauldron holds a different amount, such as 10 scoops.

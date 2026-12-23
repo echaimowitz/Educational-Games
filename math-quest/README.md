@@ -4,6 +4,21 @@ A math adventure for grades 4–8. The Rainbow Crown has shattered, and its seve
 
 ## How to play
 
+1. Tap **➕ New Player**, choose a name, a picture and your grade, then tap **Start my quest! ✨**
+2. Tap a world on the map, then tap a mission.
+3. New to the topic? Take the **📖 Lesson** first. It shows you how, step by step.
+4. Answer 10 questions. Type your answer or tap the one you want. Six right earns a star.
+5. Earn at least 1 star on every mission in a world to unlock its boss. Hit the boss 12 times with right answers to win back a color of the rainbow.
+
+**If you get stuck**
+
+- Tap **💡 Hint** during a mission. It costs 2 gems 💎.
+- Read the steps shown after each answer, or go back to the **📖 Lesson**.
+- Timer too fast? A grown-up can slow it down or turn it off in **⚙️ For Grown-ups**.
+- Had to stop? Open the game again and tap **Continue ▶**.
+
+## Opening the game
+
 Open `index.html` in any web browser (double-click it). Nothing needs to be installed. It works on tablets, phones, laptops and desktops, with an on-screen keypad for touch and full keyboard support.
 
 To play on an iPad or share a link, host it free with **GitHub Pages**: in the repo go to *Settings → Pages*, choose the branch and `/ (root)`, and the game will be at `https://<your-username>.github.io/Educational-Games/math-quest/`.
