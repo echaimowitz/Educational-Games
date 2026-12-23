@@ -566,7 +566,7 @@ h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spaci
       <h3>Level 2: letters still being missed</h3>
       <div class="lgrid" id="pL2Miss" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"></div>
       <p id="pL2Sum"></p>
-      <p>A letter is listed if it was missed in any of its last 3 tries. Only the first tap counts as a try. A letter is learned, and earns its unicorn, after a right first tap in 3 separate sessions. Little letters start when all 26 big letters are learned.</p>
+      <p>A letter is listed if it was missed in any of its last 3 tries. Only the first tap counts as a try. A letter is learned, and earns its unicorn, after a right first tap in 3 separate sessions. Sessions are separate if they are on different days or at least an hour apart. Little letters start when all 26 big letters are learned.</p>
     </div>
     <div class="psec">
       <h3>Level 1: letter progress</h3>
@@ -1472,13 +1472,19 @@ const L2MIRROR='bdpq';                 // learned one at a time
 const L2LOOK=[L2MIRROR,'il'];          // never on screen together until both are learned
 const L2NEED=3,L2FOCUS=5,L2NEW=3,L2EASY=3;
 const L2SOFT=270,L2HARD=288;           // seconds: no new question, and stop. Leaves time for the goodbye before 5:00
-const L2RESUME=30*60000,L2DAY=86400000;
+const L2RESUME=30*60000,L2BREAK=60*60000,L2DAY=86400000;
 const L2GAP=[1,1,2,4,10,21];           // days until a letter is due again, by credits
 const l2Low=k=>k===k.toLowerCase();
-function l2Fix(d){d=d||{};d.n=d.n||0;d.letters=d.letters||{};d.cur=d.cur||null;return d;}
+function l2Fix(d){d=d||{};d.n=d.n||0;d.at=d.at||0;d.letters=d.letters||{};d.cur=d.cur||null;return d;}
 const l2Learned=(d,k)=>!!d.letters[k]&&d.letters[k].credits>=L2NEED;
 const l2LowOpen=d=>L2ORDER.every(b=>l2Learned(d,b.toUpperCase()));
 const l2Missed=(d,k)=>!!d.letters[k]&&d.letters[k].hist.slice(-3).includes(0);
+// Starts play. It is a new session only on a new day or after an hour's break; sooner than that she can
+// play again, but it counts as the same session, so no letter earns a second credit. d.at: when she last played.
+function l2Start(d,now){
+  if(!d.n||now-d.at>=L2BREAK||new Date(now).toDateString()!==new Date(d.at).toDateString())d.n++;
+  d.at=now;
+}
 // Records a first tap. Returns true at the moment the letter becomes learned.
 function l2Answer(d,k,ok,now){
   const r=d.letters[k]||(d.letters[k]={right:0,miss:0,last:0,hist:[],credits:0,creditIn:0});
@@ -1571,9 +1577,10 @@ function l2Knows(k){const m=S.mastery[k];return !!m&&m.c>=5&&m.c/(m.c+m.w)>=.75;
 function l2Begin(){
   l2Stop();
   const d=L2(),now=Date.now(),c=d.cur;
-  // Leaving and coming straight back carries on with the same session, so it cannot count twice.
+  l2Start(d,now);
+  // Leaving and coming straight back carries on with the same questions.
   if(!(c&&c.q.length&&now-c.at<L2RESUME&&c.used<L2SOFT-15)){
-    d.n++;const q=l2Plan(d,now,Math.random,l2Knows);
+    const q=l2Plan(d,now,Math.random,l2Knows);
     d.cur={at:now,used:0,q,done:0,total:q.length,won:[]};
   }
   save();
@@ -1585,7 +1592,7 @@ function l2Stop(){l2tok++;if(G)clearInterval(G.clock);G=null;}
 function l2Tick(){
   const now=Date.now(),dt=Math.min(1000,Math.max(0,now-G.last));G.last=now;
   if(document.hidden)return;
-  const c=L2().cur;c.used+=dt/1000;c.at=now;
+  const d=L2(),c=d.cur;c.used+=dt/1000;c.at=d.at=now;
   if(c.used>=L2HARD)l2Bye();
 }
 function l2Meter(){const c=L2().cur;$('#l2meter').innerHTML=rainbowArcs(Math.min(6,Math.floor(c.done/c.total*7)));}

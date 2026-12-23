@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const code = html.split('/* L2-START')[1].split('/* L2-END */')[0].replace(/^[\s\S]*?\*\//, '');
-const M = new Function(code + ';return {L2ORDER,L2DAY,L2SOFT,L2HARD,l2Fix,l2Learned,l2LowOpen,l2Missed,l2Answer,l2InPlay,l2Pick,l2Plan,l2Choices}')();
+const M = new Function(code + ';return {L2ORDER,L2DAY,L2SOFT,L2HARD,l2Fix,l2Start,l2Learned,l2LowOpen,l2Missed,l2Answer,l2InPlay,l2Pick,l2Plan,l2Choices}')();
 const up = M.L2ORDER.map(c => c.toUpperCase()), no = () => false, T0 = 1.8e12;
 const learn = (d, keys, t = T0) => { for (let i = 0; i < 3; i++) { d.n++; keys.forEach(k => M.l2Answer(d, k, true, t)); } };
 
@@ -20,6 +20,17 @@ d.n = 2; M.l2Answer(d, 'B', false, T0); M.l2Answer(d, 'B', true, T0);
 d.n = 3; assert(M.l2Answer(d, 'B', true, T0)); assert(M.l2Learned(d, 'B'));
 d.n = 4; assert(!M.l2Answer(d, 'B', false, T0)); assert(M.l2Learned(d, 'B') && M.l2Missed(d, 'B'));
 assert.deepStrictEqual([d.letters.B.right, d.letters.B.miss, d.letters.B.last], [4, 2, T0]);
+
+// Sessions are separate only on a new day or after an hour's break since she last played
+const noon = new Date(2027, 0, 5, 12).getTime(), MIN = 60000;
+d = M.l2Fix(null);
+const play = t => { M.l2Start(d, t); M.l2Answer(d, 'B', true, t); return d.letters.B.credits; };
+assert.strictEqual(play(noon), 1);
+assert.strictEqual(play(noon + 59 * MIN), 1);   // too soon
+assert.strictEqual(play(noon + 118 * MIN), 1);  // still under an hour since she last played
+assert.strictEqual(play(noon + 178 * MIN), 2);  // an hour's break
+assert.strictEqual(play(new Date(2027, 0, 5, 23, 50).getTime()), 3);
+const n = d.n; M.l2Start(d, new Date(2027, 0, 6, 0, 5).getTime()); assert.strictEqual(d.n, n + 1); // new day
 
 // Missed letters and letters not seen lately fill most of a session, known ones the rest
 d = M.l2Fix(null); learn(d, up.slice(0, 10)); d.n++;

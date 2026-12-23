@@ -18,7 +18,7 @@ Letters come in phonics order (s a t p → i n m d → g o c k → e u r h → b
 - Everything is spoken. There are no written instructions.
 - A session is about 10 to 16 questions and stops before 5 minutes, ending with a goodbye. Leaving and coming back within 30 minutes carries on with the same session.
 - Each session has 5 practice letters (missed, not seen lately, or new; usually no more than 3 new), each asked twice, plus up to 3 letters she knows.
-- A letter is learned after a right first tap in 3 separate sessions. Learned letters come back for review later.
+- A letter is learned after a right first tap in 3 separate sessions: on different days, or at least an hour apart. She can play again sooner, but it counts as the same session. Learned letters come back for review later.
 - A wrong tap gets a kind word and another try. After two wrong taps the answer glows. The letter comes back later in the session.
 - When all 26 big letters are learned, little letters start: she sees **B** and taps **b**. Of b, d, p and q, she learns one at a time, and two of them never share the screen until both are learned.
 - Each learned letter adds its own unicorn to the Level 2 sticker book (📒).
