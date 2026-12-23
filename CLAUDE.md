@@ -33,6 +33,7 @@ The root `index.html` is the front page, with a button for every game, and the r
 
 ## Things that are easy to get wrong
 
+- Six games (Garden Builder, Potion Ratios, Pet Shop Change, Balance Lab, Treasure Map, Unicorn Letter Land) share one player list, `edugames.players`. Each has its own copy of the same code, between `PLAYERS-START` and `PLAYERS-END`. Change every copy together, then run `node tests/players.js`.
 - Math Quest and Word Wizards share player profiles and gems through the browser save key `mathquest.v1`. A change to the profile format affects both games.
 - Word Wizards takes its themes from `../math-quest/style.css`, so the two folders must stay side by side.
 - The main device is an iPad in Safari. Everything must work by touch, and typing games use the game's own on-screen keyboard so autocorrect cannot give answers away.
@@ -74,7 +75,13 @@ node balance-lab/tests/check.js
 node treasure-map/tests/check.js
 ```
 
-Unicorn Letter Land has no automated tests. Open it in a browser, play one round of the game you changed, and confirm there are no console errors.
+For the shared player list and separate saves:
+
+```bash
+node tests/players.js
+```
+
+Unicorn Letter Land has no automated tests of its own. Open it in a browser, play one round of the game you changed, and confirm there are no console errors.
 
 For any change to a screen, also open the game at iPad size and tap through it.
 
