@@ -199,11 +199,16 @@ const tileOf = (a, b) => { const w = 10 ** place(a), h = 10 ** place(b); return 
 // Right digits but the wrong number of zeros, such as 28 for 40 × 7
 const zeroSlip = (x, p) => { const s = n => String(n).replace(/0+$/, ''); return x > 0 && x !== p && s(x) === s(p); };
 const isOpen = (slots, l) => l === 0 || slots[l - 1].filter(s => s === 2).length >= NEED;
+// The last two gardens of the three-digit levels have a zero in the middle, like 305
+const hasZero = (l, slot) => LEVELS[l].a === 3 && slot >= 4;
+const noTens = n => /^\d0\d$/.test(n);
 function makeNumbers(l, slot, rnd) {
   const top = slot < 2 ? 5 : 9;                       // the first two gardens use smaller digits
   const d = lo => lo + Math.floor(rnd() * (top - lo + 1));
   const num = len => { let n = 0; for (let i = 0; i < len; i++) n = n * 10 + d(i === len - 1 ? 2 : 1); return n; };
-  return [num(LEVELS[l].a), num(LEVELS[l].b)];
+  let a = num(LEVELS[l].a);
+  if (hasZero(l, slot)) a -= Math.floor(a / 10) % 10 * 10;   // 345 -> 305
+  return [a, num(LEVELS[l].b)];
 }
 // Turn a finger position into a whole number, with a gentle pull toward tens (or hundreds)
 function snap(raw, lo, hi, pxPerUnit) {
@@ -417,9 +422,12 @@ function words() {
 function intro() {
   const [t, u] = G.sides;
   if (t.cuts.length && !finished(t)) return 'Good line! We zoomed in. Now split the rest the same way.';
+  if (u.cuts.length && !t.cuts.length && G.a > 99) return `Good line! Now split the ${t.n} side. Start with the hundreds.`;
+  if (t.cuts.length && noTens(t.n)) return `Yes! ${t.n} is ${t.targets[0]} and ${t.n - t.targets[0]}. The 0 means there are no tens. Now split the ${u.n} side into tens and ones.`;
   if (t.cuts.length || (u.cuts.length && u.targets.length)) return `Good line! Now split the ${finished(t) ? u.n : t.n} side into tens and ones.`;
   if (G.l === 0) return `Drag the line to split ${G.a} into tens and ones. ${G.b} is already just ones.`;
   if (G.l === 1) return 'Drag each line to split both sides into tens and ones.';
+  if (noTens(G.a)) return `Drag the line${G.l === 3 ? 's' : ''} to split ${G.l === 3 ? 'both sides' : G.a}. Start with the hundreds, and look closely at the 0 in ${G.a}.`;
   if (G.l === 2) return `Drag the line to split ${G.a}. Start with the hundreds. ${G.b} is already just ones.`;
   return `Drag the lines to split both sides. Split ${G.a} into hundreds, tens and ones, and ${G.b} into tens and ones.`;
 }
@@ -507,7 +515,8 @@ function settle(i) {
   else { G.say = splitAdvice(d.pos, s.lo, s.hi); words(); }
 }
 function lock(d, v) {
-  d.cuts.push(v); park(d); G.say = ''; setPhase(G); save(); draw();
+  d.cuts.push(v); park(d); G.say = ''; setPhase(G);
+  if (G.phase === 'fill' && noTens(d.n)) G.say = `Yes! ${d.n} is ${v} and ${d.n - v}. The 0 means there are no tens. Now find the area of each part.`; save(); draw();
 }
 let drag = null;
 $('plot').addEventListener('pointerdown', e => {
