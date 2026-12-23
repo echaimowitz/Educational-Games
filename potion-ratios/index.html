@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Potion Ratios</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Potion Ratios">
+<meta name="theme-color" content="#33244f">
+<style>
+:root{
+  color-scheme:light;
+  --night:#33244f; --shelf:#4a3670; --paper:#fff8e8; --ink:#2a1d40; --gold:#ffc83d; --line:#d9cbb0;
+  --red:#d02f2a; --blue:#2464d0; --green:#2b8440;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+  --sl:env(safe-area-inset-left,0px); --sr:env(safe-area-inset-right,0px);
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;background:var(--night)}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--night);color:var(--ink);
+  font:18px/1.35 ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;overflow-x:hidden}
+[hidden]{display:none!important}
+button,.soft{font:inherit;color:var(--ink);border:0;min-width:64px;min-height:64px;border-radius:18px;cursor:pointer;touch-action:manipulation;text-decoration:none}
+button:active:not(:disabled){transform:translateY(2px)}
+button:disabled{cursor:default}
+:focus-visible{outline:4px solid #7cc4ff;outline-offset:2px}
+.go{background:var(--gold);color:var(--ink);font-weight:800;font-size:21px;padding:0 24px;box-shadow:0 4px 0 #b57f00}
+.go:disabled{background:#b9adc9;box-shadow:none}
+.soft{background:var(--paper);font-weight:700;padding:0 20px;box-shadow:0 4px 0 #0004}
+a.soft{display:grid;place-items:center}
+svg{display:block}
+.ic{width:1.25em;height:1.25em;display:inline-block;vertical-align:-.25em;flex:none}
+
+/* Home */
+#home{padding:calc(8px + var(--st)) calc(16px + var(--sr)) calc(28px + var(--sb)) calc(16px + var(--sl))}
+#title{margin:0 auto;padding:14px 10px;min-height:72px;width:fit-content;text-align:center;color:var(--gold);font-size:clamp(38px,8vw,58px);line-height:1.05;font-weight:800}
+#homeArt svg{height:clamp(130px,22vh,210px);margin:auto}
+#goRow{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;padding:14px 0 22px}
+#levels{max-width:1080px;margin:auto;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.level{background:var(--paper);border-radius:22px;padding:14px 16px}
+.level h2{margin:0;font-size:21px;line-height:1.2}
+.level p{margin:2px 0 10px;font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.level button{background:#eadfc8;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 8px}
+.level button svg{width:34px;height:48px}
+.level button.now{box-shadow:0 0 0 4px var(--gold),0 0 0 6px #8a6200}
+.level button:disabled{background:#efe8d9;color:#7a7085}
+
+/* Playing. Upright: one column. Sideways: picture on the left, controls on the right. */
+#play{max-width:1240px;margin:auto;min-height:100vh;min-height:100dvh;display:grid;gap:10px;
+  padding:calc(8px + var(--st)) calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl));
+  grid-template:"top" auto "order" auto "stage" 1fr "msg" auto "ctrl" auto / minmax(0,1fr)}
+#top{grid-area:top;display:flex;gap:12px;align-items:center;color:#fff}
+#top b{display:block;font-size:20px;line-height:1.15}#top span{font-size:15px;line-height:1.2}
+#homeBtn{flex:none;padding:0 14px}
+#order{grid-area:order;background:var(--paper);border-radius:18px;padding:10px 14px}
+#order p{margin:4px 0 0;font-size:17px;line-height:1.25}
+.recipe{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;font-weight:800;font-size:19px;line-height:1.3}
+.recipe small{font-size:15px;font-weight:700}
+#stage{grid-area:stage;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:10px;align-items:center}
+#pot svg{width:100%;height:auto;max-height:min(46vh,430px);margin:auto}
+#table{background:var(--paper);border-radius:16px;padding:6px}
+table{width:100%;border-collapse:collapse;text-align:center;font-weight:700;font-size:16px;line-height:1.2;font-variant-numeric:tabular-nums}
+caption{font-size:15px;font-weight:800;padding:0 0 2px}
+th{font-size:13px;font-weight:700;padding:2px 1px}
+td{border-top:2px solid var(--line);padding:4px 1px}
+tr.live td{background:#e6dcf5}tr.win td{background:var(--gold)}
+tr.new td{animation:fade 1s}
+@keyframes fade{from{background:var(--gold)}}
+#msg{grid-area:msg;color:#fff;font-size:17px;line-height:1.3;min-height:46px;display:grid;align-content:center;padding:0 4px}
+#ctrl{grid-area:ctrl;display:grid;gap:8px;align-content:end}
+.row{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,64px);gap:5px;align-items:center;background:var(--shelf);color:#fff;border-radius:20px;padding:4px}
+.amt{text-align:center;font-size:14px;line-height:1.1}
+.amt b{display:block;font-size:25px;line-height:1.1}
+.row button{background:var(--paper);color:var(--ink);font-weight:800;font-size:21px;padding:0}
+.row.fixed{grid-template-columns:auto 1fr;min-height:64px;padding:4px 16px;gap:14px}
+#pad{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#pad button{background:var(--paper);font-weight:800;font-size:25px;padding:0}
+#entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,34%);gap:8px}
+#typed{display:grid;place-items:center;background:var(--shelf);color:#fff;border-radius:16px;padding:8px 14px;font-weight:800;font-size:23px;text-align:center}
+.shop{background:var(--paper);border-radius:14px;padding:8px;text-align:center;font-weight:700;line-height:1.2;border-top:12px solid #a0459b}
+.shop+.shop{border-color:#1f7f86}
+.shop b{display:block;font-size:22px}
+.shop.hi{box-shadow:0 0 0 5px var(--red)}.shop.lo{box-shadow:0 0 0 5px #5b9bff}.shop.ok{box-shadow:0 0 0 5px var(--gold)}
+#pot .shops{display:grid;gap:10px}
+.stirring #spoon{animation:stir .8s ease-in-out}
+@keyframes stir{25%{transform:translateX(-34px) rotate(-8deg)}75%{transform:translateX(34px) rotate(8deg)}}
+#spoon{transform-box:fill-box;transform-origin:50% 100%}
+.glow{animation:glow 1.4s infinite alternate ease-in-out}
+@keyframes glow{from{opacity:.45}to{opacity:1}}
+.row.glowRow{background:#0000;display:flex;flex-wrap:wrap;gap:12px}.glowRow button{flex:1 1 150px;min-height:64px;font-size:20px;padding:0 14px}
+.glowRow .go{background:var(--gold)}
+@media (min-width:700px) and (min-height:700px){
+  #order{padding:16px 20px}#order p,#msg{font-size:21px}.recipe{font-size:25px}.recipe small{font-size:18px}
+  table{font-size:22px}caption{font-size:19px}th{font-size:16px}td{padding:8px 2px}#table{padding:12px}
+  .row{grid-template-columns:minmax(0,1fr) repeat(4,minmax(64px,92px));gap:10px;padding:8px}
+  .row button,#pad button{min-height:72px;font-size:26px}.amt{font-size:17px}.amt b{font-size:34px}
+  .shop{font-size:21px;padding:16px}.shop b{font-size:30px}#top b{font-size:26px}#top span{font-size:18px}
+  #play{gap:16px}
+}
+@media (min-width:560px) and (orientation:landscape){
+  #play{grid-template:"top msg" auto "order ctrl" auto "stage ctrl" 1fr / minmax(0,1fr) minmax(0,1fr);column-gap:18px}
+  #ctrl{align-content:start}
+}
+@media (max-width:355px){.row{grid-template-columns:repeat(4,1fr)}.row .amt{grid-column:1/-1}.row .amt b{display:inline}}
+/* Phones held upright: the message sits beside Home, and the controls stay in reach at the bottom */
+@media (max-width:559px) and (orientation:portrait){
+  #play{gap:8px;grid-template:"top msg" auto "order order" auto "stage stage" 1fr "ctrl ctrl" auto / auto minmax(0,1fr)}
+  #top div{display:none}#msg{font-size:16px;line-height:1.22}
+  #order{padding:8px 12px}#order p{font-size:16px;line-height:1.22;margin:2px 0}.recipe{font-size:18px;gap:0 9px}.recipe small{font-size:14px}
+  #stage{grid-template-columns:minmax(0,2fr) minmax(0,3.6fr);gap:8px}
+  #table{padding:5px 4px}table{font-size:15px}caption{display:none}th{font-size:11.5px}td{padding:3px 0}
+  .shop{padding:4px;border-top-width:8px;font-size:15px}.shop b{font-size:19px}
+  #ctrl{position:sticky;bottom:0;gap:6px;background:var(--night);padding:6px 0 calc(4px + var(--sb));margin-bottom:calc(-8px - var(--sb))}
+}
+/* Phones held sideways: the recipe sits beside Home */
+@media (max-height:480px) and (orientation:landscape){
+  #play{gap:6px 12px;grid-template:"top order msg" auto "top order ctrl" auto "stage stage ctrl" 1fr / auto minmax(0,1fr) minmax(0,1.15fr)}
+  #top{align-items:start}#top div{display:none}#msg{font-size:15px;line-height:1.2}
+  #order{padding:6px 10px}#order p{font-size:15px;line-height:1.2;margin:2px 0}.recipe{font-size:17px;gap:0 7px}.recipe small{font-size:13px}
+  #stage{grid-template-columns:minmax(0,2fr) minmax(0,3.8fr);gap:8px;align-items:start}#pot svg{max-height:150px}
+  #table{padding:4px}table{font-size:15px}caption{display:none}th{font-size:11.5px}td{padding:2px 0}
+  .shop{padding:3px;border-top-width:6px;font-size:14px}.shop b{font-size:17px}#pot .shops{gap:6px}
+  #ctrl{gap:4px}.row{padding:2px 4px}
+}
+@media (max-width:559px) and (max-height:600px) and (orientation:portrait){#ctrl{gap:4px}.row{padding:1px 4px}#play{gap:6px}}
+
+/* Pop-up */
+#veil{position:fixed;inset:0;background:#160d26cc;z-index:9;display:grid;place-items:center;padding:calc(12px + var(--st)) 12px calc(12px + var(--sb))}
+#card{background:var(--paper);border-radius:24px;padding:22px;width:100%;max-width:560px;max-height:100%;overflow:auto}
+#card h2{margin:0 0 6px;font-size:26px}#card h3{margin:16px 0 4px;font-size:19px}
+#card ol{padding-left:26px;margin:0 0 16px}#card li{margin:0 0 10px}#card small{display:block;font-size:16px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main id="home">
+  <h1 id="title">Potion Ratios</h1>
+  <div id="homeArt"></div>
+  <div id="goRow"><button class="go" id="goBtn"></button><a class="soft" id="allGames" href="../index.html">All games</a></div>
+  <div id="levels"></div>
+</main>
+<main id="play" hidden>
+  <div id="top"><button class="soft" id="homeBtn">Home</button><div><b id="where"></b><span id="what"></span></div></div>
+  <div id="order"></div>
+  <div id="stage"><div id="pot"></div><div id="table"></div></div>
+  <div id="msg" role="status" aria-live="polite"></div>
+  <div id="ctrl"></div>
+</main>
+<div id="veil" hidden><div id="card" role="dialog" aria-modal="true" aria-label="For parents"></div></div>
+
+<script>
+'use strict';
+/* MATH-START (tests/check.js runs everything between these two marks) */
+const ING = [
+  {name:'dragon scales', short:'scales', color:'red'},
+  {name:'moon drops',    short:'drops',  color:'blue'},
+  {name:'fern leaves',   short:'ferns',  color:'green'}];
+const LEVELS = [
+  {name:'Double and triple', about:'Make the same potion in a bigger cauldron.'},
+  {name:'In-between batches', about:'Two and a half batches? It can be done.'},
+  {name:'The two shops', about:'Find the price of one ounce.'},
+  {name:'Three ingredients', about:'Keep all three in balance.'},
+  {name:'The missing amount', about:'One ingredient is already in the pot.'},
+  {name:'Mix two potions', about:'Predict the ratio before you pour.'}];
+// Twelve puzzles, two per level. Each has three sets of numbers, so playing again is a fresh puzzle.
+//   fill: r = recipe, size = scoops the cauldron holds
+//   shop: a and b = [ounces, price in cents], n = ounces to buy at the end (if any)
+//   miss: r = recipe, at = which ingredient is already in, has = how much of it
+//   mix:  p and q = the bottles. With sizes, p and q are ratios and the bottle holds that many scoops.
+const PUZZLES = [
+  {kind:'fill', step:[1,5], sets:[{r:[2,3],size:10},{r:[3,4],size:14},{r:[2,5],size:14}]},
+  {kind:'fill', step:[1,5], sets:[{r:[3,5],size:24},{r:[4,3],size:21},{r:[5,2],size:21}]},
+  {kind:'fill', step:[.5,1], sets:[{r:[2,3],size:12.5},{r:[4,3],size:10.5},{r:[2,5],size:17.5}]},
+  {kind:'fill', step:[.5,1], sets:[{r:[4,6],size:35},{r:[4,12],size:20},{r:[8,4],size:21}]},
+  {kind:'shop', sets:[{a:[6,900],b:[8,1000]},{a:[4,300],b:[10,800]},{a:[12,1500],b:[8,960]}]},
+  {kind:'shop', sets:[{a:[6,810],b:[10,1400],n:15},{a:[8,680],b:[15,1200],n:25},{a:[9,2025],b:[4,920],n:14}]},
+  {kind:'fill', step:[1,5], sets:[{r:[2,3,4],size:27},{r:[1,3,5],size:36},{r:[3,2,5],size:40}]},
+  {kind:'fill', step:[.5,1], sets:[{r:[2,3,4],size:22.5},{r:[4,1,3],size:12},{r:[2,5,3],size:35}]},
+  {kind:'miss', step:[.5,1], sets:[{r:[4,7],at:0,has:10},{r:[2,9],at:0,has:5},{r:[6,5],at:0,has:15}]},
+  {kind:'miss', step:[.5,1], sets:[{r:[6,9],at:1,has:15},{r:[8,12],at:1,has:21},{r:[9,12],at:1,has:20}]},
+  {kind:'mix', step:[1,5], sets:[{p:[2,4],q:[6,3]},{p:[5,3],q:[1,9]},{p:[4,2],q:[5,7]}]},
+  {kind:'mix', step:[1,5], sets:[{p:[1,3],ps:8,q:[2,1],qs:9},{p:[2,3],ps:10,q:[1,1],qs:12},{p:[3,1],ps:12,q:[1,4],qs:5}]}];
+const levelOf = i => i >> 1;
+const sum = a => a.reduce((s, x) => s + x, 0);
+const tidy = x => Math.round(x * 1e6) / 1e6;
+const times = (r, k) => r.map(x => tidy(x * k));
+// 2.5 stays 2.5, and five thirds is written 5/3
+function num(x) {
+  if (Number.isInteger(tidy(x * 100))) return String(tidy(x));
+  for (let d = 3; d < 13; d++) if (Math.abs(x * d - Math.round(x * d)) < 1e-6) return Math.round(x * d) + '/' + d;
+  return x.toFixed(2);
+}
+const money = c => '$' + (c / 100).toFixed(2);
+const inBottle = (r, size) => size ? times(r, size / sum(r)) : r;
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+// Everything that is true about a puzzle: the recipe that glows, how many batches, and the amounts
+function solve(P, v) {
+  const s = P.sets[v];
+  if (P.kind === 'shop') {
+    const ua = s.a[1] / s.a[0], ub = s.b[1] / s.b[0], best = ua < ub ? 0 : 1;
+    return {ua, ub, best, total:s.n ? Math.min(ua, ub) * s.n : null};
+  }
+  if (P.kind === 'mix') {
+    const p = inBottle(s.p, s.ps), q = inBottle(s.q, s.qs), amounts = p.map((x, i) => x + q[i]);
+    return {p, q, r:amounts, amounts, k:1};
+  }
+  const k = P.kind === 'fill' ? s.size / sum(s.r) : s.has / s.r[s.at];
+  return {r:s.r, k, amounts:times(s.r, k)};
+}
+// The colour rule. top = the ingredients with the most batches' worth in the pot.
+function judge(r, a) {
+  const b = a.map((x, i) => x / r[i]), hi = Math.max(...b), lo = Math.min(...b);
+  if (hi > 0 && a.every((x, i) => x * r[0] === a[0] * r[i])) return {gold:true, k:b[0], top:[], close:true};
+  return {gold:false, top:b.map((_, i) => i).filter(i => Math.abs(b[i] - hi) < 1e-9), close:lo > 0 && hi / lo < 1.3};
+}
+// True rows that can be added to the table as help. Never the answer itself.
+function helpRows(k) {
+  if (Number.isInteger(k)) return Array.from({length:k - 2}, (_, i) => i + 2);
+  const w = Math.floor(k), f = tidy(k - w);
+  const out = Math.abs(k * 3 - Math.round(k * 3)) < 1e-6 ? [1 / 3, 2 / 3] : [f, .5];
+  if (w > 1) out.unshift(w);
+  return out.filter((x, i) => out.indexOf(x) === i);
+}
+// A smaller pack at the same price per ounce, shown as help in the shops
+function smallerPack([oz, cents]) { for (let d = 2; d < oz; d++) if (oz % d === 0) return [d, cents / oz * d]; return null; }
+/* MATH-END */
+
+/* ---------- Saved progress ---------- */
+const $ = id => document.getElementById(id);
+const KEY = 'potionratios.v1', MAX = 60;
+let S = load(), G = null;
+function load() {
+  // starts = times begun, extra = tries after the first one
+  const s = {v:1, p:PUZZLES.map(() => ({done:0, star:0, starts:0, extra:0})), cur:null};
+  let text = null;
+  try { text = localStorage.getItem(KEY); } catch (e) {}
+  if (!text) return s;
+  try {
+    const o = JSON.parse(text), int = n => Number.isInteger(n) && n > 0 ? n : 0;
+    s.p.forEach((p, i) => { for (const k in p) p[k] = int(o.p?.[i]?.[k]); });
+    const c = o.cur, P = c && PUZZLES[c.i], set = P && P.sets[c.v];
+    const n = set && (P.kind === 'shop' ? 0 : P.kind === 'mix' ? 2 : set.r.length);
+    if (set && Array.isArray(c.a) && c.a.length === n && c.a.every(x => x >= 0 && x <= MAX) && Array.isArray(c.rows) && c.rows.every(x => x > 0))
+      s.cur = {i:c.i, v:c.v, a:c.a, rows:c.rows, misses:int(c.misses), stage:Math.min(int(c.stage), set.n ? 3 : 2), here:int(c.here), say:String(c.say || '')};
+  } catch (e) {
+    try { localStorage.setItem(KEY + '.unreadable', text); } catch (e2) {}   // keep a copy, never throw progress away
+  }
+  return s;
+}
+function save() {
+  S.cur = G && !G.won ? {i:G.i, v:G.v, a:G.a, rows:G.rows, misses:G.misses, stage:G.stage, here:G.here, say:G.say} : G ? null : S.cur;
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+}
+
+/* ---------- Pictures ---------- */
+const COLORS = {red:[208,47,42], blue:[36,100,208], green:[43,132,64]};
+const ART = [
+  '<path d="M12 2Q22 6 21 14Q19 21 12 23Q5 21 3 14Q2 6 12 2Z" fill="#d02f2a"/><path d="M12 5V20M7 9Q12 12 17 9M6 14Q12 17 18 14" stroke="#ffc2b8" stroke-width="1.6" fill="none"/>',
+  '<path d="M12 1Q21 12 20 16A8 7.500 0 0 1 4 16Q3 12 12 1Z" fill="#2464d0"/><path d="M13.500 10A5 5 0 1 0 16.500 17A5.500 5.500 0 0 1 13.500 10Z" fill="#dcebff"/>',
+  '<path d="M4 22Q3 5 21 2Q22 19 4 22Z" fill="#2b8440"/><path d="M4 22L16 8M8 17L8 10M12 13L12 7M9 17L15 16" stroke="#c4efc8" stroke-width="1.500" fill="none"/>'];
+const icon = i => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ART[i]}</svg>`;
+function mixColor(j) {
+  if (j.gold) return '#ffc83d';
+  const light = j.close ? .3 : 0, c = [0, 1, 2].map(n => sum(j.top.map(i => COLORS[ING[i].color][n])) / j.top.length);
+  return `rgb(${c.map(x => Math.round(x + (255 - x) * light)).join()})`;
+}
+// level goes from 0 (empty) to 1 (up to the line). bits = amounts to show floating.
+let art = 0;
+function cauldron({level, color, gold, line, bits = []}) {
+  const y = 176 - 116 * level, shown = [], id = ++art;
+  bits.forEach((n, i) => { for (let k = 0; k < Math.min(6, Math.ceil(n)); k++) shown.push(i); });
+  return `<svg viewBox="0 0 240 230" role="img" aria-label="Cauldron">
+  <defs><radialGradient id="halo${id}"><stop offset=".3" stop-color="#ffe48a"/><stop offset="1" stop-color="#ffc83d" stop-opacity="0"/></radialGradient>
+  <clipPath id="in${id}"><path d="M40 40H200Q226 180 120 184Q14 180 40 40Z"/></clipPath></defs>
+  ${gold ? '<circle class="glow" cx="120" cy="105" r="118" fill="url(#halo${id})"/>' : ''}
+  <path d="M64 176L46 216M176 176L194 216" stroke="#17101f" stroke-width="16" stroke-linecap="round"/>
+  <path d="M28 36H212Q246 196 120 200Q-6 196 28 36Z" fill="#17101f"/><path d="M40 40H200Q226 180 120 184Q14 180 40 40Z" fill="#564a66"/>
+  <g clip-path="url(#in${id})">${level > 0 ? `<rect y="${y}" width="240" height="200" fill="${color}"/><ellipse cx="120" cy="${y}" rx="110" ry="7" fill="#fff" opacity=".35"/>` : ''}
+  ${gold ? '<g fill="#fff"><circle cx="80" cy="130" r="6"/><circle cx="150" cy="105" r="8"/><circle cx="118" cy="150" r="5"/><circle cx="170" cy="140" r="4"/></g>'
+    : shown.map((i, n) => `<svg x="${52 + (n * 47) % 122}" y="${Math.min(158, y + 8 + (n * 29) % Math.max(12, 160 - y))}" width="19" height="19" viewBox="-2 -2 28 28"><circle cx="12" cy="12" r="14" fill="#fff" opacity=".85"/>${ART[i]}</svg>`).join('')}</g>
+  <g id="spoon"><path d="M150 ${Math.min(y + 24, 150)}L176 4" stroke="#b88652" stroke-width="9" stroke-linecap="round"/></g>
+  ${line ? `<path d="M36 60H204" stroke="#fff" stroke-width="3" stroke-dasharray="8 6"/><rect x="38" y="42" width="${16 + line.length * 9}" height="17" rx="8" fill="#fff"/><text x="${46 + line.length * 4.500}" y="55.500" font-size="14" font-weight="800" text-anchor="middle" fill="#2a1d40">${line}</text>` : ''}
+  <rect x="18" y="28" width="204" height="14" rx="7" fill="#35283f"/></svg>`;
+}
+const bottle = (full, star) => `<svg viewBox="0 0 34 48" aria-hidden="true"><path d="M12 4H22V16Q32 24 32 34Q32 46 17 46Q2 46 2 34Q2 24 12 16Z" fill="${full ? '#ffc83d' : '#fff'}" stroke="#2a1d40" stroke-width="2.500"/><rect x="10" y="1" width="14" height="6" rx="2" fill="#a06a3a"/>${star ? '<path d="M17 21l3.500 7.200 7.900 1.100-5.700 5.500 1.400 7.900-7.100-3.800-7.100 3.800 1.400-7.900-5.700-5.500 7.900-1.100Z" fill="#fff" stroke="#2a1d40" stroke-width="1.500"/>' : ''}</svg>`;
+
+/* ---------- Home ---------- */
+const isOpen = i => i === 0 || S.p[i].done || S.p[i - 1].done;
+const cur = () => G && !G.won ? G : S.cur;
+function nextUp() {
+  if (cur()) return cur().i;
+  for (const f of ['done', 'star']) { const i = S.p.findIndex(p => !p[f]); if (i >= 0) return i; }
+  return 0;
+}
+function show(id) { $('home').hidden = id !== 'home'; $('play').hidden = id !== 'play'; scrollTo(0, 0); if (id === 'home') drawHome(); }
+function drawHome() {
+  const stars = S.p.filter(p => p.star).length, done = S.p.filter(p => p.done).length, now = nextUp();
+  $('homeArt').innerHTML = cauldron({level:.95, color:'#ffc83d', gold:true});
+  $('goBtn').textContent = cur() ? 'Keep going' : !done ? 'Brew my first potion' : done < 12 ? 'Next potion' : stars < 12 ? 'Brew for a star' : 'Brew again';
+  $('levels').innerHTML = LEVELS.map((L, l) => `<section class="level"><h2>Level ${l + 1}: ${L.name}</h2><p>${L.about}</p><div class="two">` +
+    [l * 2, l * 2 + 1].map(i => { const p = S.p[i], o = isOpen(i);
+      return `<button data-i="${i}" ${o ? '' : 'disabled'} class="${i === now ? 'now' : ''}" aria-label="Potion ${i + 1}, ${p.star ? 'glowing, with a star' : p.done ? 'glowing' : o ? 'ready to brew' : 'opens after potion ' + i}">${bottle(p.done, p.star)}<span>${p.star ? 'Star!' : p.done ? 'Glowing' : o ? 'Brew' : 'Locked'}</span></button>`; }).join('') + '</div></section>').join('');
+}
+
+/* ---------- Playing ---------- */
+function open(i) {
+  const c = cur();
+  if (c && c.i === i) { if (c !== G) G = build(c); }
+  else {
+    const P = PUZZLES[i], v = S.p[i].starts++ % P.sets.length, s = P.sets[v];
+    const a = P.kind === 'shop' ? [] : P.kind === 'mix' ? [0, 0] : s.r.map((_, n) => P.kind === 'miss' && n === s.at ? s.has : 0);
+    G = build({i, v, a, rows:[], misses:0, stage:0, here:0, say:''});
+  }
+  save(); show('play'); setup();
+}
+function build(c) {
+  const P = PUZZLES[c.i];
+  return {...c, a:[...c.a], rows:[...c.rows], P, s:P.sets[c.v], T:solve(P, c.v), won:false, seen:null, typed:'', note:'', tag:''};
+}
+const plus = a => a.map(num).join(' + ');
+const to = a => a.map(num).join(' to ');
+function setup() {
+  const {P, s, i} = G, names = r => r.map((x, n) => `<span>${icon(n)} ${num(x)} <small>${r.length > 2 ? ING[n].short : ING[n].name}</small></span>`).join('<span>to</span>');
+  $('where').textContent = `Level ${levelOf(i) + 1}: ${LEVELS[levelOf(i)].name}`;
+  $('what').textContent = `Potion ${i + 1} of 12`;
+  let h = '';
+  if (P.kind === 'fill') h = `<div class="recipe">${names(s.r)}</div><p>This cauldron holds <b>${num(s.size)} scoops</b>. Keep the same ratio.</p>`;
+  if (P.kind === 'miss') { const o = 1 - s.at; h = `<div class="recipe">${names(s.r)}</div><p><b>${num(s.has)} scoops</b> of ${ING[s.at].name} are already in the pot. How many scoops of ${ING[o].name} will make it glow?</p>`; }
+  if (P.kind === 'mix') {
+    const b = (r, z) => z ? `<b>${z} scoops</b>, scales to drops is <b>${r[0]} to ${r[1]}</b>` : `<b>${r[0]}</b> scoops of scales, <b>${r[1]}</b> of drops`;
+    h = `<p>Bottle A: ${b(s.p, s.ps)}.<br>Bottle B: ${b(s.q, s.qs)}.</p><p>Pour both in. What is the new ratio of scales to drops? Any equal ratio counts.</p>`;
+  }
+  if (P.kind === 'shop') h = `<p>Two shops sell moon drops in different size jars. Find the price of <b>one ounce</b> at each shop${s.n ? `, then buy <b>${s.n} ounces</b> at the better price` : ', then pick the better buy'}.</p>`;
+  $('order').innerHTML = h;
+  controls(); draw();
+}
+function controls() {
+  const {P, s} = G;
+  if (G.won) {
+    const star = S.p[G.i].star, last = S.p.every(p => p.done);
+    $('ctrl').innerHTML = `<div class="row glowRow"><button class="${G.misses ? 'soft' : 'go'}" data-do="next">${last ? 'Back to my potions' : 'Next potion'}</button>${star ? '' : '<button class="go" data-do="again">Try for a star</button>'}</div>`;
+    return;
+  }
+  if (P.kind === 'shop') {
+    $('ctrl').innerHTML = G.stage === 2
+      ? '<div class="two"><button class="soft" data-shop="0">Shop A</button><button class="soft" data-shop="1">Shop B</button></div>'
+      : '<div id="entry"><div id="typed"></div><button class="go" data-k="ok">Check</button></div><div id="pad">' + ['1','2','3','del','4','5','6','.','7','8','9','0'].map(k => `<button data-k="${k}" ${k === 'del' ? 'aria-label="Erase"' : k === '.' ? 'aria-label="Point"' : ''}>${k === 'del' ? '⌫' : k}</button>`).join('') + '</div>';
+    return;
+  }
+  const [x, y] = P.step;
+  $('ctrl').innerHTML = G.a.map((_, n) => P.kind === 'miss' && n === s.at
+    ? `<div class="row fixed"><div class="amt"><b>${icon(n)} ${num(s.has)}</b></div><div>scoops of ${ING[n].short} already in</div></div>`
+    : `<div class="row"><div class="amt"><b id="amt${n}"></b>${icon(n)} ${ING[n].short}</div>` + [-y, -x, x, y].map(d => `<button data-n="${n}" data-d="${d}" aria-label="${d < 0 ? 'Take out' : 'Add'} ${Math.abs(d)} ${ING[n].name}">${d < 0 ? '−' : '+'}${Math.abs(d)}</button>`).join('') + '</div>').join('')
+    + `<button class="go" data-do="stir">${P.kind === 'mix' ? 'Pour and stir' : 'Stir the potion'}</button>`;
+}
+function draw(fresh) {
+  if (!G) return;
+  const {P, s, T} = G;
+  $('msg').textContent = G.note || G.say || opening();
+  if (P.kind === 'shop') return drawShop(fresh);
+  const t = tidy(sum(G.a)), same = G.seen === G.a.join(), j = same || G.won ? judge(T.r, G.a) : null;
+  $('pot').innerHTML = cauldron({level:P.kind === 'fill' ? t / s.size : t ? .25 + .7 * t / (t + 15) : 0, color:j ? mixColor(j) : '#a99bbd', gold:j?.gold, line:P.kind === 'fill' ? `${num(s.size)} scoops` : '', bits:G.a});
+  G.a.forEach((x, n) => { const e = $('amt' + n); if (e) e.textContent = num(x); });
+  const b = $('ctrl').querySelector('[data-do=stir]'); if (b) b.disabled = same || !G.a.every((x, n) => x > 0 || P.kind !== 'miss') || !t;
+  const heads = n => ING.slice(0, n).map((g, i) => `<th>${icon(i)}<br>${g.short}</th>`).join('');
+  const row = (name, a, tot, cls) => `<tr class="${cls || ''}"><td>${name}</td>${a.map(x => `<td>${x === null ? '?' : num(x)}</td>`).join('')}<td>${tot}</td></tr>`;
+  let rows;
+  if (P.kind === 'mix') {
+    const known = [!s.ps || G.won || G.rows.includes(1), !s.qs || G.won || G.rows.includes(2)];
+    rows = [T.p, T.q].map((a, n) => row('Bottle ' + 'AB'[n], known[n] ? a : [null, null], known[n] ? num(sum(a)) : num([s.ps, s.qs][n]), fresh === n + 1 ? 'new' : ''));
+    rows.push(row(G.won ? 'Mixed' : 'My guess', G.won ? T.amounts : G.a, num(G.won ? sum(T.amounts) : t), G.won ? 'win' : 'live'));
+    const d = gcd(...T.amounts);
+    if (G.won && d > 1) rows.push(row('Simplest', times(T.amounts, 1 / d), num(sum(T.amounts) / d), 'win'));
+  } else {
+    let ks = [1, ...G.rows];
+    if (G.won) { ks.push(T.k, ...helpRows(T.k)); if (Number.isInteger(T.k) && T.k < 4) ks.push(T.k + 1); }
+    ks = ks.sort((x, y) => x - y).filter((x, n, a) => !n || x - a[n - 1] > 1e-6);
+    rows = ks.map(k => row('×' + num(k), times(T.r, k), num(sum(T.r) * k), G.won && Math.abs(k - T.k) < 1e-6 ? 'win' : fresh === k ? 'new' : ''));
+    if (!G.won) rows.push(row('In pot', G.a, P.kind === 'fill' ? `${num(t)} of ${num(s.size)}` : num(t), 'live'));
+  }
+  $('table').innerHTML = `<table><caption>Ratio table</caption><thead><tr><th>${P.kind === 'mix' ? 'Potion' : 'Batches'}</th>${heads(T.r.length)}<th>all<br>scoops</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}
+function opening() {
+  const k = G.P.kind;
+  if (k === 'shop') return shopAsk();
+  if (k === 'fill') return "Fill it to the line, then stir to see the color. The ×1 row in the table is one batch.";
+  if (k === 'miss') return 'Add what is missing, then stir to see the color.';
+  return 'Set your prediction, then pour. Gold means you predicted the new ratio.';
+}
+function change(n, d) {
+  if (!G || G.won) return false;
+  const was = G.a[n], now = was + d, room = G.P.kind === 'fill' ? tidy(G.s.size - sum(G.a)) : MAX - was;
+  G.note = '';
+  if (now < 0) { if (!was) return false; G.a[n] = 0; }
+  else if (d > room) {
+    G.note = G.P.kind !== 'fill' ? 'That is plenty! Try a smaller amount.' : room ? `There is only room for ${num(room)} more.` : 'The cauldron is full to the line. Take something out to make room.';
+    draw(); return false;
+  } else G.a[n] = now;
+  save(); draw(); return true;
+}
+function miss() { G.misses++; G.here++; S.p[G.i].extra++; }
+function stir() {
+  if (G.won || G.seen === G.a.join()) return;
+  const {P, s, T} = G, j = judge(T.r, G.a);
+  let fresh;
+  G.seen = G.a.join(); G.note = '';
+  if (j.gold && (P.kind !== 'fill' || sum(G.a) === s.size)) win();
+  else if (j.gold) {
+    // The right ratio in a smaller batch is good thinking, so it never costs the star
+    if (j.k !== 1 && !G.rows.some(x => Math.abs(x - j.k) < 1e-6)) G.rows.push(fresh = j.k);
+    G.say = `Gold! ${to(G.a)} is the right ratio${j.k === 1 ? '' : ', and it is in your table now'}. There is still room, so keep going up to ${num(s.size)} scoops.`;
+  } else {
+    miss();
+    if (P.kind === 'mix') { fresh = [1, 2].find(x => !G.rows.includes(x) && [s.ps, s.qs][x - 1]); }
+    else fresh = helpRows(T.k).find(x => !G.rows.some(y => Math.abs(x - y) < 1e-6));
+    if (fresh) G.rows.push(fresh);
+    G.say = colorWords(j) + ' ' + advice(fresh);
+  }
+  save(); if (G.won) controls(); draw(fresh);
+  $('pot').classList.remove('stirring'); void $('pot').offsetWidth; $('pot').classList.add('stirring');
+}
+function colorWords(j) {
+  const n = j.top.length, low = ING.findIndex((_, i) => i < G.a.length && !j.top.includes(i));
+  if (n > 1) return `Not gold yet: it needs more ${ING[low].name} compared to the rest.`;
+  const g = ING[j.top[0]];
+  return j.close ? `So close! It is light ${g.color}: slightly too many ${g.name}.` : `It turned ${g.color}: too many ${g.name} for this ratio.`;
+}
+function advice(fresh) {
+  const {P, s, T} = G, r = T.r, one = sum(r), n = G.misses;
+  if (P.kind === 'mix') {
+    if (n >= 3) return `Add the scales: ${plus([T.p[0], T.q[0]])}. Then add the drops: ${plus([T.p[1], T.q[1]])}.`;
+    if (fresh) return `The table now shows what is inside Bottle ${'AB'[fresh - 1]}.`;
+    return 'Put the scales from both bottles together, then the drops from both.';
+  }
+  if (n === 1) return fresh ? 'There is a new row in your table. How could it help?' : P.kind === 'fill' ? `One batch is ${plus(r)} = ${num(one)} scoops. How many batches fit?` : 'Compare the pot with one batch.';
+  if (P.kind === 'fill') return n === 2 ? `One batch is ${plus(r)} = ${num(one)} scoops. How many batches make ${num(s.size)}?` : `${num(s.size)} ÷ ${num(one)} = ${num(T.k)} batches. Multiply each recipe number by ${num(T.k)}.`;
+  const g = ING[s.at].short, o = 1 - s.at;
+  return n === 2 ? `The recipe has ${r[s.at]} ${g} and the pot has ${num(s.has)}. What times ${r[s.at]} makes ${num(s.has)}?` : `${r[s.at]} × ${num(T.k)} = ${num(s.has)}, so multiply the ${r[o]} by ${num(T.k)} too.`;
+}
+function win() {
+  const p = S.p[G.i], {P, T} = G, got = !G.misses;
+  G.won = true; p.done = 1; if (got) p.star = 1;
+  const t = P.kind === 'mix' ? `It glows gold! The new ratio is ${to(T.amounts)}${G.a.join() === T.amounts.join() ? '' : `, the same as your ${to(G.a)}`}.`
+    : P.kind === 'shop' ? (G.s.n ? `Yes! ${G.s.n} ounces cost ${money(T.total)} at Shop ${'AB'[T.best]}.` : `Yes! Shop ${'AB'[T.best]} costs less for each ounce.`)
+    : `It glows gold! ${to(G.a)} is the same ratio as ${to(T.r)}, times ${num(T.k)}.`;
+  G.say = t + (got ? ' You earned a star for getting it in one try!' : p.star ? '' : ' You kept adjusting until it worked.');
+}
+
+/* ---------- The two shops: stage 0 and 1 are unit prices, 2 is the better buy, 3 is the final cost ---------- */
+function shopAsk() {
+  const {s, T, stage} = G;
+  if (stage < 2) return `Shop ${'AB'[stage]}: ${[s.a, s.b][stage][0]} ounces cost ${money([s.a, s.b][stage][1])}. What does 1 ounce cost?`;
+  return stage === 2 ? 'Now you know both prices for 1 ounce. Which shop is the better buy?' : `Shop ${'AB'[T.best]} is the better buy. What do ${s.n} ounces cost there?`;
+}
+function drawShop(fresh) {
+  const {s, T, stage} = G, packs = [s.a, s.b], unit = [T.ua, T.ub];
+  $('pot').innerHTML = '<div class="shops">' + packs.map((p, n) => `<div class="shop ${G.won ? (n === T.best ? 'ok' : '') : stage === n ? G.tag : ''}">Shop ${'AB'[n]}<b>${money(p[1])}</b>for ${p[0]} ounces</div>`).join('') + '</div>';
+  // cells[ounces] = [Shop A cost, Shop B cost]
+  const cells = {1:[stage > 0 ? T.ua : null, stage > 1 ? T.ub : null]}, put = (oz, n, c) => { (cells[oz] ||= [null, null])[n] = c; };
+  packs.forEach((p, n) => { put(p[0], n, p[1]); if (G.rows.includes(n + 1)) { const h = smallerPack(p); put(h[0], n, h[1]); } });
+  if (s.n && stage === 3) put(s.n, T.best, null);
+  if (G.won) for (const oz in cells) cells[oz] = unit.map(u => Math.round(u * oz));
+  if (G.won && s.n) cells[s.n] = unit.map(u => Math.round(u * s.n));
+  $('table').innerHTML = `<table><caption>Ratio table</caption><thead><tr><th>ounces</th><th>Shop A</th><th>Shop B</th></tr></thead><tbody>${Object.keys(cells).map(oz => `<tr class="${G.won && +oz === (s.n || 1) ? 'win' : !G.won && +oz === (stage === 3 ? s.n : 1) ? 'live' : fresh && +oz === smallerPack(packs[fresh - 1])[0] ? 'new' : ''}"><td>${oz}</td>${cells[oz].map((c, n) => `<td>${c === null ? (+oz === 1 || +oz === s.n && n === T.best ? '?' : '') : money(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const t = $('typed'); if (t) t.textContent = `${stage < 2 ? '1 ounce' : s.n + ' ounces'} = $${G.typed || '?'}`;
+}
+function press(k) {
+  if (k === 'ok') return checkPrice();
+  if (k === 'del') G.typed = G.typed.slice(0, -1);
+  else { const t = G.typed + k; if (/^\d{0,3}(\.\d{0,2})?$/.test(t)) G.typed = t; }
+  draw();
+}
+function advance() {
+  G.stage++; G.here = 0; G.typed = ''; G.say = ''; G.tag = '';
+  if (G.stage > (G.s.n ? 3 : 2)) { G.stage--; win(); }
+  save(); controls(); draw();
+}
+function checkPrice() {
+  const {s, T, stage} = G;
+  if (!/\d/.test(G.typed)) { G.note = 'Type a price first.'; draw(); G.note = ''; return; }
+  const x = Math.round(parseFloat(G.typed) * 100), right = Math.round([T.ua, T.ub, 0, T.total][stage]);
+  if (x === right) return advance();
+  miss(); G.tag = x > right ? 'hi' : 'lo';
+  let fresh;
+  if (stage < 2) {
+    const [oz, c] = [s.a, s.b][stage];
+    if (!G.rows.includes(stage + 1)) G.rows.push(fresh = stage + 1);
+    G.say = `At ${money(x)} an ounce, ${oz} ounces would cost ${money(x * oz)}. The sign says ${money(c)}, so go ${x > right ? 'lower' : 'higher'}. ` + (G.here > 2 ? `Share it out: ${money(c)} ÷ ${oz}.` : fresh ? 'There is a new price in your table.' : `Split ${money(c)} into ${oz} equal parts.`);
+  } else {
+    const u = Math.min(T.ua, T.ub);
+    G.say = `${money(x)} is too ${x > right ? 'much' : 'little'}. One ounce costs ${money(u)}. ` + (G.here > 1 ? `Multiply ${money(u)} by ${s.n}.` : `What would 10 ounces cost? Then work from there to ${s.n}.`);
+  }
+  G.typed = ''; save(); draw(fresh);
+}
+function pickShop(n) {
+  if (n === G.T.best) return advance();
+  miss(); G.say = `Look at 1 ounce: ${money(G.T.ua)} at Shop A and ${money(G.T.ub)} at Shop B. The better buy costs less for each ounce.`;
+  save(); draw();
+}
+
+/* ---------- Buttons ---------- */
+let rep = 0, repeated = false;
+const stopRepeat = () => { clearTimeout(rep); rep = 0; };
+$('ctrl').addEventListener('pointerdown', e => {   // keep holding + or − to keep going
+  const b = e.target.closest('[data-n]'); stopRepeat(); repeated = false; if (!b) return;
+  const go = () => { repeated = true; if (change(+b.dataset.n, +b.dataset.d)) rep = setTimeout(go, 170); };
+  rep = setTimeout(go, 500);
+});
+for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, stopRepeat);
+$('ctrl').onclick = e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const d = b.dataset;
+  if (d.n) { if (!repeated) change(+d.n, +d.d); repeated = false; }
+  else if (d.k) press(d.k);
+  else if (d.shop) pickShop(+d.shop);
+  else if (d.do === 'stir') stir();
+  else if (d.do === 'again') open(G.i);
+  else if (d.do === 'next') { const i = S.p.findIndex(p => !p.done); if (i < 0) show('home'); else open(i); }
+};
+$('levels').onclick = e => { const b = e.target.closest('[data-i]'); if (b && !b.disabled) open(+b.dataset.i); };
+$('goBtn').onclick = () => open(nextUp());
+$('homeBtn').onclick = () => { if (G) G.note = ''; show('home'); };
+addEventListener('keydown', e => {
+  if (!$('veil').hidden) { if (e.key === 'Escape') $('veil').hidden = true; return; }
+  if ($('play').hidden || !$('pad') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (/^[\d.]$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('del');
+  else if (e.key === 'Enter' && !document.activeElement?.matches?.('button:focus-visible')) { e.preventDefault(); press('ok'); }
+});
+
+/* ---------- Parent view: press and hold the title ---------- */
+function parentView() {
+  const rows = LEVELS.map((L, l) => { const p = [S.p[l * 2], S.p[l * 2 + 1]];
+    return {l, name:L.name, each:p.map(x => x.extra), extra:sum(p.map(x => x.extra)), again:sum(p.map(x => Math.max(0, x.starts - 1)))}; })
+    .filter(r => r.extra || r.again).sort((a, b) => b.extra - a.extra || b.again - a.again);
+  const n = (x, w) => `${x} ${w}${x === 1 ? '' : 's'}`;
+  $('card').innerHTML = `<h2>For parents</h2><p>${S.p.filter(p => p.done).length} of 12 potions finished, ${n(S.p.filter(p => p.star).length, 'star')} for getting it in one try.</p>
+  <h3>Levels retried most</h3>${rows.length ? '<ol>' + rows.map(r => `<li><b>Level ${r.l + 1}: ${r.name}</b><small>${n(r.extra, 'extra attempt')}${r.extra ? ` (potion ${r.l * 2 + 1}: ${r.each[0]}, potion ${r.l * 2 + 2}: ${r.each[1]})` : ''}${r.again ? `. Started again ${n(r.again, 'time')}` : ''}.</small></li>`).join('') + '</ol>' : '<p>No retries so far.</p>'}
+  <button class="go" id="closeCard">Close</button>`;
+  $('veil').hidden = false; $('card').scrollTop = 0; $('closeCard').focus({preventScroll:true});
+}
+const hold = {t:0, just:false, x:0, y:0};
+$('title').addEventListener('pointerdown', e => { hold.x = e.clientX; hold.y = e.clientY; clearTimeout(hold.t); hold.t = setTimeout(() => { hold.just = true; parentView(); }, 900); });
+$('title').addEventListener('pointermove', e => { if (Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 14) clearTimeout(hold.t); });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { clearTimeout(hold.t); setTimeout(() => hold.just = false, 80); });
+$('veil').onclick = e => { if (!hold.just && (e.target === $('veil') || e.target.id === 'closeCard')) $('veil').hidden = true; };
+addEventListener('contextmenu', e => e.preventDefault());
+
+// Only this game is saved for offline play, so hide the way out when there is no internet
+const wayOut = () => { $('allGames').hidden = !navigator.onLine; };
+addEventListener('online', wayOut); addEventListener('offline', wayOut); wayOut();
+show('home');
+
+// When served from a website, keep a copy on the device so the game also opens with no internet
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
+</script>
+</body>
+</html>
