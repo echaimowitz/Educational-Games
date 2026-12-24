@@ -15,7 +15,7 @@ These steps are also in the game: tap **How to play** on the map.
 
 - Mistakes cost nothing and there is no clock. Read the rule on the screen and try again.
 - Tap **💡 Hint**, more than once if you like. The last hint shows the way.
-- In Next step, always use the order in the rule. When you place parentheses or write a puzzle yourself, any answer that works is right.
+- In Next step, use the order in the rule. If two separate steps are both ready, either works in math, but this game takes the leftmost one. When you place parentheses or write a puzzle yourself, any answer that works is right.
 
 ## Worlds
 
@@ -32,7 +32,8 @@ Each world has four levels of four puzzles and a boss with three rounds: 30 leve
 
 ## How the game decides
 
-- **Tap what comes next uses the standard order only:** innermost parentheses, then exponents, then × and ÷ left to right, then + and − left to right. In 10 − 4 + 2 × 3, only 2 × 3 is accepted first, even though 10 − 4 would lead to the same answer. If there are two groups or two multiplications, the one on the left goes first. The same goes for finishing the dragon's puzzle.
+- **Tap what comes next uses the standard order only:** innermost parentheses, then exponents, then × and ÷ left to right, then + and − left to right. In 10 − 4 + 2 × 3, only 2 × 3 is accepted first, even though 10 − 4 would lead to the same answer. The same goes for finishing the dragon's puzzle.
+- **Left to right is a math rule only inside one chain** of equal partners, such as 18 ÷ 3 × 2. When two separate steps are both ready, such as the two groups in (1 + 2) × (3 + 4), the game still takes the leftmost one, but it says: "Either works mathematically. In this game, tap the leftmost one first."
 - **Any answer that works is right** for parentheses, missing signs, missing numbers and written spells. Nothing is compared with one stored answer.
 - **A trap** shows the rule in one line, and the puzzle stays where it was.
 - **Bonus stars:** one for each puzzle solved without a hint, 114 in all. Mistakes do not cost stars. Stars only change the player's rank. They are never needed to open a level or a world. The best result for each level is kept.
