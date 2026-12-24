@@ -1,7 +1,7 @@
 // Checks the shared player list: that every game has the same copy, and that no save is ever lost or mixed up.
 // Run: node tests/players.js
 const fs = require('fs'), path = require('path'), assert = require('assert');
-const games = {'garden-builder':'gardenbuilder.v1', 'potion-ratios':'potionratios.v1', 'pet-shop-change':'petshopchange.v1', 'balance-lab':'balancelab.v1', 'treasure-map':'treasuremap.v1', 'unicorn-letters':'unicornLetterLand.v1'};
+const games = {'garden-builder':'gardenbuilder.v1', 'potion-ratios':'potionratios.v1', 'pet-shop-change':'petshopchange.v1', 'balance-lab':'balancelab.v1', 'treasure-map':'treasuremap.v1', 'order-of-the-rainbow':'orderrainbow.v1', 'unicorn-letters':'unicornLetterLand.v1'};
 const blocks = Object.entries(games).map(([g, key]) => {
   const html = fs.readFileSync(path.join(__dirname, '..', g, 'index.html'), 'utf8');
   assert(html.includes(`Players.open('${key}')`), `${g} keeps its original save key`);
@@ -45,4 +45,4 @@ p.edit(a, 'Annie', 'x'); p = page(disk, tab); assert.strictEqual(p.open(G), ka, 
 for (let i = 0; i < 6; i++) assert(p.edit(undefined, 'N' + i, 'x').id); assert(p.edit(undefined, 'Extra', 'x').error);
 disk.o['edugames.players'] = '{bad'; p = page(disk, storage()); p.open(G); assert(!p.ready); assert.strictEqual(disk.o['edugames.players.unreadable'], '{bad'); assert.strictEqual(disk.o[G], 'OLD');
 const bad = {getItem() { return null; }, setItem() { throw Error('full'); }, removeItem() {}}; p = page(bad, storage()); assert.strictEqual(p.open(G), G); assert(p.ready); assert.strictEqual(p.save(G, 'x'), false);
-console.log('All checks passed (6 games share one player list, and no save is lost or mixed).');
+console.log('All checks passed (7 games share one player list, and no save is lost or mixed).');
