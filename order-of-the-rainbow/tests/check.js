@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const math = html.split('/* MATH-START')[1].split('/* MATH-END */')[0].replace(/^[\s\S]*?\*\//, '');
-const M = new Function(math + ';return {LEVELS,PER_WORLD,WORLD_COUNT,makeLevel,idOf,isOpen,text,parse,evaluate,judge,explain,nextOp,opsIn,step,wrap,compose,groupings,solveGroups,because,slipRule,withSigns,withTiles,arrange,flatWays,explore}')();
+const M = new Function(math + ';return {LEVELS,PER_WORLD,WORLD_COUNT,makeLevel,idOf,isOpen,text,parse,evaluate,judge,explain,nextOp,opsIn,isNext,step,wrap,compose,groupings,solveGroups,because,slipRule,withSigns,withTiles,arrange,flatWays,explore}')();
 
 // A second opinion: takes the puzzle as the child sees it and lets JavaScript's own math work it out
 const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
@@ -15,18 +15,24 @@ const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ see
 
 let steps = 0, traps = 0, rules = 0;
 function oneLine(s, t) { assert(s && s.length <= 100 && !/undefined|NaN|null/.test(s), `Rule text: ${s} for ${M.text(t)}`); rules++; }
-// Follows every order the game accepts. Each accepted step must keep the answer, and each refused step must change it.
-function walk(t, goal, seen = new Set()) {
-  const key = M.text(t); if (seen.has(key)) return; seen.add(key);
-  if (t.length === 1) return assert.strictEqual(t[0], goal);
-  const ok = M.opsIn(t).filter(i => M.judge(t, i).ok); assert(ok.length, 'stuck at ' + key); assert(ok.includes(M.nextOp(t)), 'hint must be a legal step: ' + key);
-  for (const i of M.opsIn(t)) {
-    if (ok.includes(i)) { const n = M.step(t, i); assert(near(answer(n), goal), `${key} -> ${M.text(n)}`); assert(n.every(x => typeof x !== 'number' || Number.isInteger(x) && x > 0), M.text(n)); steps++; walk(n, goal, seen); }
-    else {
-      const j = M.judge(t, i); traps++; oneLine(M.explain(t, i), t);
-      if (j.why !== 'group' && t[i - 2] !== '^') assert(!near(answer(M.wrap(t, i)), goal), `refused a step that works: ${key} at ${t[i]}`);
+// The standard order, worked out from the puzzle's own characters and not from the game's code:
+// innermost parentheses on the left, then the first exponent, then the first × or ÷, then the first + or −.
+function standard(t) {
+  const close = t.indexOf(')'), open = close < 0 ? -1 : t.lastIndexOf('(', close), end = close < 0 ? t.length : close;
+  for (const signs of [['^'], ['*', '/'], ['+', '-']]) for (let i = open + 1; i < end; i++) if (signs.includes(t[i])) return i;
+}
+// Only the standard step may be accepted, all the way down to one number. Every other tap gets a one-line rule that names that step.
+function walk(t, goal) {
+  while (t.length > 1) {
+    const key = M.text(t), next = standard(t); assert.deepStrictEqual(M.opsIn(t).filter(i => M.isNext(t, i)), [next], key);
+    const piece = M.text(t.slice(t[next - 1] === ')' ? 0 : next - 1, next + 2));
+    for (const i of M.opsIn(t)) if (i !== next) {
+      const why = M.explain(t, i); traps++; oneLine(why, t); assert(why.includes(piece), `${why} should name ${piece} in ${key}`);
+      if (!M.judge(t, i).ok && M.judge(t, i).why !== 'group' && t[i - 2] !== '^') assert(!near(answer(M.wrap(t, i)), goal), `a trap that does not change the answer: ${key}`);
     }
+    t = M.step(t, next); assert(near(answer(t), goal), `${key} -> ${M.text(t)}`); assert(t.every(x => typeof x !== 'number' || Number.isInteger(x) && x > 0), M.text(t)); steps++;
   }
+  assert.strictEqual(t[0], goal);
 }
 const CHECK = {
   tap(z) { walk(z.t, answer(z.t)); },
@@ -66,20 +72,33 @@ const boss = [...Array(6)].map((_, w) => M.LEVELS[w * 5 + 4][0][0]); assert.stri
 M.LEVELS.forEach((L, i) => L.forEach(p => assert.strictEqual(boss.includes(p[0]), i % 5 === 4)));
 
 // 2. The classic traps
-const trap = (s, i, right, rule) => { const t = M.parse(s); assert.strictEqual(answer(t), right); assert(!M.judge(t, i).ok); assert.strictEqual(M.explain(t, i), rule); };
+const trap = (s, i, right, rule) => { const t = M.parse(s); assert.strictEqual(answer(t), right); assert(!M.isNext(t, i)); assert.strictEqual(M.explain(t, i), rule); };
 trap('18/3*2', 3, 12, '× and ÷ are equal partners: go left to right, so 18 ÷ 3 is first.');
 trap('10-4+2', 3, 8, '+ and − are equal partners: go left to right, so 10 − 4 is first.');
 trap('2+3*4', 1, 14, '× comes before +, so find 3 × 4 first.');
 trap('2*3^2', 1, 18, 'Exponents come before ×, so find 3² first.');
-trap('2*(3+4)', 1, 14, 'Parentheses go first: work out (3 + 4) before you use it.');
-trap('20-(9-(3+1))', 1, 15, 'Parentheses go first: work out (3 + 1) before you use it.');
+trap('2*(3+4)', 1, 14, 'Parentheses go first: work out (3 + 4) before anything outside them.');
+trap('20-(9-(3+1))', 1, 15, 'Parentheses go first: work out (3 + 1) before anything outside them.');
 trap('24/4/2*3', 5, 9, '× and ÷ are equal partners: go left to right, so 24 ÷ 4 is first.');
 const firsts = [[0, '2 + 3 × 4'], [1, '18 ÷ 3 × 2'], [2, '10 − 4 + 2']];
 for (const [w, s] of firsts) assert.strictEqual(M.text(M.makeLevel(w, 0, rnd, true)[0].t), s);
 
-// 3. Any valid order is accepted
-const both = (s, list) => assert.deepStrictEqual(M.opsIn(M.parse(s)).filter(i => M.judge(M.parse(s), i).ok), list, s);
-both('2*3+4*5', [1, 5]); both('10-4+2*3', [1, 5]); both('9+5-2', [1, 3]); both('4*6/3', [1, 3]); both('10-4-2', [1]); both('(1+2)*(3+4)', [2, 8]); both('2^3+4^2', [1, 5]);
+// 3. "Tap what comes next" takes only the standard order, even when another step would give the same answer
+const only = (s, sign, n) => { const t = M.parse(s), ok = M.opsIn(t).filter(i => M.isNext(t, i)); assert.deepStrictEqual(ok, [n], s); assert.strictEqual(t[n], sign); return t; };
+const example = only('10-4+2*3', '*', 5);   // only 2 × 3 may go first
+assert.strictEqual(M.explain(example, 1), '× comes before −, so find 2 × 3 first.');
+assert.strictEqual(M.explain(example, 3), '× comes before +, so find 2 × 3 first.');
+assert.strictEqual(M.text(M.step(example, 5)), '10 − 4 + 6'); only('10-4+6', '-', 1); only('6+6', '+', 1); assert.strictEqual(answer(example), 12);
+only('2*3+4*5', '*', 1); only('9+5-2', '+', 1); only('4*6/3', '*', 1); only('10-4+(3+1)', '+', 6); only('2^3+4^2', '^', 1); only('(1+2)*(3+4)', '+', 2);
+assert.strictEqual(M.explain(M.parse('(1+2)*(3+4)'), 8), 'Start with the parentheses on the left: work out (1 + 2) first.');
+assert.strictEqual(M.explain(M.parse('2^3+4^2'), 5), 'Go left to right, so 2³ is first.');
+
+// In the puzzles where she builds the expression, every answer that works is right. The game compares values, never one stored answer.
+const right = (s, target) => { const v = M.evaluate(M.parse(s)); assert(v[0] === target && v[1] === 1, s); assert.strictEqual(answer(M.parse(s)), target); };
+for (const s of ['(2+3)*9', '9*(3+2)', '9*2+9*3', '(9*(2+3))']) right(s, 45);
+for (const s of ['36/3*2', '36/6*4']) right(s, 24);
+for (const g of [[[0, 2]], [[0, 2], [4, 6]]]) assert.strictEqual(M.evaluate(M.compose(M.parse('2+3*4*5'), g))[0], 100);
+const handler = html.slice(html.indexOf('  check() {'), html.indexOf('  hint() {')); assert(handler.includes('same(evaluate(t), p.target)') && !/isNext|nextOp/.test(handler));
 
 // 4. All 30 levels open one after another with no bonus stars at all, and never early
 const done = {}; let opened = 0;

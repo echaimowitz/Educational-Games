@@ -15,7 +15,7 @@ These steps are also in the game: tap **How to play** on the map.
 
 - Mistakes cost nothing and there is no clock. Read the rule on the screen and try again.
 - Tap **💡 Hint**, more than once if you like. The last hint shows the way.
-- If more than one answer works, any of them is right.
+- In Next step, always use the order in the rule. When you place parentheses or write a puzzle yourself, any answer that works is right.
 
 ## Worlds
 
@@ -32,8 +32,8 @@ Each world has four levels of four puzzles and a boss with three rounds: 30 leve
 
 ## How the game decides
 
-- **Any valid step is right.** A step is accepted when doing it never changes the answer. In 10 − 4 + 2 × 3, either 10 − 4 or 2 × 3 may go first.
-- **Any valid answer is right** for parentheses, missing signs, missing numbers and written spells. Nothing is compared with one stored answer.
+- **Tap what comes next uses the standard order only:** innermost parentheses, then exponents, then × and ÷ left to right, then + and − left to right. In 10 − 4 + 2 × 3, only 2 × 3 is accepted first, even though 10 − 4 would lead to the same answer. If there are two groups or two multiplications, the one on the left goes first. The same goes for finishing the dragon's puzzle.
+- **Any answer that works is right** for parentheses, missing signs, missing numbers and written spells. Nothing is compared with one stored answer.
 - **A trap** shows the rule in one line, and the puzzle stays where it was.
 - **Bonus stars:** one for each puzzle solved without a hint, 114 in all. Mistakes do not cost stars. Stars only change the player's rank. They are never needed to open a level or a world. The best result for each level is kept.
 
@@ -58,4 +58,4 @@ Progress is saved after every tap, including half-finished puzzles, so a refresh
 node order-of-the-rainbow/tests/check.js
 ```
 
-This makes 6,840 puzzles across the 30 levels and works out every answer a second way, from the puzzle as the child sees it. It follows every order of steps the game accepts, checks that each refused step really changes the answer, and checks that all 30 levels open in order with no stars. For a longer run, add a number: `node order-of-the-rainbow/tests/check.js 300`.
+This makes 6,840 puzzles across the 30 levels and works out every answer a second way, from the puzzle as the child sees it. It checks that only the standard next step is accepted all the way through each puzzle, that the dragon's mistakes really change the answer, and that all 30 levels open in order with no stars. For a longer run, add a number: `node order-of-the-rainbow/tests/check.js 300`.
