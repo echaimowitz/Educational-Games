@@ -248,7 +248,7 @@ const startOf = (t, i) => { if (t[i - 1] === '^') i -= 2; return t[i] === ')' ? 
 const endOf = (t, i) => { if (t[i] === '(') i = closeOf(t, i); return t[i + 1] === '^' ? i + 2 : i; };                      // where the amount starting at i ends
 const piece = (t, i) => t[i] === '^' ? text(t.slice(startOf(t, i + 1), i + 2)) : text(t.slice(startOf(t, i - 1), endOf(t, i + 1) + 1));
 
-/* Can the operation at i be done now? It can when doing it never changes the answer. So in 2 × 3 + 4 × 5 either × may go first,
+/* Would doing the operation at i now keep the answer the same? This is for making puzzles, so that the dragon's mistakes are real ones. So in 2 × 3 + 4 × 5 either × may go first,
    and in 9 + 5 − 2 either sign may. Otherwise `why` names the rule and `first` is the operation that is in the way. */
 function judge(t, i) {
   const op = t[i], lo = t[i - 2], ro = t[i + 2];
@@ -276,13 +276,20 @@ function put(t, i, v) {   // replaces "a sign b" with v, and drops parentheses t
 const step = (t, i) => { const v = calc([t[i - 1], 1], t[i], [t[i + 1], 1]); return put(t, i, v && v[1] === 1 ? v[0] : NaN); };
 const wrap = (t, i) => [...t.slice(0, i - 1), '(', ...t.slice(i - 1, i + 2), ')', ...t.slice(i + 2)];
 
-/* The one-line rule for each trap */
+/* "Tap what comes next" takes only the standard order: innermost parentheses, exponents, × and ÷ left to right, + and − left to right.
+   In 10 − 4 + 2 × 3 that is 2 × 3, even though 10 − 4 would not change the answer. */
+const isNext = (t, i) => i === nextOp(t);
+/* The one-line rule when another operation comes first. It always names the step that is next. */
 function explain(t, i) {
-  const j = judge(t, i); if (j.ok) return '';
-  const p = piece(t, j.first), s = SIGN[t[i]] || 'the exponent';
-  if (j.why === 'group') { const c = t.findIndex((x, k) => k > j.first && x === ')'); return `Parentheses go first: work out ${text(t.slice(openOf(t, c), c + 1))} before you use it.`; }
-  if (j.why === 'power') return `Exponents come before ${s}, so find ${p} first.`;
-  if (j.why === 'times') return `${SIGN[t[j.first]]} comes before ${s}, so find ${p} first.`;
+  const n = nextOp(t); if (i === n) return '';
+  const p = piece(t, n), s = SIGN[t[i]] || 'the exponent', c = t.findIndex((x, k) => k > n && x === ')'), o = c < 0 ? -1 : openOf(t, c);
+  if (o >= 0 && o < n && !(i > o && i < c)) {
+    const g = text(t.slice(o, c + 1)); let k = i, d = 0;
+    while (k >= 0 && d < 1) { k--; d += t[k] === '(' ? 1 : t[k] === ')' ? -1 : 0; }   // where the group around i opens, or -1
+    return k > c ? `Start with the parentheses on the left: work out ${g} first.` : `Parentheses go first: work out ${g} before anything outside them.`;
+  }
+  if (PREC[t[n]] > PREC[t[i]]) return t[n] === '^' ? `Exponents come before ${s}, so find ${p} first.` : `${SIGN[t[n]]} comes before ${s}, so find ${p} first.`;
+  if (t[n] === '^') return `Go left to right, so ${p} is first.`;
   return `${PREC[t[i]] === 2 ? '× and ÷' : '+ and −'} are equal partners: go left to right, so ${p} is first.`;
 }
 const powerRule = (b, e) => `${b}${SUP[e]} means ${Array(e).fill(b).join(' × ')}, not ${b} × ${e}.`;
@@ -867,7 +874,7 @@ function drawHow() {
     <li>Finish four levels to reach the boss. Beat the boss to win a crystal and open the next world.</li></ol>
     <h2>Good to know</h2><ol>
     <li>There is no clock, and mistakes cost nothing. If you hit a trap, read the rule and try again.</li>
-    <li>If more than one answer works, any of them is right.</li>
+    <li>In Next step, always use the order in the rule. When you place parentheses or write a puzzle yourself, any answer that works is right.</li>
     <li>💡 Hint is always there. Solve a puzzle without it to earn a bonus star. Stars are extra, and you never need them to open a world.</li>
     <li>Play any level again for new puzzles. Your best stars are kept.</li></ol>
     <h2>With a keyboard</h2><p>Use the arrow keys to move and Enter to choose. H is for a hint and Escape goes back. On the last boss you can type the whole spell.</p></div>`;
@@ -991,13 +998,13 @@ function drawPlay() {
 /* What each tap does */
 const ACTS = {
   op(i) {
-    const st = T(), t = cur(), j = judge(t, i);
-    if (!j.ok) { view.no = i; return trap(explain(t, i)); }
-    const usual = nextOp(t), n = step(t, i), at = i - 1 - (t[i - 2] === '(' && t[i + 2] === ')' ? 1 : 0);
+    const st = T(), t = cur();
+    if (!isNext(t, i)) { view.no = i; return trap(explain(t, i)); }
+    const n = step(t, i), at = i - 1 - (t[i - 2] === '(' && t[i + 2] === ')' ? 1 : 0);
     const show = () => {
       busy = false; st.lines.push(n); st.fresh = at; st.h = 0; st.msg = null;
       if (n.length === 1) win(`${html(P().t)} = ${n[0]}`);
-      else { SFX.step(); if (i !== usual && (PREC[t[usual]] > PREC[t[i]] || t.includes('('))) say('nice', 'That works too! It does not change the answer.'); }
+      else SFX.step();
       save(); draw();
     };
     if (calm.matches) return show();
@@ -1061,7 +1068,7 @@ const ACTS = {
   },
   hint() {
     const p = P(), st = T(); st.h++; st.hinted = true; SFX.tap(); const h = st.h;
-    if (st.lines) { const t = cur(), k = nextOp(t); return say('tip', h > 1 ? 'Try the glowing one.' : t.includes('(') ? 'Look inside the innermost parentheses first.' : t[k] === '^' ? 'Is there an exponent? It goes before × ÷ + and −.' : PREC[t[k]] === 2 ? 'Find × and ÷ first. If there are a few, start at the left.' : 'Only + and − are left. Start at the left.'); }
+    if (st.lines) { const t = cur(), k = nextOp(t); return say('tip', h > 1 ? 'Try the glowing one.' : t.includes('(') ? 'Look inside the innermost parentheses first. Start at the left.' : t[k] === '^' ? 'Is there an exponent? It goes before × ÷ + and −.' : PREC[t[k]] === 2 ? 'Find × and ÷ first. If there are a few, start at the left.' : 'Only + and − are left. Start at the left.'); }
     if (p.k === 'fix') return say('tip', h > 1 ? 'The mistake is on the glowing line.' : `Do the puzzle’s first step yourself: ${piece(p.t, nextOp(p.t))}. Does Step 1 match?`);
     if (p.k === 'wrap' || p.k === 'most') {
       const g = solveGroups(p.t, p.target), n = g.length === 1 ? 'one pair' : `${g.length} pairs`;
