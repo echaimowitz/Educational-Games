@@ -279,18 +279,22 @@ const wrap = (t, i) => [...t.slice(0, i - 1), '(', ...t.slice(i - 1, i + 2), ')'
 /* "Tap what comes next" takes only the standard order: innermost parentheses, exponents, × and ÷ left to right, + and − left to right.
    In 10 − 4 + 2 × 3 that is 2 × 3, even though 10 − 4 would not change the answer. */
 const isNext = (t, i) => i === nextOp(t);
-/* The one-line rule when another operation comes first. It always names the step that is next. */
+/* The one-line message when another operation comes first. It gives a math rule only when there is one. When two separate steps are
+   both ready, such as the two groups in (1 + 2) × (3 + 4), it says that taking the left one is just how this game works. */
+const EITHER = 'Either works mathematically. In this game, tap the leftmost one first.';
 function explain(t, i) {
   const n = nextOp(t); if (i === n) return '';
-  const p = piece(t, n), s = SIGN[t[i]] || 'the exponent', c = t.findIndex((x, k) => k > n && x === ')'), o = c < 0 ? -1 : openOf(t, c);
+  const s = SIGN[t[i]] || 'the exponent', c = t.findIndex((x, k) => k > n && x === ')'), o = c < 0 ? -1 : openOf(t, c);
   if (o >= 0 && o < n && !(i > o && i < c)) {
-    const g = text(t.slice(o, c + 1)); let k = i, d = 0;
+    let k = i, d = 0;
     while (k >= 0 && d < 1) { k--; d += t[k] === '(' ? 1 : t[k] === ')' ? -1 : 0; }   // where the group around i opens, or -1
-    return k > c ? `Start with the parentheses on the left: work out ${g} first.` : `Parentheses go first: work out ${g} before anything outside them.`;
+    if (k > c) return explain(t.slice(k + 1, closeOf(t, k)), i - k - 1) || EITHER;   // a separate group: is there a rule inside it?
+    return `Parentheses go first: work out ${text(t.slice(o, c + 1))} before anything outside them.`;
   }
-  if (PREC[t[n]] > PREC[t[i]]) return t[n] === '^' ? `Exponents come before ${s}, so find ${p} first.` : `${SIGN[t[n]]} comes before ${s}, so find ${p} first.`;
-  if (t[n] === '^') return `Go left to right, so ${p} is first.`;
-  return `${PREC[t[i]] === 2 ? '× and ÷' : '+ and −'} are equal partners: go left to right, so ${p} is first.`;
+  if (PREC[t[n]] > PREC[t[i]]) return t[n] === '^' ? `Exponents come before ${s}, so find ${piece(t, n)} first.` : `${SIGN[t[n]]} comes before ${s}, so find ${piece(t, n)} first.`;
+  let a = i; while (PREC[t[a - 2]] === PREC[t[i]]) a -= 2;   // the start of the chain that i is in
+  if (a === i || t[i] === '^') return EITHER;
+  return `${PREC[t[i]] === 2 ? '× and ÷' : '+ and −'} are equal partners: go left to right, so ${piece(t, a)} is first.`;
 }
 const powerRule = (b, e) => `${b}${SUP[e]} means ${Array(e).fill(b).join(' × ')}, not ${b} × ${e}.`;
 /* "14, because 3 × 4 goes first" */
@@ -874,7 +878,7 @@ function drawHow() {
     <li>Finish four levels to reach the boss. Beat the boss to win a crystal and open the next world.</li></ol>
     <h2>Good to know</h2><ol>
     <li>There is no clock, and mistakes cost nothing. If you hit a trap, read the rule and try again.</li>
-    <li>In Next step, always use the order in the rule. When you place parentheses or write a puzzle yourself, any answer that works is right.</li>
+    <li>In Next step, use the order in the rule. If two separate steps are both ready, either works in math, but this game takes the leftmost one. When you place parentheses or write a puzzle yourself, any answer that works is right.</li>
     <li>💡 Hint is always there. Solve a puzzle without it to earn a bonus star. Stars are extra, and you never need them to open a world.</li>
     <li>Play any level again for new puzzles. Your best stars are kept.</li></ol>
     <h2>With a keyboard</h2><p>Use the arrow keys to move and Enter to choose. H is for a hint and Escape goes back. On the last boss you can type the whole spell.</p></div>`;

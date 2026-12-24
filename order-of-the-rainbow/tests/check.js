@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const math = html.split('/* MATH-START')[1].split('/* MATH-END */')[0].replace(/^[\s\S]*?\*\//, '');
-const M = new Function(math + ';return {LEVELS,PER_WORLD,WORLD_COUNT,makeLevel,idOf,isOpen,text,parse,evaluate,judge,explain,nextOp,opsIn,isNext,step,wrap,compose,groupings,solveGroups,because,slipRule,withSigns,withTiles,arrange,flatWays,explore}')();
+const M = new Function(math + ';return {LEVELS,PER_WORLD,WORLD_COUNT,makeLevel,idOf,isOpen,text,parse,evaluate,judge,explain,nextOp,opsIn,isNext,EITHER,step,wrap,compose,groupings,solveGroups,because,slipRule,withSigns,withTiles,arrange,flatWays,explore}')();
 
 // A second opinion: takes the puzzle as the child sees it and lets JavaScript's own math work it out
 const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
@@ -13,7 +13,7 @@ const answer = t => js(M.text(t)), near = (a, b) => Math.abs(a - b) < 1e-9;
 let seed = 7;
 const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
-let steps = 0, traps = 0, rules = 0;
+let steps = 0, traps = 0, rules = 0, either = 0, chains = 0;
 function oneLine(s, t) { assert(s && s.length <= 100 && !/undefined|NaN|null/.test(s), `Rule text: ${s} for ${M.text(t)}`); rules++; }
 // The standard order, worked out from the puzzle's own characters and not from the game's code:
 // innermost parentheses on the left, then the first exponent, then the first × or ÷, then the first + or −.
@@ -21,13 +21,26 @@ function standard(t) {
   const close = t.indexOf(')'), open = close < 0 ? -1 : t.lastIndexOf('(', close), end = close < 0 ? t.length : close;
   for (const signs of [['^'], ['*', '/'], ['+', '-']]) for (let i = open + 1; i < end; i++) if (signs.includes(t[i])) return i;
 }
-// Only the standard step may be accepted, all the way down to one number. Every other tap gets a one-line rule that names that step.
+// Only the standard step may be accepted, all the way down to one number. Every other tap gets a one-line message.
+// "Either works" may be said only when both steps really are ready, and a rule must name a step that is ready.
+const RANK = {'^':3, '*':2, '/':2, '+':1, '-':1};
+function ready(t, i) {   // both sides are plain numbers, nothing beside it is stronger, and nothing equal is on its left
+  return typeof t[i - 1] === 'number' && typeof t[i + 1] === 'number' && !(RANK[t[i - 2]] >= RANK[t[i]]) && !(RANK[t[i + 2]] > RANK[t[i]]);
+}
+function checkWords(t, i, next, why) {
+  const at = `${why} for ${t[i]} in ${M.text(t)}`;
+  if (why === M.EITHER) { either++; assert(ready(t, i) && ready(t, next) && i > next, at); return assert(near(answer(M.step(t, i)), answer(t)), at); }
+  assert(M.opsIn(t).some(k => k !== i && ready(t, k) && why.includes(M.text(t.slice(k - 1, k + 2)))) || /^(Paren|Expon|[×÷] comes)/.test(why), at);
+  if (/left to right/.test(why)) {   // only for equal partners in one chain, with the named step at the start of it
+    let a = i; while (RANK[t[a - 2]] === RANK[t[i]]) a -= 2;
+    assert(a < i && why.includes(M.text(t.slice(a - 1, a + 2))), at); chains++;
+  }
+}
 function walk(t, goal) {
   while (t.length > 1) {
     const key = M.text(t), next = standard(t); assert.deepStrictEqual(M.opsIn(t).filter(i => M.isNext(t, i)), [next], key);
-    const piece = M.text(t.slice(t[next - 1] === ')' ? 0 : next - 1, next + 2));
     for (const i of M.opsIn(t)) if (i !== next) {
-      const why = M.explain(t, i); traps++; oneLine(why, t); assert(why.includes(piece), `${why} should name ${piece} in ${key}`);
+      const why = M.explain(t, i); traps++; oneLine(why, t); checkWords(t, i, next, why);
       if (!M.judge(t, i).ok && M.judge(t, i).why !== 'group' && t[i - 2] !== '^') assert(!near(answer(M.wrap(t, i)), goal), `a trap that does not change the answer: ${key}`);
     }
     t = M.step(t, next); assert(near(answer(t), goal), `${key} -> ${M.text(t)}`); assert(t.every(x => typeof x !== 'number' || Number.isInteger(x) && x > 0), M.text(t)); steps++;
@@ -39,7 +52,7 @@ const CHECK = {
   fix(z) {
     const goal = answer(z.t), v = z.lines.map(answer); assert(z.bad >= 1 && z.bad < z.lines.length);
     v.forEach((x, i) => assert(i < z.bad ? near(x, goal) : near(x, v[z.bad]) && !near(x, goal), `one mistake only: ${z.lines.map(M.text).join(' | ')}`));
-    assert.strictEqual(z.lines[z.lines.length - 1].length, 1); oneLine(M.slipRule(z), z.t); walk(z.lines[z.bad - 1], goal);
+    assert.strictEqual(z.lines[z.lines.length - 1].length, 1); oneLine(M.slipRule(z), z.t); assert.notStrictEqual(M.slipRule(z), M.EITHER, 'the dragon made a real mistake'); walk(z.lines[z.bad - 1], goal);
   },
   wrap(z) {
     assert(!near(answer(z.t), z.target), 'needs parentheses'); assert(Number.isInteger(z.target) && z.target > 0);
@@ -90,8 +103,15 @@ assert.strictEqual(M.explain(example, 1), '× comes before −, so find 2 × 3 f
 assert.strictEqual(M.explain(example, 3), '× comes before +, so find 2 × 3 first.');
 assert.strictEqual(M.text(M.step(example, 5)), '10 − 4 + 6'); only('10-4+6', '-', 1); only('6+6', '+', 1); assert.strictEqual(answer(example), 12);
 only('2*3+4*5', '*', 1); only('9+5-2', '+', 1); only('4*6/3', '*', 1); only('10-4+(3+1)', '+', 6); only('2^3+4^2', '^', 1); only('(1+2)*(3+4)', '+', 2);
-assert.strictEqual(M.explain(M.parse('(1+2)*(3+4)'), 8), 'Start with the parentheses on the left: work out (1 + 2) first.');
-assert.strictEqual(M.explain(M.parse('2^3+4^2'), 5), 'Go left to right, so 2³ is first.');
+// The words: left to right is a math rule inside one chain, and only this game's way when two separate steps are ready
+const says = (s, i, words) => assert.strictEqual(M.explain(M.parse(s), i), words, s);
+assert.strictEqual(M.EITHER, 'Either works mathematically. In this game, tap the leftmost one first.');
+says('(1+2)*(3+4)', 8, M.EITHER); says('2*3+4*5', 5, M.EITHER); says('2^3+4^2', 5, M.EITHER); says('(1+2)*(3+(4-1))', 11, M.EITHER); says('(1+2)*(2*3+4*5)', 12, M.EITHER);
+says('18/3*2', 3, '× and ÷ are equal partners: go left to right, so 18 ÷ 3 is first.');
+says('2*3+8/4*5', 7, '× and ÷ are equal partners: go left to right, so 8 ÷ 4 is first.');
+says('(1+2)*(9-4+3)', 10, '+ and − are equal partners: go left to right, so 9 − 4 is first.');
+says('(1+2)*(3+4*5)', 8, '× comes before +, so find 4 × 5 first.');
+says('(1+2)*(3+(4-1))', 8, 'Parentheses go first: work out (4 − 1) before anything outside them.');
 
 // In the puzzles where she builds the expression, every answer that works is right. The game compares values, never one stored answer.
 const right = (s, target) => { const v = M.evaluate(M.parse(s)); assert(v[0] === target && v[1] === 1, s); assert.strictEqual(answer(M.parse(s)), target); };
@@ -107,4 +127,4 @@ for (let w = 0; w < 6; w++) for (let l = 0; l < 5; l++) {
   done[`${w}-${l}`] = 0; opened++;
 }
 assert.strictEqual(opened, 30);
-console.log(`All checks passed: ${made} puzzles in 30 levels (${Object.entries(kinds).map(([k, n]) => `${k} ${n}`).join(', ')}), ${steps} right steps, ${traps} traps, ${rules} rule lines. Slowest level took ${slowest} ms to make.`);
+console.log(`All checks passed: ${made} puzzles in 30 levels (${Object.entries(kinds).map(([k, n]) => `${k} ${n}`).join(', ')}), ${steps} right steps, ${traps} other taps, ${either} "either works", ${chains} left to right, ${rules} rule lines. Slowest level took ${slowest} ms to make.`);
