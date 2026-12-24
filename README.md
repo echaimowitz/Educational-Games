@@ -9,6 +9,7 @@ A collection of browser-based learning games. Each game lives in its own folder 
 | Game | Subject | Grades |
 |---|---|---|
 | [🌈 Math Quest: Rainbow Realms](math-quest/) | Math | 4–8 |
+| [💎 The Order of the Rainbow](order-of-the-rainbow/) | Order of operations | 6 |
 | [🌻 Garden Builder](garden-builder/) | Multi-digit multiplication (area model) | 4–5 |
 | [🍰 Fraction Bakery](fraction-bakery/) | Equivalent fractions and comparing fractions | 4–5 |
 | [🧪 Potion Ratios](potion-ratios/) | Ratios, unit rates and scaling | 6 |
