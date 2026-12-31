@@ -115,6 +115,10 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .skill { font-weight: 600; color: #7b4bff; margin-top: -6px; }
 .rules { text-align: left; font-size: 16px; padding-left: 22px; }
 .rules li { margin: 6px 0; }
+/* How to play page (Math Quest and Word Wizards) */
+.how { max-width: 720px; margin: 0 auto; }
+.how .rules { font-size: 18px; line-height: 1.45; }
+.how .rules li { margin: 9px 0; }
 .taunt { font-size: 20px; font-style: italic; }
 .boss-bob { animation: bob 1.4s ease-in-out infinite; }
 @keyframes bob { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-10px) scale(1.06); } }

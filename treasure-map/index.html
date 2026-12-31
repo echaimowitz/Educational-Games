@@ -160,6 +160,198 @@ svg{display:block}
 <div id="veil" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
 
 <script>
+/* PLAYERS-START: the same block is in every game that uses the shared player list. If you change it, change every copy.
+   tests/players.js checks that the copies match.
+   - 'edugames.players' in the browser holds the names, faces and, for each game, which player owns its original save.
+   - The owner keeps using the game's original save key. Everyone else gets that key plus '.p.' and their id.
+   - No save is ever moved, renamed or deleted here. Removing a player only hides them. */
+const Players = (() => {
+  const LIST = 'edugames.players', NOW = 'edugames.playing', NEXT = 'edugames.next', MAX = 8;
+  const FACES = ['🐶', '🐱', '🦊', '🐼', '🐸', '🦁', '🐰', '🐢', '🦄', '🦖', '🐙', '🦉'];
+  let ready = false, me = null, base = '', works = true, legacy = false, saveGame = () => true, box = null, view = {}, opener = null;
+  const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const put = (k, v) => { try { localStorage.setItem(k, v); return localStorage.getItem(k) === v; } catch (e) { return false; } };
+  const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  function read() {
+    const text = get(LIST);
+    try {
+      const d = JSON.parse(text);
+      if (d && Array.isArray(d.list) && d.list.every(p => p && typeof p.id === 'string' && typeof p.name === 'string')) return {v:1, list:d.list, owner:d.owner && typeof d.owner === 'object' ? d.owner : {}};
+    } catch (e) {}
+    if (text) put(LIST + '.unreadable', text);
+    return {v:1, list:[], owner:{}};
+  }
+  const write = d => put(LIST, JSON.stringify(d));
+  const active = d => d.list.filter(p => !p.hidden);
+  function canStore() {
+    try { sessionStorage.setItem('edugames.test', '1'); sessionStorage.removeItem('edugames.test'); } catch (e) { return false; }
+    const ok = put('edugames.test', '1'); try { localStorage.removeItem('edugames.test'); } catch (e) {}
+    return ok;
+  }
+  // Some browsers forget sessionStorage when a page opened from a file reloads, so the choice is also passed on here, once
+  function handedOver() {
+    const [id, at] = (get(NEXT) || '').split(' '); try { localStorage.removeItem(NEXT); } catch (e) {}
+    return id && Math.abs(Date.now() - at) < 15000 ? id : null;
+  }
+  // Works out who is playing and returns the save key to use. Until someone is chosen, nothing is saved.
+  function open(key) {
+    base = key; works = canStore();
+    if (!works) { ready = true; return key; }
+    const passed = handedOver(), d = read(), now = passed || sessionStorage.getItem(NOW), all = active(d);
+    const p = all.find(x => x.id === now) || (all.length === 1 && !now ? all[0] : null);
+    legacy = !d.owner[key] && get(key) !== null;   // a save from before there were players: ask whose it is
+    if (!p || legacy) return key;
+    if (!d.owner[key]) { d.owner[key] = p.id; if (!write(d)) { works = false; ready = true; return key; } }
+    me = p; ready = true; sessionStorage.setItem(NOW, p.id);
+    return d.owner[key] === p.id ? key : key + '.p.' + p.id;
+  }
+  const save = (key, text) => ready && put(key, text);
+  function choose(id) {
+    const d = read(); if (!active(d).some(p => p.id === id)) return false;
+    if (legacy && !d.owner[base]) { d.owner[base] = id; if (!write(d)) return false; }
+    sessionStorage.setItem(NOW, id); put(NEXT, id + ' ' + Date.now()); return true;
+  }
+  const problem = (d, name, id) => !name ? 'Type a name first.' : active(d).some(p => p.id !== id && p.name.toLowerCase() === name.toLowerCase()) ? 'That name is taken. Try another.' : '';
+  function put1(id, name, face) {   // adds a player, or changes one. Returns {id} or {error}
+    const d = read(); name = String(name).trim().slice(0, 14);
+    const error = problem(d, name, id); if (error) return {error};
+    let p = d.list.find(x => x.id === id);
+    if (!p) {
+      if (active(d).length >= MAX) return {error:`There is room for ${MAX} players.`};
+      do id = Math.random().toString(36).slice(2, 10); while (!id || d.list.some(x => x.id === id));
+      d.list.push(p = {id});
+    }
+    p.name = name; p.face = face;
+    return write(d) ? {id} : {error:'This browser is not keeping saves. Check that Private Browsing is off.'};
+  }
+  function hide(id, on) {
+    const d = read(), p = d.list.find(x => x.id === id); if (!p) return 'Not found.';
+    if (!on) { const e = problem(d, p.name, id); if (e) return `${p.name} is already in the list.`; if (active(d).length >= MAX) return `There is room for ${MAX} players.`; }
+    if (on) p.hidden = 1; else delete p.hidden;
+    return write(d) ? '' : 'That could not be saved.';
+  }
+
+  /* ---- What the child sees ---- */
+  const CSS = `.pl-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;grid-column:1/-1;width:100%;box-sizing:border-box;position:relative;z-index:3}
+.pl-b.pl-b{font:700 17px/1.2 system-ui,-apple-system,sans-serif;color:#22263a;background:#fff;border:0;border-radius:14px;min-height:52px;min-width:52px;padding:6px 14px;box-shadow:0 3px 0 #0003;cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:left;flex:none}
+.pl-bar .pl-b:first-child{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}.pl-b small{font-weight:500;font-size:14px;display:block}.pl-b svg{width:24px;height:24px;flex:none;display:block}
+.uni-stage .pl-bar{justify-content:center;padding:2px 12px}
+.pl-b.pl-go{background:#1f5fbf;color:#fff}.pl-b.pl-icon{padding:6px}@media(max-height:480px){.pl-b.pl-icon{min-width:44px;padding:4px}}.pl-f{font-size:28px;line-height:1}
+#plBox{position:fixed;inset:0;z-index:60;background:#dcebfb;color:#22263a;overflow:auto;-webkit-overflow-scrolling:touch;font:500 18px/1.4 system-ui,-apple-system,sans-serif;padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
+#plBox>div{max-width:620px;margin:auto;display:grid;gap:14px}#plBox h2{font:800 30px/1.15 system-ui,-apple-system,sans-serif;margin:0;text-align:center;color:inherit}#plBox p{margin:0;text-align:center}
+#plBox .pl-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}#plBox .pl-list .pl-b{flex-direction:column;min-height:112px;font-size:20px;text-align:center;overflow-wrap:anywhere;border-radius:20px}#plBox .pl-list .pl-f{font-size:46px}
+#plBox .pl-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}#plBox .pl-line{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:8px 12px}#plBox .pl-line b{flex:1;overflow-wrap:anywhere}
+#plBox input{font:600 22px/1.2 system-ui,-apple-system,sans-serif;color:#22263a;background:#fff;border:2px solid #7d9cc4;border-radius:14px;padding:12px;width:100%;box-sizing:border-box;-webkit-user-select:text;user-select:text}#plBox label{font-weight:700}
+#plBox .pl-faces{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}#plBox .pl-faces .pl-b{padding:0;font-size:30px;min-width:0}#plBox .pl-faces [aria-pressed=true]{outline:4px solid #1f5fbf}#plBox .pl-say{min-height:1.4em;font-weight:700;color:#9c2b1e}
+#plToast{position:fixed;z-index:70;left:50%;transform:translateX(-50%);top:calc(84px + env(safe-area-inset-top));background:#22263a;color:#fff;font:700 18px/1.35 system-ui,-apple-system,sans-serif;padding:12px 20px;border-radius:16px;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center;pointer-events:none}`;
+  const DISK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13l4 4v14H3V4a1 1 0 0 1 1-1z" fill="#1f5fbf"/><path d="M7 3h9v6H7zM6 13h12v8H6z" fill="#fff"/><path d="M12.5 4h2v4h-2z" fill="#1f5fbf"/></svg>';
+  const b = (act, text, cls = '', arg = '', more = '') => `<button type="button" class="pl-b ${cls}" data-pl="${act}" data-arg="${esc(arg)}" ${more}>${text}</button>`;
+  const face = p => `<span class="pl-f" aria-hidden="true">${esc(p.face || FACES[0])}</span>`;
+  let toastTimer = 0;
+  function toast(text) {
+    let t = document.getElementById('plToast');
+    if (!t) { t = document.createElement('div'); t.id = 'plToast'; t.setAttribute('role', 'status'); document.body.append(t); }
+    t.textContent = text; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 2600);
+  }
+  function saveNow() {
+    const ok = works && saveGame() !== false;
+    toast(ok ? `Saved for ${me.name}! The game also saves by itself.` : 'This browser is not keeping saves. Ask a grown-up to turn off Private Browsing.');
+  }
+  // Names already used in the other games, so they do not have to be typed again
+  function known(d) {
+    const names = [];
+    for (const [k, f] of [['mathquest.v1', 'profiles'], ['fractionbakery.v1', 'players']]) { try { for (const p of JSON.parse(get(k))[f]) names.push(p.name); } catch (e) {} }
+    try { names.push(JSON.parse(get('unicornLetterLand.v1')).name); } catch (e) {}
+    const seen = new Set(d.list.map(p => p.name.toLowerCase()));
+    return names.filter(n => { n = typeof n === 'string' ? n.trim() : ''; const k = n.toLowerCase(); if (!n || n.length > 14 || seen.has(k)) return false; seen.add(k); return true; }).slice(0, 8);
+  }
+  function draw(v) {
+    view = v; const d = read(), all = active(d), gone = d.list.filter(p => p.hidden); let h;
+    if (v.at === 'edit') {
+      const p = d.list.find(x => x.id === v.id), names = p ? [] : known(d);
+      v.face ||= p?.face || FACES.find(f => !all.some(x => x.face === f)) || FACES[0];
+      h = `<h2>${p ? 'Change player' : 'New player'}</h2><label for="plName">First name or nickname</label><input id="plName" maxlength="14" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" value="${esc(v.name ?? p?.name ?? '')}">
+        ${names.length ? `<p>Names from the other games:</p><div class="pl-row">${names.map(n => b('name', esc(n), '', n)).join('')}</div>` : ''}
+        <p class="pl-say" role="status">${esc(v.say || '')}</p><label>Pick a face</label><div class="pl-faces">${FACES.map(f => b('face', f, '', f, `aria-pressed="${f === v.face}" aria-label="Face ${f}"`)).join('')}</div>
+        <div class="pl-row">${b('keep', p ? 'Done' : 'Add player', 'pl-go')}${all.length || ready ? b(p ? 'manage' : 'pick', 'Cancel') : ''}</div>`;
+    } else if (v.at === 'manage') {
+      h = `<h2>Change players</h2>${all.map(p => `<div class="pl-line">${face(p)}<b>${esc(p.name)}</b>${b('edit', 'Change', '', p.id)}${b('ask-hide', 'Remove', '', p.id)}</div>`).join('')}
+        ${gone.length ? `<p>Removed players. Their progress is still here.</p>${gone.map(p => `<div class="pl-line">${face(p)}<b>${esc(p.name)}</b>${b('show', 'Bring back', '', p.id)}</div>`).join('')}` : ''}
+        <p class="pl-say" role="status">${esc(v.say || '')}</p><div class="pl-row">${b('pick', 'Done', 'pl-go')}</div>`;
+    } else if (v.at === 'hide') {
+      const p = d.list.find(x => x.id === v.id);
+      h = `<h2>Remove ${esc(p.name)}?</h2><p>${esc(p.name)} will leave the list in every game that shares it. The progress is kept, and you can bring ${esc(p.name)} back later.</p><div class="pl-row">${b('manage', 'Keep', 'pl-go')}${b('hide', 'Remove', '', p.id)}</div>`;
+    } else if (v.at === 'owner') {
+      const p = d.list.find(x => x.id === v.id);
+      h = `<h2>Is this ${esc(p.name)}’s saved game?</h2><p>The progress already in this game will belong to ${esc(p.name)}. Other players will start new games.</p><div class="pl-row">${b('own', `Yes, it is ${esc(p.name)}’s`, 'pl-go', p.id)}${b('pick', 'No, go back')}</div>`;
+    } else {
+      h = `<h2>${legacy ? 'Whose saved game is this?' : 'Who is playing?'}</h2><p>${legacy ? 'There is already progress in this game. Pick the player it belongs to, or add them. A grown-up can help.' : all.length ? 'Each player has their own saved progress.' : 'Add your name, so the game can save your progress.'}</p>
+        <div class="pl-list">${all.map(p => b('choose', `${face(p)}<span>${esc(p.name)}</span>`, '', p.id, me?.id === p.id ? 'aria-current="true"' : '')).join('')}${all.length < MAX ? b('new', '<span class="pl-f" aria-hidden="true">➕</span><span>Add a player</span>') : ''}</div>
+        <div class="pl-row">${ready && me && all.some(p => p.id === me.id) ? b('close', 'Close') : ''}${d.list.length ? b('manage', 'Change players') : ''}</div>`;
+    }
+    if (!box) {
+      opener = document.activeElement;
+      box = document.createElement('div'); box.id = 'plBox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Players');
+      box.addEventListener('click', e => { e.stopPropagation(); const t = e.target.closest('[data-pl]'); if (t) act(t.dataset.pl, t.dataset.arg); });
+      // the games listen for number keys, so typing a name must not reach them
+      for (const n of ['keydown', 'keyup', 'keypress']) box.addEventListener(n, e => { e.stopPropagation(); if (n === 'keydown' && e.key === 'Enter' && e.target.id === 'plName') act('keep'); });
+      document.body.append(box);
+      for (const x of document.body.children) if (x !== box && x.id !== 'plToast' && !x.inert) { x.inert = true; x.dataset.plInert = ''; }
+    }
+    box.innerHTML = `<div>${h}</div>`; box.scrollTop = 0;
+  }
+  function close() {
+    box?.remove(); box = null;
+    for (const x of document.querySelectorAll('[data-pl-inert]')) { x.inert = false; delete x.dataset.plInert; }
+    drawBar(); opener?.focus?.({preventScroll:true});
+  }
+  // The page starts again with the chosen player's save, so nothing from the last player is left behind
+  function go(id) {
+    if (ready && me?.id === id) return close();
+    if (ready) saveGame();
+    if (choose(id)) location.reload(); else toast('That could not be saved. Check that Private Browsing is off.');
+  }
+  function act(a, arg) {
+    const typed = document.getElementById('plName')?.value;
+    if (a === 'close') close();
+    else if (a === 'pick') draw({at:'pick'});
+    else if (a === 'new') draw({at:'edit'});
+    else if (a === 'manage') draw({at:'manage'});
+    else if (a === 'edit') draw({at:'edit', id:arg});
+    else if (a === 'name') draw({...view, name:arg, say:''});
+    else if (a === 'face') draw({...view, face:arg, name:typed});
+    else if (a === 'choose') legacy ? draw({at:'owner', id:arg}) : go(arg);
+    else if (a === 'own') go(arg);
+    else if (a === 'ask-hide') draw({at:'hide', id:arg});
+    else if (a === 'hide') draw({at:'manage', say:hide(arg, true)});
+    else if (a === 'show') draw({at:'manage', say:hide(arg, false)});
+    else if (a === 'keep') {
+      const r = put1(view.id, typed, view.face);
+      if (r.error) return draw({...view, name:typed, say:r.error});
+      if (view.id) { if (me?.id === r.id) me = read().list.find(p => p.id === r.id); draw({at:'manage'}); }
+      else if (legacy) draw({at:'owner', id:r.id}); else go(r.id);
+    }
+  }
+  function drawBar() {
+    for (const el of document.querySelectorAll('[data-pl-who]')) el.innerHTML = me ? `${face(me)}<span>${esc(me.name)}<small>Change player</small></span>` : 'Players';
+  }
+  // home: where the player button goes. opts.save: also put a Save button beside it. opts.icons: play screens that get a small Save button after their first button.
+  function start(home, saveFn, opts = {}) {
+    saveGame = saveFn;
+    const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
+    const bar = document.createElement('div'); bar.className = 'pl-bar';
+    bar.innerHTML = b('open', '', '', '', 'data-pl-who') + (opts.save === false ? '' : b('save', DISK + 'Save'));
+    home[opts.last ? 'append' : 'prepend'](bar);
+    for (const el of opts.icons || []) el.insertAdjacentHTML('afterend', b('save', DISK, 'pl-icon', '', 'aria-label="Save"'));
+    document.addEventListener('click', e => { const t = e.target.closest('[data-pl]'); if (!t || box?.contains(t)) return; if (t.dataset.pl === 'open' && works) draw({at:'pick'}); else saveNow(); });
+    drawBar();
+    if (!ready) draw(active(read()).length || legacy ? {at:'pick'} : {at:'edit'});
+  }
+  return {open, save, start, choose, hide, edit:put1, get ready() { return ready; }, get me() { return me; }, get first() { return read().owner[base] === me?.id; }};
+})();
+/* PLAYERS-END */
+</script>
+<script>
 'use strict';
 /* MATH-START: clues, islands and bridges. tests/check.js reads everything up to MATH-END. */
 const LEVELS = [
@@ -462,7 +654,7 @@ const step = (p, d) => { const a = dirAxis(d), q = {...p}; q[a] = Math.max(-SIZE
 const arrows = ['left', 'up', 'down', 'right'].map(d => `<button data-d="${d}" aria-label="Move ${d}">${arrow(d)}</button>`).join('');
 
 /* ---------- Saved progress ---------- */
-const KEY = 'treasuremap.v1';
+const KEY = Players.open('treasuremap.v1');
 const freshDraft = () => ({marks:[], T:null, clues:[], id:null});
 let S = load();
 function load() {
@@ -488,7 +680,7 @@ function load() {
   }
   return s;
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { return Players.save(KEY, JSON.stringify(S)); }
 // Home-made maps are for sharing, so they never count in the parent view.
 function tally(kind, missed) { const t = S.stats[kind] ||= {tried:0, missed:0}; if (missed) t.missed++; else t.tried++; }
 
@@ -781,6 +973,7 @@ addEventListener('resize', redraw);
 const wayOut = () => { $('allGames').hidden = !navigator.onLine; };
 addEventListener('online', wayOut); addEventListener('offline', wayOut); wayOut();
 show('home');
+Players.start($('home'), save, {icons:[$('homeBtn'), $('mkHome')]});
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
 </script>
 </body>

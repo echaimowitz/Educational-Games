@@ -2,6 +2,25 @@
 
 One skill: solving equations by doing the same thing to both sides. For grades 6 to 8.
 
+## How to play
+
+These steps are also in the game: tap **How to play** on the first screen.
+
+1. Tap **Start**. Each box on the scale hides the same secret number, called *x*. Your job is to find it.
+2. Choose a move, such as **Take away weight** or **Split into groups**.
+3. Type how much for the left side and how much for the right side. Then tap **Do it**.
+4. Do the same thing to both sides, or the scale will tip.
+5. Keep going until one box is alone on one side. Then type what it weighs and tap **Check**.
+6. Solve 5 puzzles to open the next level.
+
+**If you get stuck**
+
+- Take away the plain number weights that sit with the boxes first. Then split into groups.
+- Boxes on both sides? Take away boxes until only one side has them.
+- A balloon pulls up. Add the same amount of weight to both sides to cancel it.
+- If the scale tips, nothing is lost. The move is undone and you can try again.
+- Tap **Start over** to begin the puzzle again. There is no clock.
+
 ## How a puzzle works
 
 1. A balance scale holds mystery boxes (all the same weight, marked *x*) and number weights, such as 3 boxes + 4 = 19.
@@ -41,6 +60,15 @@ Opens with Level 4 (after 5 puzzles in Level 3). The button at the top of a puzz
 ## Parent view
 
 Press and hold the title on the home screen for about one second. It shows progress and lists every puzzle that took more than double the fewest moves. Moves made before **Start over** are included. The number of tipped moves is shown beside them.
+
+## Players and the Save button
+
+- Up to 8 players can share the game, and each has their own progress. The button with the player's name at the top of the home screen changes player. With two or more players, the game asks who is playing at the start of a visit.
+- The list of names is shared by Garden Builder, Potion Ratios, Pet Shop Change, Balance Lab, Treasure Map and Unicorn Letter Land. A name typed in one is there in the others. Names stay on the device.
+- **Save** saves right away. The game also saves by itself.
+- Progress from before there were players is kept. The game asks once whose it is.
+- **Change players** can change a name or face, or remove a player. Removing only hides them: their progress is kept, and **Bring back** returns it.
+- In the browser, the names are under `edugames.players`. The first player here uses `balancelab.v1`. Other players use `balancelab.v1.p.` and their id.
 
 ## Files and saving
 

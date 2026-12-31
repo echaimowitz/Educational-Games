@@ -2,6 +2,25 @@
 
 Ratios and proportional reasoning for grade 6: equivalent ratios, unit rates and scaling.
 
+## How to play
+
+These steps are also in the game: tap **How to play** on the first screen.
+
+1. Tap **Brew my first potion**.
+2. Read the recipe, such as 2 scoops of scales for every 3 scoops of moon drops.
+3. Tap **+** and **−** to put scoops in the cauldron. Keep the recipe's balance, and fill to the line.
+4. Tap **Stir the potion** and look at the color. Gold means the balance is right.
+5. Not gold? Change the scoops and stir again.
+6. When the potion glows gold and is full, the next one opens. Getting it on the first try earns a star.
+
+**If you get stuck**
+
+- Red means too many scales. Blue means too many drops. Green means too many ferns.
+- Start small: make one batch of the recipe and stir it. Then add another batch, and another.
+- Look at the ratio table. It shows amounts that work.
+- In the shop puzzles, find the price of one ounce at each shop first.
+- Take your time. There is no clock.
+
 ## How a potion works
 
 1. The recipe is a ratio, such as 2 scoops of dragon scales to 3 scoops of moon drops. The cauldron holds a different amount, such as 10 scoops.
@@ -39,6 +58,15 @@ Level 3 uses a number pad and price signs in place of the cauldron.
 ## Parent view
 
 Press and hold the title on the home screen for about one second. It lists the levels with the most extra attempts first, and how often each was started again.
+
+## Players and the Save button
+
+- Up to 8 players can share the game, and each has their own progress. The button with the player's name at the top of the home screen changes player. With two or more players, the game asks who is playing at the start of a visit.
+- The list of names is shared by Garden Builder, Potion Ratios, Pet Shop Change, Balance Lab, Treasure Map and Unicorn Letter Land. A name typed in one is there in the others. Names stay on the device.
+- **Save** saves right away. The game also saves by itself.
+- Progress from before there were players is kept. The game asks once whose it is.
+- **Change players** can change a name or face, or remove a player. Removing only hides them: their progress is kept, and **Bring back** returns it.
+- In the browser, the names are under `edugames.players`. The first player here uses `potionratios.v1`. Other players use `potionratios.v1.p.` and their id.
 
 ## Files and saving
 

@@ -2,6 +2,24 @@
 
 Multi-digit multiplication with the area model (partial products), for grades 4 to 5.
 
+## How to play
+
+These steps are also in the game: tap **How to play** on the first screen.
+
+1. Tap **Plant my first garden**.
+2. Look at the two numbers on the sides of the garden, such as 23 and 14.
+3. Drag each dashed line to split a number into tens and ones: 23 becomes 20 and 3.
+4. Multiply to find the size of each part. Type it and tap **Check**. Flowers grow when it is right.
+5. Add all the parts together and type the total. Your garden blooms!
+6. Grow 5 gardens without a hint to open the next level.
+
+**If you get stuck**
+
+- Line in the wrong place? Just drag it again.
+- Wrong answer? The part gets bigger and shows tiles you can count.
+- Tap **Hint** to see where the first line goes. That garden will not count toward your 5, but you can grow it again later.
+- Take your time. There is no clock.
+
 ## How a garden works
 
 1. A plot has two labeled sides, such as 23 by 14.
@@ -37,6 +55,15 @@ Press and hold the title on the home screen for about one second. It lists the k
 ## All games button
 
 On the home screen, it goes back to the front page. It is hidden when there is no internet, because the front page is not kept for offline play.
+
+## Players and the Save button
+
+- Up to 8 players can share the game, and each has their own progress. The button with the player's name at the top of the home screen changes player. With two or more players, the game asks who is playing at the start of a visit.
+- The list of names is shared by Garden Builder, Potion Ratios, Pet Shop Change, Balance Lab, Treasure Map and Unicorn Letter Land. A name typed in one is there in the others. Names stay on the device.
+- **Save** saves right away. The game also saves by itself.
+- Progress from before there were players is kept. The game asks once whose it is.
+- **Change players** can change a name or face, or remove a player. Removing only hides them: their progress is kept, and **Bring back** returns it.
+- In the browser, the names are under `edugames.players`. The first player here uses `gardenbuilder.v1`. Other players use `gardenbuilder.v1.p.` and their id.
 
 ## Files and saving
 

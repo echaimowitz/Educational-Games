@@ -2,6 +2,23 @@
 
 Logic puzzles on the coordinate plane for grade 6. One skill: negative numbers on the plane, including plotting in all four quadrants, absolute value as distance, and distances between points that share an x or y.
 
+## How to play
+
+1. Tap **Start exploring**.
+2. Read all the clues. Only one point on the map fits every clue.
+3. Tap the map, or use the arrows, to choose a point. Then tap **Dig!**
+4. The game shows which clues are true at that point. Use the false ones to choose where to dig next.
+5. Found the treasure? Work out how long the bridge is to reach the next island.
+
+**If you get stuck**
+
+- A point is written (x, y). x tells you how far left or right. y tells you how far up or down.
+- "Left" and "right" clues are only about x. "Higher" and "lower" clues are only about y.
+- Tap **Show points** to see the numbers for each landmark. It costs nothing.
+- Look at the black dot under a landmark. That is its exact point.
+- For a bridge that crosses zero, count to zero first, then count on from there.
+- Tap **How to play** on the first screen to see the rules in the game. There is no clock.
+
 ## How an island works
 
 1. The island is a grid from −10 to 10 with four landmarks. A black dot under each landmark marks its exact point.
@@ -39,6 +56,16 @@ Place the treasure and up to five landmarks, then write 3 to 5 clues. The game o
 ## Parent view
 
 Press and hold the title on the home screen for about one second. It lists the clue types missed, how often, and the latest misses with the point that was dug. Maps made in Level 6 are not counted.
+
+## Players and the Save button
+
+- Up to 8 players can share the game, and each has their own progress. The button with the player's name at the top of the home screen changes player. With two or more players, the game asks who is playing at the start of a visit.
+- The list of names is shared by Garden Builder, Potion Ratios, Pet Shop Change, Balance Lab, Treasure Map and Unicorn Letter Land. A name typed in one is there in the others. Names stay on the device.
+- **Save** saves right away. The game also saves by itself.
+- Progress from before there were players is kept. The game asks once whose it is.
+- **Change players** can change a name or face, or remove a player. Removing only hides them: their progress is kept, and **Bring back** returns it.
+- In the browser, the names are under `edugames.players`. The first player here uses `treasuremap.v1`. Other players use `treasuremap.v1.p.` and their id.
+- Maps made in Level 6 belong to the player who made them. To let someone else solve one, hand over the iPad without changing player.
 
 ## Files and saving
 

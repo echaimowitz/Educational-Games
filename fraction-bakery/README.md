@@ -2,6 +2,24 @@
 
 Equivalent fractions and comparing fractions, for grades 4 to 5.
 
+## How to play
+
+These steps are also in the game: tap **How to play** on the first screen and on the map.
+
+1. Tap **Add a baker** and choose a name and an animal.
+2. Tap a bakery on the street, then **Start baking**.
+3. Read what the customer wants, such as 2/4 of a cake.
+4. Tap a cutter to choose how many equal slices to cut. Then tap the slices you want to give and tap **Serve**.
+5. Sometimes a customer asks which fraction is bigger. Tap the bigger one, or **The same**.
+6. Get 7 of the 8 orders right on the first try to open the next bakery.
+
+**If you get stuck**
+
+- The cutter you want is in the wash? Use another one to make an equal amount. 1/2 of a cake is the same as 2/4.
+- Picked the wrong cutter? Tap **Cut again**. Tapped the wrong slice? Tap it once more.
+- After a miss, look at the striped part. It shows how much too big or too small your answer was.
+- After two misses on a cake order, the customer gives you a hint.
+
 ## How an order works
 
 Each level has 8 customer orders.
@@ -47,6 +65,7 @@ Press and hold the Fraction Bakery title for about one second. For each player i
 
 ## Files and saving
 
+- **Save** on the map and during orders saves right away. The game also saves by itself.
 - `index.html` is the whole game. It uses nothing from the internet.
 - `sw.js` is optional. When the game is on a website, it keeps a copy on the device so the game opens offline.
 - Progress is saved in the browser under `fractionbakery.v1`, separate from the other games. If a save cannot be read, a copy is kept under `fractionbakery.v1.unreadable`.

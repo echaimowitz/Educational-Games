@@ -64,4 +64,24 @@ for (let kid = 0; kid < 60; kid++) {
     });
   }
 }
+// Each player's Level 2 letters are saved separately, and a save from before players goes to its owner unchanged
+const players = html.split('/* PLAYERS-START')[1].split('/* PLAYERS-END */')[0].replace(/^[\s\S]*?\*\//, '');
+const state = html.split("const KEY=Players.open('unicornLetterLand.v1');")[1].split('/* Progress is kept in two places')[0];
+const storage = o => ({o, getItem:k => k in o ? o[k] : null, setItem(k, v) { o[k] = String(v); }, removeItem(k) { delete o[k]; }});
+const page = (disk, tab) => new Function('localStorage', 'sessionStorage', players + ";const KEY=Players.open('unicornLetterLand.v1');" + state +
+  ';return {S,Players,save:()=>Players.save(KEY,JSON.stringify(S))}')(disk, tab);   // like opening the page
+const SAVE = 'unicornLetterLand.v1', old = M.l2Fix(null); learn(old, ['S', 'A']);
+const before = JSON.stringify({name:'', totalStars:7, rainbows:3, l2:old}), disk = storage({[SAVE]:before}), tab = storage({});
+let g = page(disk, tab); assert(!g.Players.ready); assert.strictEqual(g.save(), false); assert.strictEqual(disk.o[SAVE], before);
+const one = g.Players.edit(undefined, 'Player 1', 'x').id, two = g.Players.edit(undefined, 'Player 2', 'x').id;
+assert(g.Players.choose(one)); g = page(disk, tab);
+assert.strictEqual(g.S.totalStars, 7); assert.deepStrictEqual(g.S.l2, old, 'the old Level 2 letters carry over');
+assert(g.save()); const kept = disk.o[SAVE];
+assert(g.Players.choose(two)); g = page(disk, tab); assert.strictEqual(g.S.l2, null, 'a second player starts Level 2 fresh');
+g.S.l2 = M.l2Fix(null); g.S.l2.n = 1; M.l2Answer(g.S.l2, 'P', false, T0); assert(g.save());
+assert.strictEqual(disk.o[SAVE], kept, 'playing as one player leaves the other alone');
+assert(g.Players.choose(one)); g = page(disk, tab); assert.deepStrictEqual(g.S.l2, old);
+assert(g.Players.choose(two)); g = page(disk, tab); assert.deepStrictEqual(Object.keys(g.S.l2.letters), ['P']);
+// A save from before Level 2 opens with everything it had
+g = page(storage({[SAVE]:'{"totalStars":4,"stickers":["x"]}'}), storage({})); assert.strictEqual(g.S.totalStars, 4); assert.strictEqual(g.S.l2, null);
 console.log('Level 2 checks passed');

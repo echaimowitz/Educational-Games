@@ -2,6 +2,26 @@
 
 Decimals to the hundredths place, using money: adding prices and making change. For grades 4 to 5.
 
+## How to play
+
+These steps are also in the game: tap **How to play** on the first screen.
+
+1. Tap **Open the shop**.
+2. Add up the prices of the customer's items.
+3. Drag bills and coins onto the counter to show the total, then tap **Check**. You can tap the money instead of dragging it.
+4. The customer pays with a bigger bill. Put their change on the counter and tap **Check**.
+5. Help 10 customers to finish the day and open the next level.
+6. Spend your earnings in **Pets and decorations**.
+
+**If you get stuck**
+
+- Put down too much? Tap money on the counter to take it back, or tap **Clear**.
+- To find the change, count up from the total to what the customer paid.
+- A dime is $0.10 and a penny is $0.01. Ten of one kind can be traded with the **Trade** button.
+- Would you rather type the total? Tap **Keypad**.
+- On sale days, take $0.25 off the total, not off each item.
+- A wrong answer never costs you money. Look at the yellow places, then try again.
+
 ## How a day works
 
 Each day has 10 customers. For each one:
@@ -44,6 +64,15 @@ Press and hold the shop sign on the home screen for about one second. It lists h
 - **Change:** the wrong change.
 
 It also shows days finished and the ten latest wrong amounts.
+
+## Players and the Save button
+
+- Up to 8 players can share the game, and each has their own progress. The button with the player's name at the top of the home screen changes player. With two or more players, the game asks who is playing at the start of a visit.
+- The list of names is shared by Garden Builder, Potion Ratios, Pet Shop Change, Balance Lab, Treasure Map and Unicorn Letter Land. A name typed in one is there in the others. Names stay on the device.
+- **Save** saves right away. The game also saves by itself.
+- Progress from before there were players is kept. The game asks once whose it is.
+- **Change players** can change a name or face, or remove a player. Removing only hides them: their progress is kept, and **Bring back** returns it.
+- In the browser, the names are under `edugames.players`. The first player here uses `petshopchange.v1`. Other players use `petshopchange.v1.p.` and their id.
 
 ## Files and saving
 
