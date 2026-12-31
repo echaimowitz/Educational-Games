@@ -22,7 +22,7 @@ One folder per game, each with its own `index.html` and `README.md`:
 - `math-quest/`: Math Quest: Rainbow Realms, math for grades 4 to 8
 - `order-of-the-rainbow/`: The Order of the Rainbow, order of operations for grade 6 in the style of Math Quest, one self-contained file plus a small offline helper (`sw.js`)
 - `word-wizards/`: Word Wizards, weekly spelling practice for grades 2 to 8
-- `unicorn-letters/`: Unicorn Letter Land, letters and sounds for preschoolers, one self-contained file
+- `unicorn-letters/`: Unicorn Letter Land, letters and sounds for preschoolers, one self-contained file plus a small offline helper (`sw.js`)
 - `garden-builder/`: Garden Builder, multi-digit multiplication with the area model for grades 4 to 5, one self-contained file plus a small offline helper (`sw.js`)
 - `fraction-bakery/`: Fraction Bakery, equivalent fractions and comparing fractions for grades 4 to 5, one self-contained file plus a small offline helper (`sw.js`)
 - `potion-ratios/`: Potion Ratios, ratios, unit rates and scaling for grade 6, one self-contained file plus a small offline helper (`sw.js`)
@@ -57,6 +57,10 @@ node garden-builder/tests/check.js
 ```
 
 ```bash
+node unicorn-letters/tests/check.js
+```
+
+```bash
 node fraction-bakery/tests/check.js
 ```
 
@@ -86,7 +90,7 @@ For the shared player list and separate saves:
 node tests/players.js
 ```
 
-Unicorn Letter Land has no automated tests of its own. Open it in a browser, play one round of the game you changed, and confirm there are no console errors.
+The Unicorn Letter Land test covers only the Level 2 rules. Also open it in a browser, play one round of the game you changed, and confirm there are no console errors.
 
 For any change to a screen, also open the game at iPad size and tap through it.
 
