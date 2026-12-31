@@ -1,6 +1,6 @@
 # Educational Games
 
-Browser-based learning games for children, from preschool to grade 8. Plain HTML, CSS and JavaScript. There is no build step and nothing to install: each game runs by opening its `index.html`.
+Browser-based learning games for children, from preschool to grade 9. Plain HTML, CSS and JavaScript. There is no build step and nothing to install: each game runs by opening its `index.html`.
 
 ## Working with me
 
@@ -19,7 +19,7 @@ Browser-based learning games for children, from preschool to grade 8. Plain HTML
 
 One folder per game, each with its own `index.html` and `README.md`:
 
-- `math-quest/`: Math Quest: Rainbow Realms, math for grades 4 to 8
+- `math-quest/`: Math Quest: Rainbow Realms, math for grades 3 to 9
 - `order-of-the-rainbow/`: The Order of the Rainbow, order of operations for grade 6 in the style of Math Quest, one self-contained file plus a small offline helper (`sw.js`)
 - `word-wizards/`: Word Wizards, weekly spelling practice for grades 2 to 8
 - `unicorn-letters/`: Unicorn Letter Land, letters and sounds for preschoolers, one self-contained file plus a small offline helper (`sw.js`)
@@ -46,6 +46,18 @@ Run the tests for the game you changed:
 
 ```bash
 node math-quest/tests/check-questions.js
+```
+
+```bash
+node math-quest/tests/check-run.js
+```
+
+```bash
+node math-quest/tests/oracle.js
+```
+
+```bash
+node math-quest/tests/oracle2.js
 ```
 
 ```bash

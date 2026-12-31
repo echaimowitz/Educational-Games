@@ -33,7 +33,7 @@
     { id: 'flawlessboss', e: '🛡️', name: 'Untouchable', desc: 'Defeat a boss without losing a heart' },
     { id: 'world3', e: '🏅', name: 'World Master', desc: 'Get 3 stars on every mission in a world' },
     { id: 'gems200', e: '💎', name: 'Treasure Hunter', desc: 'Earn 200 gems in total' },
-    { id: 'rainbow', e: '🌈', name: 'Rainbow Restored', desc: 'Defeat all five main bosses' },
+    { id: 'rainbow', e: '🌈', name: 'Rainbow Restored', desc: 'Win back all seven rainbow colors' },
     { id: 'bonus', e: '🧜‍♀️', name: 'Explorer', desc: 'Defeat a bonus-world boss' },
     { id: 'daily1', e: '📅', name: 'Daily Hero', desc: 'Finish a Daily Challenge' },
     { id: 'daily10', e: '🌟', name: 'Perfect Day', desc: 'Get every Daily Challenge question right' },
@@ -68,6 +68,8 @@
     p.runs = p.runs || {};
     // older saves stored the highest open main world's index (0–4 = grades 4–8)
     if (p.unlockedGrade == null) p.unlockedGrade = 4 + Math.max(0, Math.min(4, p.worldUnlocked || 0));
+    // a boss beaten before a higher world existed still opens that world (Rainbow Dragon → Ice Palace)
+    MAIN_IDX.forEach((i) => { if ((p.bosses || {})[i]) p.unlockedGrade = Math.max(p.unlockedGrade, Math.min(MAX_GRADE, WORLDS[i].grade + 1)); });
     p.mapPos = p.mapPos || {};
     p.endless = p.endless || {};
     p.owned = p.owned || [];
@@ -278,9 +280,10 @@
         <li>Tap a world on the map, then tap a mission.</li>
         <li>New to the topic? Take the <b>📖 Lesson</b> first. It shows you how, step by step.</li>
         <li>Answer 10 questions. Type your answer or tap the one you want. Six right earns a star.</li>
-        <li>Earn at least 1 star on every mission in a world to unlock its boss. Hit the boss 12 times with right answers to win back a color of the rainbow.</li></ol>
+        <li>Earn at least 1 star on every mission in a world to unlock its boss. Hit the boss 12 times with right answers to win back a color of the rainbow.</li>
+        <li>Want more? In any world, try <b>🏃 Adventure Run</b> or <b>♾️ Endless Survival</b>. Beat the boss to open <b>🌟 Star Mode</b>.</li></ol>
       <h3>If you get stuck</h3><ul class="rules">
-        <li>Tap <b>💡 Hint</b> during a mission. It costs 2 gems 💎.</li>
+        <li>Tap <b>💡 Hint</b> during a mission. It costs 2 gems 💎. The hardest levels, 🏆 Master and 👑 Legend, have no hints.</li>
         <li>Read the steps shown after each answer, or go back to the <b>📖 Lesson</b>.</li>
         <li>Timer too fast? A grown-up can slow it down or turn it off in <b>⚙️ For Grown-ups</b>.</li>
         <li>Had to stop? Open the game again and tap <b>Continue ▶</b>.</li></ul>
