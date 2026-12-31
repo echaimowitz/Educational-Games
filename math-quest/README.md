@@ -11,10 +11,11 @@ These steps are also in the game: tap **How to play** on the first screen.
 3. New to the topic? Take the **📖 Lesson** first. It shows you how, step by step.
 4. Answer 10 questions. Type your answer or tap the one you want. Six right earns a star.
 5. Earn at least 1 star on every mission in a world to unlock its boss. Hit the boss 12 times with right answers to win back a color of the rainbow.
+6. Want more? In any world, try **🏃 Adventure Run** or **♾️ Endless Survival**. Beat the boss to open **🌟 Star Mode**.
 
 **If you get stuck**
 
-- Tap **💡 Hint** during a mission. It costs 2 gems 💎.
+- Tap **💡 Hint** during a mission. It costs 2 gems 💎. The hardest levels, 🏆 Master and 👑 Legend, have no hints.
 - Read the steps shown after each answer, or go back to the **📖 Lesson**.
 - Timer too fast? A grown-up can slow it down or turn it off in **⚙️ For Grown-ups**.
 - Had to stop? Open the game again and tap **Continue ▶**.
@@ -29,7 +30,7 @@ To play on an iPad or share a link, host it free with **GitHub Pages**: in the r
 
 ## Main worlds (one per grade, 10–12 missions each, plus a boss)
 
-Worlds unlock in grade order: beating a world's boss opens the next grade. A new player starts with every world up to their grade open.
+Worlds unlock in grade order: beating a world's boss opens the next grade. A new player starts with every world up to their grade open. Players from before Grades 3 and 9 were added keep every world they had open. They also get the Fairy Garden, and the Ice Palace opens if they have already beaten the Rainbow Dragon (or when a grown-up taps **Unlock all worlds**).
 
 | Grade | World | Missions | Boss |
 |---|---|---|---|
@@ -83,22 +84,22 @@ Worlds unlock in grade order: beating a world's boss opens the next grade. A new
 
 ## 📖 Lessons for every topic
 
-Every mission (all 69 topics, including the bonus worlds) has a short introductory lesson, in case a topic hasn't been taught at school yet:
+Every mission (all 106 topics, including the bonus worlds) has a short introductory lesson, in case a topic hasn't been taught at school yet:
 
 1. **The big idea**, in kid-friendly words, plus key vocabulary.
 2. **How to do it:** the steps, plus a "watch out" tip.
 3. **Watch me:** a worked example generated from the mission's own questions. "How do I start?" reveals the hint, then the full solution. "Another example" makes a new one.
 4. **Your turn:** 3 warm-up practice questions with free hints and no penalties, then straight into the mission.
 
-The game suggests the lesson automatically the first time a kid opens a mission, and offers it again after a mission ends with 0 stars. Every mission screen also has a 📖 Lesson button. A first lesson earns +3 💎, and there are badges for finishing 1 and 10 lessons. Bonus-world lessons have separate versions for Grades 4–5 and 6–8. The lesson text lives in `js/lessons.js`.
+The game suggests the lesson automatically the first time a kid opens a mission, and offers it again after a mission ends with 0 stars. Every mission screen also has a 📖 Lesson button. A first lesson earns +3 💎, and there are badges for finishing 1 and 10 lessons. Bonus-world lessons have separate versions for Grades 4–5 and 6–8. The lesson text lives in `js/lessons.js` and `js/lessons2.js`.
 
 ## What makes it challenging
 
-- **Adaptive levels:** 🌱 Warm-up → 🔥 Tricky → ⚡ Expert. Three correct answers in a row raise the level, and two misses in a row lower it. The level is saved for each skill.
+- **Adaptive levels:** 🌱 Warm-up → 🔥 Tricky → ⚡ Expert → 🏆 Master → 👑 Legend. Three correct answers in a row raise the level, and two misses in a row lower it. The level is saved for each skill.
 - **Missions** have 10 questions. **Stars:** ★ = 6/10 correct, ★★ = 8/10, ★★★ = 8/10 *and* reaching Expert.
-- **Bosses** take 12 hits to defeat. Their questions mix every skill in the world, each answer is timed, and the player has 3 hearts. Beating a main boss unlocks the next world.
+- **Bosses** take 12 hits to defeat. Their questions mix every skill in the world, each answer is timed, and the player has 3 hearts. Beating a main boss unlocks the next grade's world.
 - **Hints** cost 2 💎, and every answer comes with a step-by-step explanation.
-- **Rewards:** gems, treasures, an avatar shop and 20 badges.
+- **Rewards:** gems, treasures, an avatar shop and 26 badges.
 
 ## For grown-ups
 
