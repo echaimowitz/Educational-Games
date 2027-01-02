@@ -19,6 +19,7 @@ Browser-based learning games for children, from preschool to grade 9. Plain HTML
 
 One folder per game, each with its own `index.html` and `README.md`:
 
+- `dragon-cruise/`: Dragon Cruise, a retro family adventure for 1 to 5 players on one screen, with math and logic puzzles that get harder from chapter to chapter, plus a small offline helper (`sw.js`)
 - `math-quest/`: Math Quest: Rainbow Realms, math for grades 3 to 9
 - `order-of-the-rainbow/`: The Order of the Rainbow, order of operations for grade 6 in the style of Math Quest, one self-contained file plus a small offline helper (`sw.js`)
 - `word-wizards/`: Word Wizards, weekly spelling practice for grades 2 to 8
@@ -35,6 +36,7 @@ The root `index.html` is the front page, with a button for every game, and the r
 ## Things that are easy to get wrong
 
 - Seven games (Garden Builder, Potion Ratios, Pet Shop Change, Balance Lab, Treasure Map, Unicorn Letter Land, The Order of the Rainbow) share one player list, `edugames.players`. Each has its own copy of the same code, between `PLAYERS-START` and `PLAYERS-END`. Change every copy together, then run `node tests/players.js`.
+- Dragon Cruise saves whole families, not single players, under its own key `dragoncruise.v1`. It only reads names from `edugames.players` to suggest them, and never writes there. When adding a file to it, add the file to the list in its `sw.js` too.
 - Math Quest and Word Wizards share player profiles and gems through the browser save key `mathquest.v1`. A change to the profile format affects both games.
 - Word Wizards takes its themes from `../math-quest/style.css`, so the two folders must stay side by side.
 - The main device is an iPad in Safari. Everything must work by touch, and typing games use the game's own on-screen keyboard so autocorrect cannot give answers away.
@@ -94,6 +96,10 @@ node treasure-map/tests/check.js
 
 ```bash
 node order-of-the-rainbow/tests/check.js
+```
+
+```bash
+node dragon-cruise/tests/check.js
 ```
 
 For the shared player list and separate saves:
